@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Fundamentals — Interactive Course Trainer</title>
+<meta name="description" content="Learn the AI Fundamentals course in class order, read the professor's slides and the project code, then check yourself with exam-style questions." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app">
+  <aside class="rail" id="rail">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div class="brand-text">
+        <strong>Fundamentals</strong>
+        <span>Course trainer</span>
+      </div>
+    </div>
+
+    <div class="rail-progress">
+      <div class="rail-progress-top">
+        <span>Your progress</span>
+        <span id="railPct">0%</span>
+      </div>
+      <div class="bar"><i id="railBar"></i></div>
+    </div>
+
+    <nav class="rail-nav" id="railNav" aria-label="Course weeks"></nav>
+
+    <div class="rail-foot">
+      <p>Built from the professor's slides, the weekly <code>ai_week*.py</code> projects and the CampusAI&nbsp;V6 prototype.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <button class="rail-toggle" id="railToggle" aria-label="Open course menu">☰</button>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close slide">×</button>
+  <button class="lb-prev" id="lbPrev" aria-label="Previous slide">‹</button>
+  <img id="lbImg" alt="Professor slide" />
+  <button class="lb-next" id="lbNext" aria-label="Next slide">›</button>
+  <div class="lb-caption" id="lbCaption"></div>
+</div>
+
+<script src="content/week0.js"></script>
+<script src="content/week1.js"></script>
+<script src="content/week2.js"></script>
+<script src="content/week3.js"></script>
+<script src="content/week4.js"></script>
+<script src="content/week5.js"></script>
+<script src="content/week6.js"></script>
+<script src="content/week7.js"></script>
+<script src="content/week8.js"></script>
+<script src="content/week9.js"></script>
+<script src="content/exam.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

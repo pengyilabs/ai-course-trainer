@@ -1,0 +1,706 @@
+/* Week 7 — Machine Learning & Neural Networks.
+   All slide images come from the professor's own Week 7 deck (36 pages).
+   All code is quoted from ai_week7_neural_networks.py, with line numbers.
+   All printed numbers below were produced by running that file (matplotlib Agg). */
+
+window.WEEK7 = {
+  id: "week7",
+  n: 7,
+  title: "Machine Learning & Neural Networks",
+  date: "",
+  tagline:
+    "Weeks 1–6 wrote the rules by hand. This week the rules come out of the delivery records: predict, measure the loss, and let the gradient move the parameters.",
+  chips: ["36 professor slides", "7 sections", "14 checks", "1 Python project"],
+  objectives: [
+    "Trace the supervised-learning loop — data, model, loss, update — and say what each part contributes.",
+    "Compute a mean squared error and one gradient-descent parameter update by hand.",
+    "Turn a score into a probability with the sigmoid, and explain what cross-entropy punishes.",
+    "Explain why a single linear layer cannot bend a boundary, and what an activation function adds.",
+    "Read the project's three training loops and predict what the printed loss and accuracy mean.",
+  ],
+  sections: [
+    {
+      id: "s1",
+      num: "01",
+      title: "Learning is a loop, not a rule",
+      slides: [
+        { n: 2, cap: "Where Week 7 fits" },
+        { n: 3, cap: "Data, model, loss, update" },
+        { n: 4, cap: "The seven-step learning process" },
+        { n: 5, cap: "Features, labels and the model" },
+        { n: 6, cap: "Train / validation / test" },
+      ],
+      body: [
+        `Every earlier week produced its rules by hand. Search had a goal test and a successor function; logic had clauses; Week 6 had a reward table. Week 7 changes the source: the rules are <b>fitted to delivery records</b>. Slide 2 states the equation directly — <code>Data + Model + Loss + Update = Learning</code>.`,
+        `The loop on slide 4 has seven steps, but only three of them are the engine: <b>predict</b> (input x, produce <code>y_hat</code>), <b>compare</b> (score the prediction with a loss <code>L(y_hat, y)</code>), <b>update</b> (move each parameter a little in the direction that lowers the loss). Step 7 is “repeat until the error decreases” — nothing else in the week is new machinery, only variations on that loop.`,
+        `Slide 5 fixes the vocabulary, and the distinction is the one examiners check. <b>Features</b> x are what the robot measures: <code>x = [d, rain, crowd, slope]</code>. A <b>label</b> y is the answer in the historical record: 18.5 minutes, or high-risk, or not on time. <b>Parameters</b> θ are what training changes — never the features, never the labels. The model is the function <code>y_hat = f(x; θ)</code>, and “training” is nothing more than searching for good θ.`,
+        `Slide 6 splits the data three ways, and each split has one job. The <b>training set</b> updates parameters. The <b>validation set</b> chooses between models and tunes settings. The <b>test set</b> is used once, for the final objective number. The warning on the slide is the practical consequence: if you keep tuning until the test score looks good, that score has stopped being an estimate of anything.`,
+      ],
+      keypoints: [
+        `<b>Features are given, parameters are learned.</b> Confusing the two is the most common Week 7 error in writing.`,
+        `<b>The loop is predict → compare → update,</b> and it is driven by the error, not by the label.`,
+        `<b>Three sets, three jobs.</b> Tuning on the test set silently turns it into a second validation set.`,
+        `Slide 2's summary line: <b>learning means tuning parameters to improve predictions.</b>`,
+      ],
+      code: {
+        file: "ai_week7_neural_networks.py",
+        lines: "lines 10–19",
+        lang: "python",
+        src: `def make_route_data(n=220, seed=7):
+    rng = np.random.default_rng(seed)
+    x1 = rng.uniform(-2.5, 2.5, n)   # road difficulty
+    x2 = rng.uniform(-2.5, 2.5, n)   # weather / crowd difficulty
+    r = np.sqrt((x1 - 0.2) ** 2 + (x2 + 0.1) ** 2)
+    y = ((r < 1.25) | ((x1 > 0.8) & (x2 > 0.6))).astype(float)
+    flip = rng.choice(n, size=18, replace=False)
+    y[flip] = 1 - y[flip]
+    X = np.c_[x1, x2]
+    return X, y.reshape(-1, 1)`,
+        note: `Two features, 220 records, one binary label. The label is 1 inside a disc of radius 1.25 centred at (0.2, −0.1), <i>plus</i> the corner where both coordinates are large — then 18 labels are flipped at random. That shape matters later: a disc cannot be separated from its surroundings by a straight line.`,
+      },
+      questions: [
+        {
+          id: "w7.q1",
+          tag: "True / false",
+          type: "tf",
+          marks: 2,
+          prompt: `“It is fine to keep tuning the model against the test set, as long as you never train on it.”`,
+          answer: false,
+          options: [
+            {
+              text: "True",
+              correct: false,
+              why: `Not training on it is necessary but not sufficient. The slide's point is about tuning, not only about fitting.`,
+            },
+            {
+              text: "False",
+              correct: true,
+              why: `Correct. Repeated tuning on the test set makes the final result unreliable — slide 6 says so explicitly.`,
+            },
+          ],
+          explain: `Every time you adjust something after looking at the test score, information from the test set leaks into the model. Use validation for choices, the test set once, at the end.`,
+        },
+        {
+          id: "w7.q2",
+          tag: "Concept",
+          type: "mcq",
+          marks: 1,
+          prompt: `In the project, which of these is a <b>label</b> rather than a feature or a parameter?`,
+          options: [
+            {
+              text: `The recorded delivery time of 18.5 minutes for one past trip.`,
+              correct: true,
+              why: `Correct. The label is the answer in the historical record, y. Training never changes it.`,
+            },
+            {
+              text: `The distance from the depot to the library.`,
+              correct: false,
+              why: `That is an input the robot measures — a feature, part of x.`,
+            },
+            {
+              text: `The weight w inside the linear model.`,
+              correct: false,
+              why: `That is a parameter θ, the thing training changes.`,
+            },
+            {
+              text: `The learning rate of 0.08.`,
+              correct: false,
+              why: `That is a training setting (a hyperparameter), not an example in the data at all.`,
+            },
+          ],
+          explain: `Slide 5's three columns: features x (distance, rain, crowd, slope), label y (time, high-risk, on-time), model f with parameters θ. A label belongs to a record; a parameter belongs to the model.`,
+        },
+      ],
+    },
+
+    {
+      id: "s2",
+      num: "02",
+      title: "Regression and mean squared error",
+      slides: [
+        { n: 7, cap: "Regression: predict delivery time" },
+        { n: 8, cap: "MSE: why square the error" },
+      ],
+      body: [
+        `A <b>regression</b> outputs a continuous value — slide 7's example is “predicted time = 18.3 min”. The model is a line (or a hyperplane in more dimensions): <code>y_hat = w^T x + b</code>. The weights w say how much each feature moves the prediction, and b is the value when every feature is zero.`,
+        `To train it we need a number that says how bad the current line is. That is <b>mean squared error</b>:`,
+        `<p class="formula">L = (1/n) Σ (y_hat<sub>i</sub> − y<sub>i</sub>)<sup>2</sup></p>`,
+        `Slide 8 gives the three reasons for the square. Errors in either direction count (a −3 minute error is as bad as +3). Squaring penalises large errors more, so the fit chases the big misses. And the goal is stated in one phrase: minimise the average error.`,
+        `The slide's small example is worth doing once by hand. True time 20, predicted 17, so error = −3 and squared error = 9. Note that a squared error is in <i>minutes squared</i>, which is why the printed loss is not “minutes” — MSE is a training signal, not a report you would show a dispatcher.`,
+        `The mean over n records is what turns a per-trip error into a loss for the whole dataset. In the project's first epoch the per-trip errors are tiny — the weights are still random — and the full-dataset MSE is 0.3760.`,
+      ],
+      keypoints: [
+        `<b>Regression predicts a number,</b> so its loss compares numbers: (prediction − truth)².`,
+        `<b>Squaring does two jobs:</b> it removes the sign, and it makes large errors dominate the average.`,
+        `<b>MSE is an average over records,</b> hence the 1/n — the loss does not grow just because the dataset is bigger.`,
+      ],
+      questions: [
+        {
+          id: "w7.q3",
+          tag: "Concept",
+          type: "mcq",
+          marks: 1,
+          prompt: `Why does the loss square each error instead of simply averaging the errors?`,
+          options: [
+            {
+              text: `Because positive and negative errors would cancel, and because squaring makes big misses count for more.`,
+              correct: true,
+              why: `Correct — these are the first two bullets on slide 8.`,
+            },
+            {
+              text: `Because squaring makes the loss a probability.`,
+              correct: false,
+              why: `MSE is not a probability and is not bounded by 1.`,
+            },
+            {
+              text: `Because the errors are always positive.`,
+              correct: false,
+              why: `They are not: over-predicting gives a negative error, exactly as slide 8's −3 shows.`,
+            },
+            {
+              text: `Because it makes the loss independent of the number of records.`,
+              correct: false,
+              why: `That is the job of the 1/n factor, not of the square.`,
+            },
+          ],
+          explain: `Unsquared errors of +3 and −3 add to 0, which would call a terrible model perfect. Squaring turns both into 9, and turns a 10-minute miss into 100 — four times the penalty of a 5-minute miss, not twice.`,
+        },
+        {
+          id: "w7.q4",
+          tag: "Calculation",
+          type: "numeric",
+          marks: 3,
+          prompt: `At epoch 0 the file's linear model predicts <code>y_hat = [−0.0599, 0.1548, 0.0429]</code> for the first three records, whose labels are <code>y = [0, 0, 1]</code>. Compute the MSE over these three records only. Give 4 decimals.`,
+          answer: 0.3145,
+          tol: 0.001,
+          unit: "MSE",
+          steps: [
+            "(−0.0599 − 0)² = 0.0036",
+            "(0.1548 − 0)² = 0.0240",
+            "(0.0429 − 1)² = (−0.9571)² = 0.9160",
+            "sum = 0.9436",
+            "MSE = 0.9436 / 3 = 0.3145",
+          ],
+          explain: `The third record dominates: one large miss (0.9160) is twenty-five times the smallest square (0.0036). Over all 220 records the same epoch gives 0.3760, which is the number the program prints.`,
+        },
+      ],
+    },
+
+    {
+      id: "s3",
+      num: "03",
+      title: "Gradient descent and the learning rate",
+      slides: [
+        { n: 9, cap: "How linear regression updates parameters" },
+        { n: 10, cap: "Python: linear regression from scratch" },
+      ],
+      body: [
+        `Knowing the loss is not enough — we need to know which way to move each parameter. Slide 9 gives the gradients for the linear model:`,
+        `<p class="formula">dw = (2/n) X<sup>T</sup> error,&nbsp;&nbsp; db = (2/n) Σ error,&nbsp;&nbsp; w ← w − η·dw</p>`,
+        `The intuition on the slide is the whole of gradient descent: <b>the gradient points toward increasing loss</b>, so we step in the opposite direction. η (eta) is the learning rate — the size of the step. Nothing else changes: same formula, repeated.`,
+        `Slide 10 prints the same four lines as code, and the mapping is one-to-one: predict with the current parameters, compute the error, compute the two gradients, subtract. That is “basic gradient descent”, as the slide puts it.`,
+        `In the project this loop runs 1500 times with <code>lr = 0.08</code>. The steps are not tiny. Starting from 0.3760, the loss after a single epoch is already 0.3210, and by epoch 300 it is pinned at 0.1888 — the same value it prints at epochs 600, 900 and 1200. That flatness is convergence: the gradient has become too small to move the loss at the precision being printed.`,
+        `The <b>learning rate</b> is the one number that changes the character of training. Slide 33 asks you to change <code>lr</code> and observe, and the file's default is 0.08 while the slide's suggested value is 0.06 — small differences here are visible in the first few hundred epochs, which is exactly why the slide says to change one parameter at a time.`,
+      ],
+      keypoints: [
+        `<b>Gradient = uphill.</b> The minus sign in <code>w ← w − η·dw</code> is the descent.`,
+        `<b>The 2/n comes from differentiating the mean of squares.</b> It is a constant, not a tuning knob.`,
+        `<b>η too large overshoots, η too small crawls.</b> The slide's only claim is “step size”, and 0.08 is the file's choice.`,
+        `<b>Converged looks flat,</b> not zero: 0.1888 is repeated every 300 epochs in the printout.`,
+      ],
+      code: {
+        file: "ai_week7_neural_networks.py",
+        lines: "lines 90–103",
+        lang: "python",
+        src: `    for epoch in range(epochs):
+        # forward propagation
+        y_hat = X @ w + b
+        error = y_hat - y
+        loss = np.mean(error ** 2)
+        losses.append(loss)
+
+        # backward propagation
+        dw = (2 / n) * X.T @ error
+        db = (2 / n) * np.sum(error)
+
+        # gradient descent update
+        w -= lr * dw
+        b -= lr * db`,
+        note: `The three comment banners are literally the three stages of slide 4. <code>loss</code> is computed <i>before</i> the update, so the number printed for an epoch describes the parameters as they were on entry.`,
+      },
+      questions: [
+        {
+          id: "w7.q5",
+          tag: "Calculation",
+          type: "numeric",
+          marks: 3,
+          prompt: `The file starts from seed 0, which gives <code>w = [0.0629, −0.0661]</code> and <code>b = 0</code> on the standardised data. After one epoch the gradients are <code>dw = [−0.2465, −0.3427]</code> and <code>db = −0.7545</code>, with <code>lr = 0.08</code>. What is the <b>first</b> weight after the update? Give 4 decimals.`,
+          answer: 0.0826,
+          tol: 0.001,
+          unit: "w",
+          steps: [
+            "w ← w − lr·dw = 0.0629 − 0.08×(−0.2465)",
+            "0.08 × (−0.2465) = −0.0197",
+            "w = 0.0629 + 0.0197 = 0.0826",
+            "b = 0 − 0.08×(−0.7545) = 0.0604",
+          ],
+          explain: `Both gradients are negative, so both parameters increase. This is the case students get wrong: the update is a <i>subtraction</i>, and subtracting a negative number adds. The second weight moves to −0.0386 on the same epoch.`,
+        },
+        {
+          id: "w7.q6",
+          tag: "Code reading",
+          type: "mcq",
+          marks: 2,
+          prompt: `The linear model also prints an accuracy, using the lines below. On epoch 0 it reports <code>acc = 0.623</code>. Why is that number almost meaningless?`,
+          code: `y_hat = X @ w + b
+error = y_hat - y
+loss = np.mean(error ** 2)
+
+if epoch % 300 == 0:
+    pred = (y_hat >= 0.5).astype(float)
+    acc = np.mean(pred == y)`,
+          options: [
+            {
+              text: `With small random weights every y_hat is near 0, so the threshold at 0.5 labels all 220 records safe — and 137 of 220 really are safe, which is 0.6227, printed as 0.623.`,
+              correct: true,
+              why: `Correct. The epoch-0 predictions are all below 0.5 (the first three are −0.0599, 0.1548, 0.0429), so the model has learned nothing and is merely echoing the majority class.`,
+            },
+            {
+              text: `Because accuracy is always a bad metric for any classifier.`,
+              correct: false,
+              why: `Accuracy is a normal metric (slide 16). The problem here is a regression being scored with a 0.5 threshold, not accuracy itself.`,
+            },
+            {
+              text: `Because the loss and the accuracy are computed on different datasets.`,
+              correct: false,
+              why: `Both use the same X and y in the same epoch.`,
+            },
+            {
+              text: `Because 0.5 is not a valid threshold for binary labels.`,
+              correct: false,
+              why: `0.5 is the usual threshold; the issue is that a linear model's output is a raw value, not a probability.`,
+            },
+          ],
+          explain: `137 of the 220 labels are 0, and 137/220 = 0.6227. A model that simply answers “safe” every time scores 0.623. A baseline like that is the reason slide 16 exists: a metric without a comparison is not evidence of learning.`,
+        },
+      ],
+    },
+
+    {
+      id: "s4",
+      num: "04",
+      title: "Logistic regression: score → probability",
+      slides: [
+        { n: 11, cap: "Classification: predict route risk" },
+        { n: 12, cap: "The sigmoid" },
+        { n: 13, cap: "Cross-entropy loss" },
+        { n: 14, cap: "The logistic update rule" },
+        { n: 15, cap: "Python: logistic regression from scratch" },
+        { n: 16, cap: "Accuracy, precision, recall" },
+      ],
+      body: [
+        `A <b>classification</b> outputs a class — slide 11's example is low risk / high risk. The model is not asked for a label directly; it is asked for <code>P(high-risk | x)</code>, a class probability, and the class comes from thresholding that probability.`,
+        `To get from a linear score to a probability, slide 12 inserts the <b>sigmoid</b> between them:`,
+        `<p class="formula">z = w<sup>T</sup>x + b,&nbsp;&nbsp; p = sigmoid(z) = 1 / (1 + e<sup>−z</sup>)</p>`,
+        `The sigmoid maps any real score into the interval between 0 and 1. Large positive z gives p near 1 (“more likely high risk”); large negative z gives p near 0; z = 0 gives exactly 0.5. Notice what it does <i>not</i> do — it does not decide anything. The thresholding decision is yours, and 0.5 is only a convention.`,
+        `The loss has to change too. With a probability, MSE is the wrong ruler, so slide 13 uses <b>cross-entropy</b>: <code>L = −[y log(p) + (1−y) log(1−p)]</code>. When the true label is 1, only the first term survives: confident and right gives a small loss, confident and wrong gives a huge one. The slide's point is that training raises the correct class's probability, and when y = 0 it lowers the high-risk probability.`,
+        `The free bonus is the gradient. Because the sigmoid and the cross-entropy are matched, the derivative collapses to something simple — slide 14:`,
+        `<p class="formula">dz = (p − y)/n,&nbsp;&nbsp; dw = X<sup>T</sup>dz,&nbsp;&nbsp; db = Σ dz,&nbsp;&nbsp; w ← w − η·dw</p>`,
+        `The slide asks the right question: why is the error signal <code>p − y</code>? If y = 1 but p is too small, p − y is negative; subtracting a negative gradient pushes z and p upward. If y = 0 but p is too large, p − y is positive and the update pushes z and p down. The sign of the error is the direction of the correction.`,
+        `Slide 16 adds the part that is easy to skip. <b>Accuracy</b> is the fraction of all predictions that are correct. <b>Precision</b> asks: among the cases we flagged high-risk, how many really were? <b>Recall</b> asks: among the truly high-risk cases, how many did we catch? A <b>confusion matrix</b> shows both kinds of mistake side by side. The slide's closing line is the one to remember: in safety-related tasks, recall is often what matters.`,
+      ],
+      keypoints: [
+        `<b>Sigmoid squashes, it does not classify.</b> p is a probability; the 0.5 threshold is a separate decision.`,
+        `<b>Cross-entropy punishes confident mistakes</b> far more than MSE would, which is why classification uses it.`,
+        `<b>The error signal is p − y</b> — the same “prediction minus truth” shape as the linear model, on the probability scale.`,
+        `<b>Accuracy hides class imbalance.</b> Precision and recall separate the two failure modes.`,
+      ],
+      code: {
+        file: "ai_week7_neural_networks.py",
+        lines: "lines 123–137",
+        lang: "python",
+        src: `    for epoch in range(epochs):
+        # forward propagation
+        z = X @ w + b
+        p = sigmoid(z)
+        loss = binary_cross_entropy(y, p)
+        losses.append(loss)
+
+        # backward propagation
+        dz = (p - y) / n
+        dw = X.T @ dz
+        db = np.sum(dz)
+
+        # gradient descent update
+        w -= lr * dw
+        b -= lr * db`,
+        note: `Compare with the linear loop on lines 90–103: the only differences are the sigmoid, the cross-entropy loss, and dropping the factor 2 (the log and the sigmoid cancel it). The update lines are identical — that is the point of slide 15.`,
+      },
+      questions: [
+        {
+          id: "w7.q7",
+          tag: "Calculation",
+          type: "numeric",
+          marks: 3,
+          prompt: `After training, the file's logistic model has <code>w = [0.9240, 0.5309]</code> and <code>b = −0.6126</code>. For the standardised record <code>x = [0.4084, 1.2956]</code>, compute <code>p = sigmoid(z)</code>. Give 3 decimals.`,
+          answer: 0.611,
+          tol: 0.003,
+          unit: "p",
+          steps: [
+            "z = 0.9240×0.4084 + 0.5309×1.2956 − 0.6126",
+            "= 0.3774 + 0.6878 − 0.6126 = 0.4526",
+            "p = 1 / (1 + e^(−0.4526)) = 1 / (1 + 0.6360) = 0.6112",
+          ],
+          explain: `A positive score gives a probability above 0.5, so this record would be flagged high-risk. Its recorded label is 0, so this is one of the mistakes the model still makes at 68% accuracy.`,
+        },
+        {
+          id: "w7.q8",
+          tag: "Concept",
+          type: "mcq",
+          marks: 2,
+          prompt: `A record is truly high-risk (y = 1) but the model gives p = 0.2. Using <code>dz = (p − y)/n</code>, what does the update do to the score z?`,
+          options: [
+            {
+              text: `dz is negative, and the update subtracts it, so z increases and p moves up towards 1.`,
+              correct: true,
+              why: `Correct. p − y = −0.8; w ← w − η·dw with a negative dw increases the weights, which raises z.`,
+            },
+            {
+              text: `dz is positive, so z increases.`,
+              correct: false,
+              why: `p − y = 0.2 − 1 = −0.8, not positive.`,
+            },
+            {
+              text: `z does not change because the prediction was already below the threshold.`,
+              correct: false,
+              why: `The threshold plays no part in training — the update uses p and y, never the decision.`,
+            },
+            {
+              text: `z decreases, because the model is being corrected downward.`,
+              correct: false,
+              why: `That is the y = 0, p too large case. Here the model under-predicted, so the correction is upward.`,
+            },
+          ],
+          explain: `Slide 14's four bullets are exactly this sign argument. The magnitude of the correction also scales with how wrong p is: at p = 0.2 the error is 0.8, at p = 0.9 the error would be only 0.1.`,
+        },
+        {
+          id: "w7.q9",
+          tag: "True / false",
+          type: "tf",
+          marks: 2,
+          prompt: `“Because this is a safety tool, plain accuracy is the metric that matters most.”`,
+          answer: false,
+          options: [
+            {
+              text: "True",
+              correct: false,
+              why: `High accuracy can be earned by never flagging anything, which is the worst outcome for a safety tool.`,
+            },
+            {
+              text: "False",
+              correct: true,
+              why: `Correct. Slide 16 closes with “recall is often important in safety-related tasks” — you want the truly risky cases caught.`,
+            },
+          ],
+          explain: `Recall counts the high-risk cases you actually detected. A model that labels every route safe is 100% accurate on a mostly-safe dataset and detects nothing, which is why slide 16 introduces precision, recall and the confusion matrix.`,
+        },
+      ],
+    },
+
+    {
+      id: "s5",
+      num: "05",
+      title: "From one neuron to a multilayer network",
+      slides: [
+        { n: 17, cap: "Limits of linear models" },
+        { n: 18, cap: "Neuron: a learnable unit" },
+        { n: 19, cap: "Activation functions" },
+        { n: 20, cap: "Multilayer perceptron" },
+        { n: 21, cap: "Forward pass" },
+        { n: 22, cap: "Neural networks use the same losses" },
+      ],
+      body: [
+        `Slide 17 is one sentence and it is the reason the week continues: <b>linear models can learn only linear boundaries.</b> Neural networks combine simple functions to form nonlinear boundaries.`,
+        `The project's data shows why this matters. The label is 1 inside a disc of radius 1.25, plus a far corner. No straight line can put a disc on one side and everything around it on the other, so both previous models stall at the same place: linear regression and logistic regression each reach <b>0.682</b> training accuracy on the 220 records. That is 150 of 220 — and it is the ceiling of a straight boundary on this dataset, not a bug.`,
+        `A <b>neuron</b> (slide 18) is the smallest learnable unit, and it has exactly two steps: compute a weighted sum, then apply an activation. <code>z = w^T x + b</code>, then <code>a = activation(z)</code>. Several neurons side by side form a layer, and a layer stacked on a layer forms a network: “a composition of many parameterized functions”.`,
+        `Slide 19 names the reason activations exist: <b>without nonlinear activations, many linear layers still equal one linear model.</b> Composing two linear maps gives a third linear map — the extra layer buys nothing. The activation is the bend. In the project it is ReLU, <code>relu(z) = max(0, z)</code>, which keeps positive scores and clips negative ones to zero, so each hidden unit switches on only for part of the input space.`,
+        `Slide 20 gives the <b>MLP</b> shape: input layer receives features, hidden layers learn representations, output layer produces the prediction, and layers are connected by weights. Written as a formula: <code>a2 = f(W2 f(W1 x + b1) + b2)</code>.`,
+        `Slide 21 unfolds the <b>forward pass</b> for the two-layer network used in the project: <code>z1 = XW1 + b1</code>, <code>a1 = ReLU(z1)</code>, <code>z2 = a1W2 + b2</code>, <code>p = sigmoid(z2)</code>. Each layer is a linear transform plus an activation; the last activation is the sigmoid, because the output is a probability. The slide's closing line is practical: <b>inference only needs the forward pass</b> — once the weights exist, no gradients are computed in production.`,
+        `Slide 22 is the reassurance that nothing has been thrown away. The losses are the same as before: mean squared error for the regression output (predict delivery time), cross-entropy for the classification output (predict whether a route is high risk). A neural network is a new <i>model</i>, not a new <i>loss</i>.`,
+      ],
+      keypoints: [
+        `<b>Linear-in, linear-out is still linear.</b> Depth without activation adds parameters but not expressiveness.`,
+        `<b>ReLU is the bend:</b> max(0, z) keeps positive scores, zeroes negative ones.`,
+        `<b>Forward pass = alternating linear transform and activation,</b> ending in sigmoid for a probability.`,
+        `<b>Same losses as before.</b> MSE for values, cross-entropy for classes, whichever model produces the output.`,
+        `<b>The measured payoff:</b> 0.682 with a straight boundary, 0.850 with one hidden layer of 8 ReLU units.`,
+      ],
+      questions: [
+        {
+          id: "w7.q10",
+          tag: "Concept",
+          type: "mcq",
+          marks: 2,
+          prompt: `Suppose you stack three layers, all without any activation function. What have you built?`,
+          options: [
+            {
+              text: `Still one linear model — the composition of linear maps is a linear map, so the extra layers add nothing but parameters.`,
+              correct: true,
+              why: `Correct. That is exactly slide 19's warning, and the reason ReLU sits between the layers.`,
+            },
+            {
+              text: `A deep nonlinear network, because depth itself creates nonlinearity.`,
+              correct: false,
+              why: `Depth alone does not. W2(W1 x) equals (W2 W1)x, a single matrix.`,
+            },
+            {
+              text: `A classifier, because there are three layers.`,
+              correct: false,
+              why: `The number of layers does not decide the task type; the output and loss do.`,
+            },
+            {
+              text: `A model that cannot be trained at all.`,
+              correct: false,
+              why: `It trains fine — it just cannot represent a curved boundary, so it inherits the 0.682 ceiling.`,
+            },
+          ],
+          explain: `Multiplying matrices gives a matrix. Without a nonlinearity between them, three layers collapse algebraically into one, which is why slide 19 says activation functions “add nonlinearity”.`,
+        },
+        {
+          id: "w7.q11",
+          tag: "Code reading",
+          type: "mcq",
+          marks: 2,
+          prompt: `The file builds the network with <code>W1 = rng.normal(0, 0.5, size=(d, hidden))</code> and <code>W2 = rng.normal(0, 0.5, size=(hidden, 1))</code>, where d = 2 and hidden = 8, and X has 220 rows. Reading the forward pass below, what are the shapes of <code>a1</code> and <code>y_hat</code>?`,
+          code: `z1 = X @ W1 + b1
+a1 = relu(z1)
+z2 = a1 @ W2 + b2
+y_hat = sigmoid(z2)`,
+          options: [
+            {
+              text: `<code>a1</code> is 220 × 8 and <code>y_hat</code> is 220 × 1.`,
+              correct: true,
+              why: `Correct. X is 220 × 2, so X @ W1 is 220 × 8; a1 @ W2 is 220 × 1 — one probability per record.`,
+            },
+            {
+              text: `<code>a1</code> is 8 × 8 and <code>y_hat</code> is 220 × 8.`,
+              correct: false,
+              why: `The hidden width is 8 but the row count is the number of records, 220.`,
+            },
+            {
+              text: `<code>a1</code> is 220 × 2 and <code>y_hat</code> is 220 × 2.`,
+              correct: false,
+              why: `2 is the input width, not the hidden width; and the output layer has a single unit.`,
+            },
+            {
+              text: `Both are 220 × 1, because a network ends with one output.`,
+              correct: false,
+              why: `Only the output is 220 × 1. The hidden layer keeps the 8 columns.`,
+            },
+          ],
+          explain: `Matrix shapes flow left to right: (220×2)(2×8) = (220×8), then (220×8)(8×1) = (220×1). relu and sigmoid are element-wise, so they never change a shape.`,
+        },
+      ],
+    },
+
+    {
+      id: "s6",
+      num: "06",
+      title: "Backpropagation",
+      slides: [
+        { n: 23, cap: "Backpropagation: the core idea" },
+        { n: 24, cap: "Backprop for a two-layer network" },
+        { n: 25, cap: "Python: neural-network training" },
+        { n: 26, cap: "Deep learning and its architectures" },
+      ],
+      body: [
+        `Slide 23 reduces backpropagation to four bullets: forward computes the prediction and the loss; backward sends the error signal back; the chain rule turns that signal into gradients; gradient descent applies them. The slide's summary is the definition to write in an exam: <b>backpropagation = efficient gradient computation</b>. It is not a new learning rule — the update is still <code>w ← w − η·dw</code>.`,
+        `Slide 24 writes the chain for two layers:`,
+        `<p class="formula">dz2 = (p − y)/n,&nbsp; dW2 = a1<sup>T</sup>dz2,&nbsp; da1 = dz2 W2<sup>T</sup>,&nbsp; dz1 = da1 · ReLU'(z1)</p>`,
+        `Read it as a relay. The output layer's error is easy because it is the same <code>p − y</code> signal from logistic regression. The hidden layer's error must be manufactured: each hidden unit is told how much it contributed to the output error, which is why the signal is multiplied by the outgoing weights <code>W2<sup>T</sup></code>. Then <code>ReLU'(z1)</code> switches off the units that were inactive — a unit that output 0 cannot be blamed for anything, so its gradient is 0.`,
+        `Slide 25 makes the point that the code and the formulas are the same object: the top lines are the forward pass, the middle block is backprop, the last lines are the updates. If you can point at a line and say which slide formula it is, you can read any training loop in the course.`,
+        `In the project, the payoff is visible: the MLP starts at loss 0.6592 and reaches 0.3829, with accuracy climbing from 0.586 at epoch 0 to 0.855 at epoch 1200. The two linear models are stuck at 0.682 after the same 1500 epochs.`,
+        `Slide 26 then widens the lens. “Deep” means many hidden layers, learning more complex features automatically — useful for images, speech, language and other complex data. The mapping to this project is explicit on the slide: route tables use an MLP, camera images a convolutional network, text instructions a language model, sensor sequences a recurrent/sequence model. Deep learning is an extension of neural networks, not a different subject.`,
+      ],
+      keypoints: [
+        `<b>Forward → loss → backward → update.</b> Backprop only changes how the gradients are obtained.`,
+        `<b>Hidden error comes from the next layer:</b> that is the meaning of <code>da1 = dz2 W2.T</code>.`,
+        `<b>ReLU' is a switch:</b> 1 where z was positive, 0 where it was not.`,
+        `<b>Code matches formulas line for line</b> — slide 25's four “what to notice” bullets are the reading recipe.`,
+      ],
+      code: {
+        file: "ai_week7_neural_networks.py",
+        lines: "lines 48–70",
+        lang: "python",
+        src: `    for epoch in range(epochs):
+        # forward propagation
+        z1 = X @ W1 + b1
+        a1 = relu(z1)
+        z2 = a1 @ W2 + b2
+        y_hat = sigmoid(z2)
+        loss = binary_cross_entropy(y, y_hat)
+        losses.append(loss)
+
+        # backward propagation
+        dz2 = (y_hat - y) / n
+        dW2 = a1.T @ dz2
+        db2 = np.sum(dz2, axis=0, keepdims=True)
+        da1 = dz2 @ W2.T
+        dz1 = da1 * relu_grad(z1)
+        dW1 = X.T @ dz1
+        db1 = np.sum(dz1, axis=0, keepdims=True)
+
+        # gradient descent update
+        W1 -= lr * dW1
+        b1 -= lr * db1
+        W2 -= lr * dW2
+        b2 -= lr * db2`,
+        note: `Four parameters, four gradients, four update lines — this is the whole network: eight hidden ReLU units, one sigmoid output, cross-entropy loss, plain gradient descent.`,
+      },
+      questions: [
+        {
+          id: "w7.q12",
+          tag: "Concept",
+          type: "mcq",
+          marks: 2,
+          prompt: `Why does the hidden layer need <code>da1 = dz2 @ W2.T</code> before it can compute its own gradient?`,
+          options: [
+            {
+              text: `Because the hidden units have no direct error of their own: each one's share of the output error is weighted by the connection that carries it to the output.`,
+              correct: true,
+              why: `Correct. It is the chain rule: dL/da1 = dL/dz2 × dz2/da1, and dz2/da1 is W2.`,
+            },
+            {
+              text: `Because the transpose converts probabilities into logits.`,
+              correct: false,
+              why: `A transpose is not an inverse of the sigmoid, and no such conversion happens here.`,
+            },
+            {
+              text: `Because the hidden layer's error is independent of the output layer.`,
+              correct: false,
+              why: `That is the opposite of the slide's point: hidden error “comes from the next layer”.`,
+            },
+            {
+              text: `Because ReLU requires a transposed input.`,
+              correct: false,
+              why: `ReLU is applied after this step, element-wise, and needs no transpose.`,
+            },
+          ],
+          explain: `Slide 24's four bullets say it in words: the output error is easiest, the hidden error is manufactured from the next layer, each layer then computes its own contribution. The transpose is bookkeeping for shapes and, at the same time, the weights that carry the blame.`,
+        },
+      ],
+    },
+
+    {
+      id: "s7",
+      num: "07",
+      title: "Generalisation, overfitting and the exam",
+      slides: [
+        { n: 27, cap: "Watch loss and validation" },
+        { n: 28, cap: "Overfitting" },
+        { n: 29, cap: "Feature standardisation" },
+        { n: 30, cap: "Complete project workflow" },
+        { n: 31, cap: "Quick class quiz" },
+        { n: 32, cap: "Exercise: regression or classification" },
+        { n: 33, cap: "After-class practice" },
+        { n: 34, cap: "Week 7 summary" },
+        { n: 36, cap: "Final takeaway" },
+      ],
+      body: [
+        `Slide 27 is one warning: <b>lower training loss does not guarantee good generalisation</b>, and validation accuracy is what shows whether the model generalises. Every number printed in the project is a training number, on the same 220 records the model was fitted to — it is not evidence about a new route.`,
+        `Slide 28 names the failure: <b>overfitting</b>, “memorising the training data”. The symptoms are a triplet — very good training performance, worse validation or test performance, and the model learning noise instead of general patterns. The 18 randomly flipped labels in the project's data are exactly that noise: a big enough network can fit them, and fitting them makes the model worse, not better.`,
+        `The slide's five solutions are the examinable list: <b>more data</b>, <b>reduce model complexity</b>, <b>regularisation</b>, <b>early stopping</b>, <b>cross-validation</b>. Note that “train longer” is not on it.`,
+        `Slide 29 is a practical prerequisite. Distance, battery and crowd live on different scales, and different scales affect gradient descent, so features are standardised: <code>x_scaled = (x − mean)/std</code>. The project does this in one line at the top of <code>main()</code>. The slide's version adds <code>1e-8</code> to the standard deviation to avoid dividing by zero; the project's line does not, which is safe here only because no feature is constant.`,
+        `Slide 30 closes the loop on the project: collect records, extract features, split, train the regression for time, the classifier for risk, use a network for the complex pattern, then evaluate and connect to route decisions. The last line is the course's recurring point — <b>data-driven models should support agent actions</b>, not replace them.`,
+        `Slides 31 and 32 are quick self-tests. The quiz answers follow directly from what you have read: regression outputs a continuous value, the sigmoid converts a score to a probability, gradient descent moves along the negative gradient, and activations add nonlinearity. The exercise asks you to classify five tasks — travel time (regression), high-risk decision (classification), battery percentage (regression), detour decision (classification), crowd size next hour (regression).`,
+        `Slide 33's practice instructions need one correction before you run anything. It says to run <code>ai_week7_ml_nn_project.py</code> with <code>hidden = 8, lr = 0.06, epochs = 1200</code>; the file in this course is <code>ai_week7_neural_networks.py</code>, and its defaults are <code>hidden=8, lr=0.08, epochs=1500</code>. Also, running it as it stands trains only the <b>linear</b> model, because line 182 says <code>model = "linear"</code> — you must edit that line to see the logistic model or the network. Change one setting at a time, as the slide says.`,
+        `Slide 34 compresses the week into six sentences: supervised learning learns input-to-output mappings from labelled data; regression predicts values and classification predicts classes or probabilities; a loss measures prediction error; gradient descent updates parameters using loss gradients; neural networks stack linear transform and activation layers; backpropagation computes those gradients efficiently. Slide 36 gives the one-line version of the whole course: <b>do not hard-code every rule; let the machine learn patterns from data.</b>`,
+      ],
+      keypoints: [
+        `<b>Training numbers are not evidence.</b> Validation is the split that tells you about new routes.`,
+        `<b>Overfitting symptoms:</b> great train, worse validation, noise learned. <b>Fixes:</b> data, complexity, regularisation, early stopping, cross-validation.`,
+        `<b>Standardise first,</b> because features on different scales distort gradient descent.`,
+        `<b>Local code ≠ slide:</b> file name, <code>lr = 0.08</code>, <code>epochs = 1500</code>, and <code>model = "linear"</code> on line 182.`,
+      ],
+      code: {
+        file: "ai_week7_neural_networks.py",
+        lines: "lines 178–188",
+        lang: "python",
+        src: `def main():
+    X, y = make_route_data()
+    X = (X - X.mean(axis=0)) / X.std(axis=0)
+
+    model = "linear"  # "linear" (slide 10) | "logistic" (slide 14) | "mlp"
+    if model == "linear":
+        params, losses = train_linear(X, y)
+    elif model == "logistic":
+        params, losses = train_logistic(X, y)
+    else:
+        params, losses = train_mlp(X, y)`,
+        note: `Line 180 is slide 29's standardisation without the <code>1e-8</code>. Line 182 selects the model — the file as shipped trains the linear one only, so the logistic and network numbers below require changing that string.`,
+      },
+      questions: [
+        {
+          id: "w7.q13",
+          tag: "Concept",
+          type: "mcq",
+          marks: 2,
+          prompt: `A student trains a large MLP on the 220 records: training loss falls to 0.01, training accuracy reaches 99%, but validation accuracy stays near 68%. What is happening, and what is the most direct fix from slide 28?`,
+          options: [
+            {
+              text: `Overfitting — the network is memorising the 18 flipped labels; reduce model complexity or add regularisation.`,
+              correct: true,
+              why: `Correct. Learning noise instead of the general pattern is slide 28's definition, and both fixes are on its list.`,
+            },
+            {
+              text: `Underfitting — the model needs more capacity and more epochs.`,
+              correct: false,
+              why: `Training performance is excellent, so capacity is not the problem; more capacity would make it worse.`,
+            },
+            {
+              text: `A learning-rate problem — the loss should not fall that low.`,
+              correct: false,
+              why: `A falling training loss is normal. The gap to validation is the diagnosis.`,
+            },
+            {
+              text: `The sigmoid is broken, because accuracy cannot exceed 68%.`,
+              correct: false,
+              why: `Nothing caps accuracy at 68%; the linear models happened to plateau there.`,
+            },
+          ],
+          explain: `The gap between training and validation is the whole signal. With 220 records and 18 deliberately flipped labels, a complex model can drive training error near zero while learning exactly the wrong thing.`,
+        },
+        {
+          id: "w7.q14",
+          tag: "Exam skill",
+          type: "mcq",
+          marks: 2,
+          prompt: `Running the project with line 182 set to <code>"linear"</code>, <code>"logistic"</code> and <code>"mlp"</code> gives final training accuracy <b>0.682</b>, <b>0.682</b> and <b>0.850</b>. Which reading is correct?`,
+          options: [
+            {
+              text: `The label is a disc plus a corner patch, so a straight boundary tops out at 0.682; one hidden layer of 8 ReLU units can bend the boundary and reaches 0.850.`,
+              correct: true,
+              why: `Correct — this is slide 17 in numbers, and the reason both linear models stop at the same value (150 of 220 records).`,
+            },
+            {
+              text: `Linear regression is broken, because its loss is still 0.1888 at the end.`,
+              correct: false,
+              why: `It converged: 0.1888 is repeated at epochs 300, 600, 900 and 1200. That is the best a line can do on binary labels here.`,
+            },
+            {
+              text: `The MLP wins because it trains for more epochs than the others.`,
+              correct: false,
+              why: `All three use the default 1500 epochs; only the model differs.`,
+            },
+            {
+              text: `The accuracies cannot be compared because the models use different losses.`,
+              correct: false,
+              why: `The accuracy is computed identically for all three (threshold the output at 0.5) on the same 220 records.`,
+            },
+          ],
+          explain: `The identical 0.682 is the tell. When two very different models land on the same number, the limit is the data geometry, not the optimiser — and the network's jump to 0.850 shows that the missing ingredient was nonlinearity, not training time.`,
+        },
+      ],
+    },
+  ],
+};
