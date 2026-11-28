@@ -11,20 +11,23 @@ window.WEEK2 = {
   date: "",
   tagline:
     "Week 1 gave the robot a body and a goal. This week it gets a method: write the map down as states and costs, let a frontier decide the order, then check feasibility with constraints.",
-  chips: ["34 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["34 professor slides", "8 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Write a campus delivery task as (initial state, actions, transition model, goal test, path cost).",
-    "Explain why graph search needs duplicate removal, and why the frontier rule is the only real difference between BFS, DFS, UCS and A*.",
-    "Compute g(n), h(n) and f(n) for a cell on the project's map, and predict which node is expanded next.",
-    "Reconcile a step count with a weighted path cost when some cells are more expensive.",
-    "Model a three-task schedule as a CSP and trace backtracking with MRV to a solution.",
-    "Recognise how the exam phrases search-versus-CSP questions, and which intermediate lines earn the marks.",
+    "Turn a campus delivery task into a search problem: initial state, action set, transition model, goal test and path cost (slide 4).",
+    "Explain the frontier as the core of search, and why graph search is tree search plus duplicate removal (slides 5–6).",
+    "Master BFS and DFS: layer-by-layer search that returns the fewest steps, and deep search that saves memory but guarantees no shortest path (slides 7–8).",
+    "Master UCS: expand the smallest accumulated cost g(n) when roads cost different amounts (slide 9).",
+    "Master greedy and A*: estimate with h(n), rank by f(n) = g(n) + h(n), and choose a strategy from the task's conditions rather than from memory (slides 10–14).",
+    "Use CSP to model time windows, capacity and conflicts, solve it with backtracking and MRV, and read the lab's paths, costs and schedule the way the exam reads them (slides 15–28).",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "From an agent to a search problem",
+      goal:
+        "Turn a campus delivery task into a search problem — initial state, action set, transition model, goal test and path cost (slide 4).",
+      exam: "Paper C · III.1 — states, moves and summed path cost (7 marks)",
       slides: [
         { n: 1, cap: "Week 2 title: search and constraint solving" },
         { n: 2, cap: "This week in the 8-week course" },
@@ -73,27 +76,6 @@ window.WEEK2 = {
           ],
           explain: `The five components are the problem; BFS, DFS, UCS and A* are five different ways of solving the same problem. That separation is why slide 6 can say "algorithm differences = different rules for taking from the frontier".`,
         },
-        {
-          id: "w2.q2",
-          tag: "True / false",
-          type: "tf",
-          marks: 2,
-          prompt: `"On this week's map every move costs 1, so the route with the fewest steps is always the cheapest route."`,
-          answer: false,
-          options: [
-            {
-              text: "True",
-              correct: false,
-              why: `This would only hold if EXTRA_COST were empty. Line 23 gives three cells extra cost, so step count and total cost come apart immediately.`,
-            },
-            {
-              text: "False",
-              correct: true,
-              why: `Correct. Each move has base 1, but line 51 adds the extra cost of the destination cell. The cheapest route costs 13 for 8 steps, and a 10-step route also costs 13.`,
-            },
-          ],
-          explain: `The base cost of 1 is only the first term. Running the file shows BFS printing 8 (steps) while UCS prints 13 (weighted cost) for the same nine-cell route — two different currencies, not a contradiction.`,
-        },
       ],
     },
 
@@ -101,6 +83,9 @@ window.WEEK2 = {
       id: "s2",
       num: "02",
       title: "Search tree, state graph and the frontier",
+      goal:
+        "Explain why a grid needs graph search — tree search plus duplicate removal — and what the frontier does in every algorithm (slides 5–6).",
+      exam: "Paper C · I.2 — the 'fewest moves' guarantee rests on visiting each state once (2 marks)",
       slides: [
         { n: 5, cap: "Search tree and state graph" },
         { n: 6, cap: "The frontier is the core of search" },
@@ -174,6 +159,9 @@ window.WEEK2 = {
       id: "s3",
       num: "03",
       title: "BFS and DFS: two rules for taking from the frontier",
+      goal:
+        "Apply BFS and DFS and say what each frontier rule buys — fewest steps for BFS, memory saving without optimality for DFS (slides 7–8).",
+      exam: "Paper C · I.2 + II.1 — BFS fewest moves; DFS not minimum total cost (4 marks)",
       slides: [
         { n: 7, cap: "BFS: search layer by layer" },
         { n: 8, cap: "DFS: go deep along one path first" },
@@ -294,9 +282,11 @@ def dfs(start, goal):
       id: "s4",
       num: "04",
       title: "UCS: when steps cost different amounts",
+      goal:
+        "Compute g(n) and expand the smallest accumulated cost first, as UCS must when roads cost different amounts (slide 9).",
+      exam: "Paper C · I.3 + III.1 — smallest g; three route costs and the UCS winner (9 marks)",
       slides: [
         { n: 9, cap: "UCS: expand the lowest-cost path" },
-        { n: 13, cap: "Comparing the four search algorithms" },
       ],
       body: [
         `Slide 9 starts from a failure of BFS: if campus roads have different costs, the fewest steps is not the lowest total cost. A short crowded road and a long clear road are not the same thing. The fix is to stop counting steps and start counting <b>g(n)</b>, the accumulated cost from the start to n.`,
@@ -304,7 +294,7 @@ def dfs(start, goal):
         `In the project, UCS reads its weights from the same <code>neighbors()</code> that BFS throws away: line 51 yields <code>base + EXTRA_COST.get(ns, 0)</code>, so the crowded cell (1,3) costs 4 to enter, the slope (2,2) costs 3, the wet road (3,4) costs 3, and every other cell costs 1. On this map the optimal route is the same nine cells BFS finds, and it costs 13.`,
         `That 13 decomposes honestly: 8 steps of base cost 1 give 8, and the route pays the surcharge twice, +3 for entering (1,3) and +2 for entering (3,4). The +3 is unavoidable — deleting (1,3) from the grid disconnects S from G, since it is the only gap between the left and right halves of the map, so every route pays it. The last part is a genuine tie: reaching (4,4) through (3,4) costs 5, and going round through (1,5), (2,5), (3,5), (4,5) also costs 5. So a second route exists — 10 steps, cost 13. Fewest steps and lowest cost are not the same route set here, which is slide 9's warning made concrete.`,
         `Two lines of the code deserve reading practice. Line 102, <code>if g != cost[s]: continue</code>, throws away a heap entry that has been made obsolete by a cheaper route discovered later — the file re-pushes improved costs on line 109, so the heap can hold more than one entry per cell. And line 109, <code>if ns not in cost or ng < cost[ns]</code>, is what makes the improvement possible. Slide 9's four-line sketch has neither: it pushes unconditionally and never checks for improvement, which is fine as a picture and wrong as code on a graph with cycles.`,
-        `The price of that bookkeeping shows up in the counter: UCS expands 24 nodes, more than BFS's 21, because it cannot stop at the first path it stumbles on; it must keep pulling the cheapest unfinished option. Slide 13's table says UCS is optimal "Yes" and best for "different costs" — the extra expansions are what "Yes" costs.`,
+        `The price of that bookkeeping shows up in the counter: UCS expands 24 nodes, more than BFS's 21, because it cannot stop at the first path it stumbles on; it must keep pulling the cheapest unfinished option. The comparison table on slide 13, read in full in step 06, says UCS is optimal "Yes" and best for "different costs" — the extra expansions are what "Yes" costs.`,
       ],
       keypoints: [
         `<b>UCS sorts by g(n)</b>, the cost already spent, and needs nonnegative edge costs for its guarantee (slide 9).`,
@@ -396,18 +386,20 @@ def dfs(start, goal):
       id: "s5",
       num: "05",
       title: "Heuristics and A*",
+      goal:
+        "Rank nodes by f(n) = g(n) + h(n) with an admissible h, and see why greedy's h alone is not enough (slides 10–12).",
+      exam: "Paper C · I.4 + II.2 + III.2 — meaning of g; h = 0 turns A* into UCS; compute f (10 marks)",
       slides: [
         { n: 10, cap: "Greedy: move toward the closest goal" },
         { n: 11, cap: "A*: combine past cost and future estimate" },
         { n: 12, cap: "A* core code" },
-        { n: 14, cap: "How to choose a search algorithm" },
       ],
       body: [
         `A heuristic h(n) estimates the remaining cost from n to the goal (slide 10). For a grid where moves are up, down, left and right, the standard choice is Manhattan distance, written on the slide as |r1-r2| + |c1-c2| and implemented in the project at lines 116-117. It is simple, fast, easy to explain, and deliberately blind: it ignores walls and it ignores the extra costs on crowded cells.`,
         `<b>Greedy</b> search sorts the frontier by h(n) alone. It therefore ignores everything already spent, which is why slide 10 says it may be fast but does not guarantee optimality. On this project's map greedy happens to return the optimal route with only 9 expansions — fewer than any other algorithm. That is luck, not a guarantee: h only knows the straight-line estimate, so a dead end that looks close is exactly the trap slide 11 describes.`,
         `<b>A*</b> adds the two terms: <b>f(n) = g(n) + h(n)</b> (slide 11). g is what the route has already paid, h is what it still expects to pay. Because g is present, A* will not follow a cheap-looking cell into a cul-de-sac for ever; because h is present, it will not sweep the map evenly the way UCS does.`,
         `Slide 11 also gives the condition for optimality: h must not overestimate the true remaining cost. That is an <b>admissible</b> heuristic. Manhattan satisfies it here, and the numbers prove it: h at the start is 8 (row distance 4 plus column distance 4), while the true cheapest cost is 13, and every edge costs at least 1, so Manhattan can never exceed the real remaining cost on this map. Lines 140-159 are the implementation; line 157 recomputes <code>f = ng + manhattan(ns, goal)</code> and line 158 pushes the triple.`,
-        `The measured gain is smaller than the slides might suggest, and that is the honest lesson. A* expands 22 nodes against UCS's 24 — a saving of 2. It even expands one more node than BFS's 21. On a map where every route must pass through the same single corridor, a geometric heuristic cannot prune much: it has no idea that (1,3) is unavoidable, and it cannot see the +2 waiting on (3,4). A* buys optimality plus a small constant-factor saving here, not an order-of-magnitude one. Slide 14's advice is the right way to read that: use A* when the heuristic is reliable; "reliable" is a property of the map, not of the algorithm.`,
+        `The measured gain is smaller than the slides might suggest, and that is the honest lesson. A* expands 22 nodes against UCS's 24 — a saving of 2. It even expands one more node than BFS's 21. On a map where every route must pass through the same single corridor, a geometric heuristic cannot prune much: it has no idea that (1,3) is unavoidable, and it cannot see the +2 waiting on (3,4). A* buys optimality plus a small constant-factor saving here, not an order-of-magnitude one. Slide 14's advice, which step 06 applies, is the right way to read that: use A* when the heuristic is reliable; "reliable" is a property of the map, not of the algorithm.`,
         `Reading the triple on line 141 is a good exam habit. <code>(f, g, state)</code> is ordered so that the heap sorts by f first; g is the second key, so two entries with the same f are broken by the smaller accumulated cost; the cell tuple only matters if both are equal. And line 147, <code>if g != cost[s]: continue</code>, is the same stale-entry guard as in UCS, for the same reason.`,
       ],
       keypoints: [
@@ -519,7 +511,58 @@ def dfs(start, goal):
     {
       id: "s6",
       num: "06",
+      title: "Which search strategy fits the task?",
+      goal:
+        "Choose a search strategy from the task's conditions — equal costs, differing costs, a reliable heuristic — instead of from memory (slides 13–14).",
+      exam: "Paper C · V.1(ii) — what UCS or A* uses to score a route, in one sentence (part of 10 marks)",
+      slides: [
+        { n: 13, cap: "Comparing the four search algorithms" },
+        { n: 14, cap: "How to choose a search algorithm" },
+      ],
+      body: [
+        `Slide 13 is the table the last four steps were building towards. It sorts the five algorithms by a single column — the frontier rule — and then reads off what that rule buys. BFS expands shallower nodes first and is optimal "Yes, if costs are equal"; DFS expands the newest first and is never optimal; UCS expands the lowest g(n) and is optimal "Yes"; greedy expands the lowest h(n) and is not; A* expands the lowest g(n)+h(n) and is optimal "Yes, if conditions hold". The third column turns each rule into the job it suits: fewest-step path, low memory with any solution, different costs, quickly approaching the goal, common optimal search.`,
+        `Slide 14 rewrites the table as a decision list, in the order the questions usually arrive: are all step costs the same → consider BFS; do road costs differ → use UCS or A*; is there a reliable heuristic → prefer A*; do you need only one solution with little memory → consider DFS; are there extra constraints → move to CSP. The slide's own instruction is the point of the exercise: "Do not memorise answers; look at the task conditions", and this course "does not require mechanical memorization".`,
+        `Run this map through that list and the choice is not a matter of taste. Step costs differ — line 23 makes (1,3) cost 4 to enter rather than 1 — so the first question already rules BFS out: its optimality is conditional on equal costs, and the run shows the consequence, an 8-step route that is not the 13-unit optimum. A reliable heuristic exists here (Manhattan distance, admissible on this map), so the third question points at A*, and the run agrees: cost 13 with 22 expansions against UCS's 24.`,
+        `The table also explains greedy without any new theory. Greedy sits in the "No" row, and this map shows why that row has to stay separate: greedy returns the optimal route with only 9 expansions, the smallest count of the five, yet nothing in its rule prevents the dead end slide 11 warns about. A lucky map is not a guarantee, and the optimality column is about guarantees.`,
+        `Two honest readings of the numbers. A* saves just 2 expansions over UCS here, so "common optimal search" is a claim about the guarantee, not a promise of a large saving: every route has to pass through (1,3), and a geometric heuristic cannot see that. And slide 14's last line is the door to the rest of the week — once the task adds a time window, a battery limit or two jobs that clash, no frontier rule helps, the problem has to be re-modelled as a CSP, which is the next step.`,
+      ],
+      keypoints: [
+        `<b>One column decides everything:</b> the frontier rule (slide 13). Optimality is a consequence of that rule, not a separate property to memorise.`,
+        `<b>Ask about the costs first</b> (slide 14): equal costs → BFS; costs differ → UCS or A*.`,
+        `<b>Greedy's 9 expansions prove nothing.</b> It is in the "No" row; this map simply happens to reward a heuristic that points at the goal.`,
+        `<b>Extra constraints end the search discussion</b> — slide 14's last branch re-models the task as a CSP (next step).`,
+      ],
+      questions: [
+        {
+          id: "w2.q2",
+          tag: "True / false",
+          type: "tf",
+          marks: 2,
+          prompt: `"On this week's map every move costs 1, so the route with the fewest steps is always the cheapest route."`,
+          answer: false,
+          options: [
+            {
+              text: "True",
+              correct: false,
+              why: `This would only hold if EXTRA_COST were empty, which is exactly slide 13's "Yes, if costs are equal" clause. Line 23 gives three cells extra cost, so step count and total cost come apart immediately.`,
+            },
+            {
+              text: "False",
+              correct: true,
+              why: `Correct. Each move has base 1, but line 51 adds the extra cost of the destination cell. The cheapest route costs 13 for 8 steps, and a 10-step route also costs 13 — so the cost question in slide 14 belongs before the algorithm question.`,
+            },
+          ],
+          explain: `The base cost of 1 is only the first term. Running the file shows BFS printing 8 (steps) while UCS prints 13 (weighted cost) for the same nine-cell route — two different currencies, not a contradiction, and the reason BFS's optimality is conditional.`,
+        },
+      ],
+    },
+
+    {
+      id: "s7",
+      num: "07",
       title: "CSP: variables, domains, constraints",
+      goal:
+        "Model time windows, capacity and conflicts as a CSP and trace backtracking with MRV to a schedule (slides 15–22).",
       slides: [
         { n: 15, cap: "Beyond search: real tasks have constraints" },
         { n: 16, cap: "Three components of a CSP" },
@@ -545,6 +588,7 @@ def dfs(start, goal):
         `<b>Backtracking = DFS + consistency check</b>, with undo on failure (slide 18, line 201).`,
         `<b>MRV = fewest remaining values first</b> (slide 19); in the file the lab/office tie is broken by TASKS order, so lab goes first.`,
         `<b>Propagation and AC-3 are on the slides but not in the file</b> — the program checks, it does not prune domains.`,
+        `<b>Not on Paper C.</b> No question in the paper asks for variables, domains, constraints, backtracking or MRV; this half of the week is checked by the lab and by slide 29's quiz.`,
         `<b>Measured:</b> 5 consistency checks, no backtracking, schedule lab 09:00 / office 10:00 / library 11:00.`,
       ],
       code: {
@@ -669,9 +713,12 @@ def select_unassigned_variable(assignment):
     },
 
     {
-      id: "s7",
-      num: "07",
+      id: "s8",
+      num: "08",
       title: "Reading the lab output — and what the exam asks",
+      goal:
+        "Read the lab's paths, costs, expansion counts and schedule, and answer the exam's own question shapes from them (slides 25–28, 31, 33).",
+      exam: "Paper C · IV.2 — dict of (g, h) → scores and best, and why that node ranks first (5 marks)",
       slides: [
         { n: 25, cap: "Lab: route search + CSP program" },
         { n: 26, cap: "Class exercise 1: who will BFS expand first?" },

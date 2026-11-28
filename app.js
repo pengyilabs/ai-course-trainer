@@ -28,6 +28,7 @@
 
   const state = {
     page: "week0",
+    step: 0,
     answers: {},
     examStart: null,
   };
@@ -231,6 +232,35 @@
 
   /* ---------------- page rendering ---------------- */
 
+  function stepQuestions(sec) {
+    return sec.questions || [];
+  }
+
+  function stepDone(sec) {
+    const qs = stepQuestions(sec);
+    return qs.length > 0 && qs.every(isAnswered);
+  }
+
+  function weekStepCount(data) {
+    return data.sections.length;
+  }
+
+  function stepStripHTML(data, current) {
+    return data.sections
+      .map(
+        (sec, i) => `
+        <li>
+          <button class="stepbtn ${i === current ? "current" : ""} ${stepDone(sec) ? "done" : ""}"
+            data-step="${i}" ${i === current ? 'aria-current="step"' : ""}>
+            <span class="sn">${String(i + 1).padStart(2, "0")}</span>
+            <span class="st">${sec.title}</span>
+            <span class="sd"></span>
+          </button>
+        </li>`
+      )
+      .join("");
+  }
+
   function sectionHTML(sec, deckIdx) {
     const paras = sec.body
       .map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`))
@@ -260,8 +290,17 @@
          </div>`
       : "";
 
+    const goal = sec.goal
+      ? `<div class="step-goal">
+           <span class="sg-label">Goal of this step</span>
+           <p>${sec.goal}</p>
+           ${sec.exam ? `<span class="exam-ref">${sec.exam}</span>` : ""}
+         </div>`
+      : "";
+
     return `
-      <section class="section" id="${sec.id}">
+      <section class="section step-panel" id="${sec.id}">
+        ${goal}
         <div class="section-head">
           <span class="section-num">${sec.num}</span>
           <h2>${sec.title}</h2>
@@ -275,24 +314,51 @@
       </section>`;
   }
 
-  function weekPageHTML(week, data) {
-    const next = WEEKS.find((w) => w.n === week.n + 1);
-    const nextLine = next
-      ? `Next up: <b>Week ${next.n} — ${next.title}</b>, then the full sample paper.`
-      : `That is the last class. Now take the <b>sample paper</b> in exam conditions.`;
+  function weekPageHTML(week, data, stepIdx) {
+    const total = weekStepCount(data);
+    const sec = data.sections[stepIdx];
+    const qs = stepQuestions(sec);
+    const answered = qs.filter(isAnswered).length;
+    const doneSteps = data.sections.filter(stepDone).length;
+    const nextWeek = WEEKS.find((w) => w.n === week.n + 1);
+    const isLast = stepIdx === total - 1;
+
+    const nextLabel = isLast
+      ? nextWeek
+        ? `Week ${nextWeek.n} — ${nextWeek.title} →`
+        : "Sample paper →"
+      : "Next step →";
+
     return `
       <div class="view-inner">
-        <p class="eyebrow">Week ${week.n} · ${data.date || "class order"}</p>
-        <h1>${week.title}</h1>
-        <p class="lede">${data.tagline}</p>
-        <div class="chips">${(data.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>
-        <div class="objectives">
-          <h2>By the end of this week you can</h2>
-          <ol>${data.objectives.map((o) => `<li>${o}</li>`).join("")}</ol>
+        <p class="eyebrow">Week ${week.n} · step ${stepIdx + 1} of ${total}</p>
+        <h1 class="${stepIdx === 0 ? "" : "tight"}">${week.title}</h1>
+        ${stepIdx === 0 ? `<p class="lede">${data.tagline}</p>` : ""}
+        ${stepIdx === 0 ? `<div class="chips">${(data.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>` : ""}
+
+        <div class="weekmap">
+          <div class="weekmap-head">
+            <span>Week map</span>
+            <span>${doneSteps} of ${total} steps done</span>
+          </div>
+          <ol class="steplist">${stepStripHTML(data, stepIdx)}</ol>
         </div>
-        ${data.sections.map((s) => sectionHTML(s, week.n)).join("")}
-        <hr class="week-divider" />
-        <p class="lede">${nextLine}</p>
+
+        <details class="week-goals" ${stepIdx === 0 ? "open" : ""}>
+          <summary>What this week promises — the deck's own objectives</summary>
+          <ol>${data.objectives.map((o) => `<li>${o}</li>`).join("")}</ol>
+        </details>
+
+        ${sectionHTML(sec, week.n)}
+
+        <nav class="stepnav">
+          <button class="btn ghost" data-move="-1" ${stepIdx === 0 ? "disabled" : ""}>← Previous</button>
+          <span class="stepnav-mid">
+            <span>Step ${stepIdx + 1} of ${total}</span>
+            ${qs.length ? `<span class="step-checks">${answered} of ${qs.length} checks answered</span>` : ""}
+          </span>
+          <button class="btn" data-move="1">${nextLabel}</button>
+        </nav>
       </div>`;
   }
 
@@ -502,45 +568,76 @@
     if (state.page === "exam") updateExamHud();
   }
 
+  function refreshStepHud() {
+    const data = weekData(state.page);
+    if (!data) return;
+    const sec = data.sections[state.step];
+    if (!sec) return;
+    const qs = stepQuestions(sec);
+    const answered = qs.filter(isAnswered).length;
+    const meta = $(".step-checks");
+    if (meta) meta.textContent = `${answered} of ${qs.length} checks answered`;
+    const count = $(".weekmap-head span:last-child");
+    if (count) {
+      count.textContent = `${data.sections.filter(stepDone).length} of ${data.sections.length} steps done`;
+    }
+    const btn = document.querySelector(`.stepbtn[data-step="${state.step}"]`);
+    if (btn) btn.classList.toggle("done", stepDone(sec));
+  }
+
   /* ---------------- routing ---------------- */
 
-  function render(page) {
+  function render(page, step) {
     clearInterval(window.__examTick);
     state.page = page;
     const week = WEEKS.find((w) => w.id === page);
     const data = weekData(page);
+    const maxStep = data ? data.sections.length - 1 : 0;
+    const stepIdx = Math.max(0, Math.min(step || 0, maxStep));
+    state.step = stepIdx;
 
     if (page === "exam") {
       view.innerHTML = examHeaderHTML() + examPageHTML();
       startTimer();
       updateExamHud();
     } else if (week && data) {
-      view.innerHTML = weekPageHTML(week, data);
+      view.innerHTML = weekPageHTML(week, data, stepIdx);
     } else if (week) {
       view.innerHTML = placeholderHTML(week);
     }
 
     buildRail();
     updateRailProgress();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
     document.title = week
-      ? `Week ${week.n} · ${week.title} — AI Trainer`
+      ? data
+        ? `Week ${week.n} · ${week.title} · Step ${stepIdx + 1}/${data.sections.length} — AI Trainer`
+        : `Week ${week.n} · ${week.title} — AI Trainer`
       : "Sample paper — AI Trainer";
     $("#rail").classList.remove("open");
   }
 
-  function go(page) {
-    if (pageFromHash() === page && location.hash) {
-      render(page);
+  function go(page, step) {
+    const hash = step ? `#/${page}/${step}` : `#/${page}`;
+    if ((location.hash || "") === hash) {
+      render(page, step);
       return;
     }
-    location.hash = "#/" + page;
+    location.hash = hash;
   }
 
-  function pageFromHash() {
-    const id = (location.hash || "").replace(/^#\//, "");
-    if (id === "exam") return "exam";
-    return WEEKS.some((w) => w.id === id) ? id : "week0";
+  function routeFromHash() {
+    const raw = (location.hash || "").replace(/^#\//, "");
+    const parts = raw.split("/");
+    const id = parts[0];
+    if (id === "exam") return { page: "exam", step: 0 };
+    if (!WEEKS.some((w) => w.id === id)) return { page: "week0", step: 0 };
+    const data = weekData(id);
+    const max = data ? data.sections.length - 1 : 0;
+    const step = Math.max(0, Math.min(parseInt(parts[1], 10) || 0, max));
+    return { page: id, step: step };
   }
 
   /* ---------------- lightbox ---------------- */
@@ -572,6 +669,29 @@
   /* ---------------- events ---------------- */
 
   document.addEventListener("click", (e) => {
+    const stepBtn = e.target.closest("[data-step]");
+    if (stepBtn && !stepBtn.disabled) {
+      go(state.page, Number(stepBtn.dataset.step));
+      return;
+    }
+
+    const move = e.target.closest("[data-move]");
+    if (move && !move.disabled) {
+      const data = weekData(state.page);
+      const week = WEEKS.find((w) => w.id === state.page);
+      if (!data || !week) return;
+      const target = state.step + Number(move.dataset.move);
+      if (target < 0) return;
+      if (target >= data.sections.length) {
+        const next = WEEKS.find((w) => w.n === week.n + 1);
+        if (next) go(next.id, 0);
+        else go("exam");
+      } else {
+        go(state.page, target);
+      }
+      return;
+    }
+
     const railItem = e.target.closest("[data-page]");
     if (railItem) {
       go(railItem.dataset.page);
@@ -589,6 +709,7 @@
       const card = opt.closest(".q");
       card.outerHTML = questionHTML(q);
       updateExamHud();
+      refreshStepHud();
       return;
     }
 
@@ -608,6 +729,7 @@
       const card = input.closest(".q");
       card.outerHTML = questionHTML(q);
       updateExamHud();
+      refreshStepHud();
       return;
     }
 
@@ -650,10 +772,14 @@
     }
   });
 
-  window.addEventListener("hashchange", () => render(pageFromHash()));
+  window.addEventListener("hashchange", () => {
+    const r = routeFromHash();
+    render(r.page, r.step);
+  });
 
   /* ---------------- boot ---------------- */
 
   load();
-  render(pageFromHash());
+  const boot = routeFromHash();
+  render(boot.page, boot.step);
 })();

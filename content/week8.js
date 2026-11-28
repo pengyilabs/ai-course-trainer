@@ -9,20 +9,24 @@ window.WEEK8 = {
   date: "",
   tagline:
     "Seven weeks of algorithms, and then one sentence from a user: “Please deliver a textbook from the library to Engineering Building Room 202.” Week 8 is the wiring between the two.",
-  chips: ["35 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["35 professor slides", "7 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Explain what Week 8 adds to Weeks 1–7, and why integration is itself the topic.",
-    "Turn a delivery sentence into intent, entities and constraints, and read the regexes that do it.",
-    "Describe perception, localization, control and sensor fusion as one estimation problem.",
-    "Compute a robot-selection cost and a multi-robot assignment total from the project's own numbers.",
-    "Turn safety, privacy, fairness and oversight into checkable requirements with thresholds.",
-    "Present the finished project by modules — runnable, explainable and bounded.",
+    "Understand natural-language tasks.",
+    "Turn natural language into structured goals.",
+    "Connect perception, localization, and control to decisions.",
+    "Coordinate multiple robots.",
+    "Add safety, privacy, fairness, and human oversight.",
+    "Build a complete, explainable project loop.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
-      title: "One sentence becomes a task",
+      title: "NLP: one sentence becomes a task",
+      goal:
+        "Turn a natural-language request into a structured task — intent, item, pickup, drop-off and constraints — before any algorithm runs.",
+      exam:
+        "No separate Paper C item — Section V.1 assumes the sentence is already parsed into task fields.",
       slides: [
         { n: 1, cap: "Week 8 title card" },
         { n: 2, cap: "Where Week 8 fits" },
@@ -100,7 +104,11 @@ window.WEEK8 = {
     {
       id: "s2",
       num: "02",
-      title: "From slots to a parser, and where rules break",
+      title: "Intent, slots and parsing — and where the rules break",
+      goal:
+        "Parse the sentence into task fields with case-folding and four regular expressions, then name the four ways rule-based parsing fails.",
+      exam:
+        "Paper C IV.1 · 5 marks — rule priority: read if-rules and explain why the second call differs.",
       slides: [
         { n: 6, cap: "From sentence to slots" },
         { n: 7, cap: "NLP methods: rules, statistics, deep models" },
@@ -234,6 +242,10 @@ window.WEEK8 = {
       id: "s3",
       num: "03",
       title: "Robotics: perceive, estimate, act",
+      goal:
+        "Describe a robot as perceive + estimate state + act, and run the closed loop from sensor readings to control.",
+      exam:
+        "Paper C V.1 (iv) · Bayes and expected utility — the estimate perception hands to the decision layer.",
       slides: [
         { n: 10, cap: "Robotics: acting in the real world" },
         { n: 11, cap: "Sensor fusion" },
@@ -313,6 +325,10 @@ window.WEEK8 = {
       id: "s4",
       num: "04",
       title: "Multi-agent systems: who does what",
+      goal:
+        "Assign one task per robot at minimum total cost, and coordinate routes so local choices do not congest the fleet.",
+      exam:
+        "Paper C III.1 · 7 marks — total each candidate's cost, then pick the minimum.",
       slides: [
         { n: 14, cap: "Multi-agent AI" },
         { n: 15, cap: "Multi-robot task allocation" },
@@ -407,6 +423,10 @@ window.WEEK8 = {
       id: "s5",
       num: "05",
       title: "Ethics: can does not mean should",
+      goal:
+        "Convert safety, privacy, fairness and human oversight into checkable requirements that gate every action.",
+      exam:
+        "Paper C V.2 (a) · 4 marks — a learned safe/unsafe screen is the trained form of this gate.",
       slides: [
         { n: 18, cap: "AI ethics: can does not mean should" },
         { n: 19, cap: "Privacy: what should the robot not know" },
@@ -510,7 +530,11 @@ window.WEEK8 = {
     {
       id: "s6",
       num: "06",
-      title: "One system, four functions",
+      title: "One system, many methods",
+      goal:
+        "Connect language, perception, reasoning, decision, learning and ethics into one explainable program, and report each output block as one module.",
+      exam:
+        "Paper C V.1 · 10 marks — six methods, one delivery problem; V.2 · 10 marks — ML predicting time and risk.",
       slides: [
         { n: 23, cap: "Integrated system architecture" },
         { n: 24, cap: "How all 8 weeks fit one project" },
@@ -608,6 +632,10 @@ window.WEEK8 = {
       id: "s7",
       num: "07",
       title: "Assessment, review, takeaway",
+      goal:
+        "Judge the finished project against the five assessment criteria and recall the eight-week thread in one list.",
+      exam:
+        "Paper C Section V · 20 of 100 marks — the two integrated questions, marked on runnable + explainable + bounded.",
       slides: [
         { n: 29, cap: "Quick class quiz" },
         { n: 30, cap: "Final project assessment" },

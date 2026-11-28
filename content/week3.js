@@ -10,20 +10,24 @@ window.WEEK3 = {
   date: "",
   tagline:
     "Week 2 found a route on a map that stayed still. This week the map answers back — a patrol cart can block the path — and the delivery is no longer one step but four.",
-  chips: ["36 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["36 professor slides", "7 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Explain why a static route search is not enough once another agent moves, and list the five parts of a game problem.",
-    "Trace Minimax bottom-up on the project's 5×5 grid and state the value and action it returns at a given depth.",
-    "Explain α and β, apply the α ≥ β cut-off, and say precisely what pruning does not change.",
-    "Read the project's terminal test, utility and depth cut-off, and explain why the search value moves with depth.",
-    "Write an action as preconditions plus add/delete effects, test whether it is applicable, and trace the forward planner to its four-step plan.",
-    "Tell, from the run, which printed numbers in the deck no longer match the code.",
+    "Understand adversarial decision making in multi-agent environments: explain why a moving opponent makes route search insufficient, and name the state, actions, MAX and MIN, termination and utility of a game problem.",
+    "Master the basic process of Minimax: evaluate the leaves, back the values up the tree, and choose at the root the action that survives the opponent's best reply.",
+    "Master the basic process of alpha–beta pruning: maintain α and β, cut a branch when α ≥ β, and state that the Minimax result does not change.",
+    "Score a position with the utility function and stop the search at a depth limit, knowing that a cut-off leaf is an estimate rather than a real outcome.",
+    "Understand planning problems — initial state, goal, action set, preconditions and effects — and arrange the actions forward from the initial state or backward from the goal.",
+    "Be able to run the Python code and complete the campus robot example: the Minimax and alpha–beta search plus the four-step delivery plan.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "A world that moves: games are search problems with an opponent",
+      goal:
+        "Explain why a moving opponent turns a fixed campus map into a game problem, and name the state, actions, MAX and MIN, termination and utility that describe it.",
+      exam:
+        "Paper C I.5 — why MAX accounts for MIN's response in Minimax",
       slides: [
         { n: 2, cap: "Where Week 3 fits in the 8-week course" },
         { n: 4, cap: "Scenario: campus delivery has become more complex" },
@@ -97,6 +101,10 @@ class GameState:
       id: "s2",
       num: "02",
       title: "Minimax: I move, then you move",
+      goal:
+        "Trace Minimax on a game tree — evaluate the leaves, take the minimum at MIN layers and the maximum at MAX layers — and state the action the root chooses.",
+      exam:
+        "Paper C III.3 — Minimax with two MIN nodes: both MIN values, the MAX root, the chosen route (6 marks); V.1(iii) — one sentence on how Minimax evaluates candidate actions",
       slides: [
         { n: 9, cap: "The intuition behind Minimax" },
         { n: 10, cap: "Steps of the Minimax algorithm" },
@@ -213,6 +221,10 @@ class GameState:
       id: "s3",
       num: "03",
       title: "Alpha–beta: the same answer for less work",
+      goal:
+        "Apply alpha–beta pruning by tracking α and β, cutting a branch when α ≥ β, and showing that the answer matches full Minimax.",
+      exam:
+        "Paper C II.3 — true or false: alpha–beta skips branches that cannot affect the Minimax decision",
       slides: [
         { n: 13, cap: "Why do we need alpha-beta pruning?" },
         { n: 14, cap: "What do α and β mean?" },
@@ -335,7 +347,9 @@ class GameState:
     {
       id: "s4",
       num: "04",
-      title: "The score, the state, and where the search stops",
+      title: "Evaluation functions and depth limits: the score, and where the search stops",
+      goal:
+        "Read the utility function and the depth limit, and explain why a score at the cut-off is an estimate and how depth changes the search value.",
       slides: [
         { n: 26, cap: "Python ①: the game state" },
         { n: 27, cap: "Python ②: Minimax" },
@@ -441,6 +455,8 @@ def utility(state: GameState):
       id: "s5",
       num: "05",
       title: "Planning: states, actions, preconditions, effects",
+      goal:
+        "Write an action as preconditions plus add and delete effects, and test whether it is applicable in the current state.",
       slides: [
         { n: 17, cap: "From game search to planning: another kind of problem" },
         { n: 18, cap: "Four parts of an automated planning problem" },
@@ -538,36 +554,6 @@ def apply(action: Action, state: Set[str]):
           ],
           explain: `<code>apply</code> itself is indeed unconditional — it just does set arithmetic. The guarantee comes from the caller, not the function: the planner is a loop of “applicable? then apply”. If you write your own planner and forget the test, the robot teleports and the plan looks short and wrong.`,
         },
-        {
-          id: "w3.q12",
-          tag: "Concept",
-          type: "mcq",
-          marks: 1,
-          prompt: `Which description is <b>backward</b> planning?`,
-          options: [
-            {
-              text: `Start from the goal, find an action whose effect produces it, treat that action's preconditions as new sub-goals, and repeat until the initial state satisfies them.`,
-              correct: true,
-              why: `Correct: slide 22's chain, goal ← action effect ← preconditions ← initial.`,
-            },
-            {
-              text: `Start from the initial state, apply every applicable action, and stop when the goal is a subset of the state.`,
-              correct: false,
-              why: `That is forward planning, slide 21 — and it is what <code>forward_plan</code> implements.`,
-            },
-            {
-              text: `Start from the goal and search the game tree for the opponent's best reply.`,
-              correct: false,
-              why: `That mixes planning with game search; the opponent does not appear in a planning problem at all.`,
-            },
-            {
-              text: `Start anywhere and maximise the utility until it stops improving.`,
-              correct: false,
-              why: `That is a local-search idea, not one of the two planning directions on slides 21–22.`,
-            },
-          ],
-          explain: `Slide 22 also says when backward reasoning pays: the goal is clear, many actions exist, and you want to avoid expanding states irrelevant to the goal. Forward planning's stated weakness is exactly that irrelevant expansion.`,
-        },
       ],
     },
 
@@ -575,6 +561,8 @@ def apply(action: Action, state: Set[str]):
       id: "s6",
       num: "06",
       title: "Forward or backward, and why planning is still search",
+      goal:
+        "Distinguish forward planning from the initial state and backward planning from the goal, and explain why planning is search with action semantics.",
       slides: [
         { n: 21, cap: "Forward planning: from the present toward the goal" },
         { n: 22, cap: "Backward planning: reason backward from the goal" },
@@ -615,6 +603,36 @@ def apply(action: Action, state: Set[str]):
         note: `Slide 30 prints the same function in one detail differently: it tests <code>if frozenset(ns) not in visited</code> before adding, without naming the temporary <code>fns</code>. The behaviour is identical; the project just computes the frozenset once and reuses it for both the test and the insert.`,
       },
       questions: [
+        {
+          id: "w3.q12",
+          tag: "Concept",
+          type: "mcq",
+          marks: 1,
+          prompt: `Which description is <b>backward</b> planning?`,
+          options: [
+            {
+              text: `Start from the goal, find an action whose effect produces it, treat that action's preconditions as new sub-goals, and repeat until the initial state satisfies them.`,
+              correct: true,
+              why: `Correct: slide 22's chain, goal ← action effect ← preconditions ← initial.`,
+            },
+            {
+              text: `Start from the initial state, apply every applicable action, and stop when the goal is a subset of the state.`,
+              correct: false,
+              why: `That is forward planning, slide 21 — and it is what <code>forward_plan</code> implements.`,
+            },
+            {
+              text: `Start from the goal and search the game tree for the opponent's best reply.`,
+              correct: false,
+              why: `That mixes planning with game search; the opponent does not appear in a planning problem at all.`,
+            },
+            {
+              text: `Start anywhere and maximise the utility until it stops improving.`,
+              correct: false,
+              why: `That is a local-search idea, not one of the two planning directions on slides 21–22.`,
+            },
+          ],
+          explain: `Slide 22 also says when backward reasoning pays: the goal is clear, many actions exist, and you want to avoid expanding states irrelevant to the goal. Forward planning's stated weakness is exactly that irrelevant expansion.`,
+        },
         {
           id: "w3.q13",
           tag: "Code reading",
@@ -665,6 +683,8 @@ def apply(action: Action, state: Set[str]):
       id: "s7",
       num: "07",
       title: "The project's planner, end to end",
+      goal:
+        "Trace the project's planner end to end, from the campus delivery example to the four actions it prints.",
       slides: [
         { n: 23, cap: "A planning example for campus delivery" },
         { n: 32, cap: "In-class exercise: can this action be executed?" },

@@ -9,20 +9,22 @@ window.WEEK4 = {
   date: "",
   tagline:
     "Weeks 1–3 taught the robot to find a route. This week it has to defend the route: write the world down as facts and rules, and derive the answer in steps you can check.",
-  chips: ["35 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["35 professor slides", "8 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Explain what a knowledge base adds to a map, and why facts plus rules produce an explainable decision.",
-    "Read and write propositional sentences, and state the one row in which P ⇒ Q is false.",
-    "Distinguish entailment (KB ⊨ α) from inference (KB ⊢ α), and say what soundness and completeness each guarantee.",
-    "Trace modus ponens, resolution, forward chaining and backward chaining by hand on the campus example.",
-    "Match variables to objects with unification, and explain why unification is not a proof.",
-    "Recognise the Week 4 marks: an implication row, a truth-table count, a derivation chain, a code-reading line.",
+    "Explain why a map says where but knowledge says whether, and write the world down as facts plus rules.",
+    "Read and write propositional sentences with ¬, ∧, ∨, ⇒ and ⇔, and state the one row in which P ⇒ Q is false.",
+    "Check entailment with a model-checking truth table, and derive conclusions with modus ponens and resolution.",
+    "Run forward chaining over Horn rules, and prove one goal by backward chaining.",
+    "Write first-order rules with objects, variables, predicates and quantifiers, and match them to facts with unification.",
+    "State the strengths and limits of logical reasoning: clear and explainable, but uncertain sensor data needs probability.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "A map says where; knowledge says whether",
+      goal: "Explain why a map says only where, and how facts plus rules turn observations into an explainable decision.",
+      exam: "Paper C I.1 — rule-based inference",
       slides: [
         { n: 2, cap: "Week 4 in the 32-hour course" },
         { n: 3, cap: "Feasible and reasonable routes" },
@@ -79,6 +81,7 @@ window.WEEK4 = {
       id: "s2",
       num: "02",
       title: "Propositional logic: syntax, connectives, implication",
+      goal: "Read and write propositional sentences with the five connectives, and say which single row makes P ⇒ Q false.",
       slides: [
         { n: 6, cap: "Knowledge representation languages" },
         { n: 7, cap: "Propositional logic: propositions and connectives" },
@@ -119,6 +122,76 @@ window.WEEK4 = {
           explain: `Read the table on slide 8 downwards: T T → T, T F → F, F T → T, F F → T. One F only. The word “only” in the question is what makes the swapped version wrong.`,
         },
         {
+          id: "w4.q6",
+          tag: "Code reading",
+          type: "mcq",
+          marks: 2,
+          prompt: `The project defines implication in two lines (lines 10–11), exactly as slide 24 does. What does <code>implies(False, False)</code> return, and what does that mean for the campus rule?`,
+          code: `def implies(a, b):
+    return (not a) or b`,
+          options: [
+            {
+              text: `It returns True: with a false antecedent the rule is not violated, so “if it rains the path is wet” stays true on a dry day.`,
+              correct: true,
+              why: `Correct. <code>not False</code> is True, so the <code>or</code> comes out True — the bottom row of slide 8, where the rule is not violated.`,
+            },
+            {
+              text: `It returns False, because nothing follows from two false inputs.`,
+              correct: false,
+              why: `Confusing implication with conjunction. <code>a and b</code> would be False; implication is not conjunction.`,
+            },
+            {
+              text: `It returns None, because the function only handles a True antecedent.`,
+              correct: false,
+              why: `There is no special case in the code; the return is a plain boolean expression that always evaluates.`,
+            },
+            {
+              text: `It raises an error, because <code>not</code> cannot be applied to a boolean.`,
+              correct: false,
+              why: `Applying <code>not</code> to a boolean is the elementary use of the operator.`,
+            },
+          ],
+          explain: `The Python is a transliteration of the truth table: <code>(not a) or b</code> is false in exactly one combination, a True with b False. Everything else it reports true — including the rows where the antecedent never happened.`,
+        },
+      ],
+    },
+
+    {
+      id: "s3",
+      num: "03",
+      title: "Truth tables and entailment: KB ⊨ α",
+      goal: "Decide whether a KB entails a sentence by listing every True/False row and checking only the rows where the KB is true.",
+      slides: [
+        { n: 9, cap: "Logical entailment: KB ⊨ α" },
+        { n: 12, cap: "Method 1: model checking" },
+        { n: 24, cap: "Python code 1: truth table" },
+      ],
+      body: [
+        `<b>Entailment</b> is a statement about meaning, not about any program: <code>KB ⊨ α</code> means α is true in every world where the KB is true. Slide 9 words it twice — a semantic idea (truth in all possible worlds), and a model version: if every model of the KB also makes α true, then the KB entails α. The campus instance is short enough to hold in your head: from <code>Rain ⇒ Wet</code> and <code>Rain</code>, the conclusion <code>Wet</code> is forced, so <code>{Rain ⇒ Wet, Rain} ⊨ Wet</code>.`,
+        `<b>Model checking</b> (slide 12) is the brute-force proof: list every True/False assignment, keep the rows where the KB is true, then check that the conclusion holds in all of them. On the slide's two-variable table only one row survives (<code>Rain⇒Wet</code> and <code>Rain</code> both true means Rain = T, Wet = T), and <code>Wet</code> is true there, so the entailment holds. Every extra proposition doubles the table — 4 rows for Rain and Wet on the slide, 8 in the project — which is the honest reason it is a teaching method rather than an industrial one.`,
+        `Slide 24 turns model checking into code, with <code>product([False, True], repeat=2)</code> producing 4 rows. Your project file does the same thing one variable wider: <b>line 17</b> uses <code>repeat=3</code>, so the table has 8 rows, and it adds <code>safe = not slippery</code> on line 20. Run it and you will see <code>Rain->Wet</code> false in exactly the two rows where Rain is True and Wet is False — the slide-8 rule, printed eight times.`,
+      ],
+      keypoints: [
+        `<b>⊨ means true in every model of the KB</b> — a claim about meaning, never about any program.`,
+        `<b>Model checking checks every row,</b> and every extra proposition doubles the table — 4 rows on slide 12, 8 in the project.`,
+        `<b>The campus case is one line:</b> <code>{Rain ⇒ Wet, Rain} ⊨ Wet</code>, because no model makes both premises true and Wet false.`,
+      ],
+      code: {
+        file: "ai_week4_logic_reasoning_project.py",
+        lines: "lines 14–21",
+        lang: "python",
+        src: `def truth_table_rain_example():
+    print("\\n1) Propositional logic truth table")
+    print("Rain Wet Slippery | Rain->Wet  Wet->Slippery  Safe")
+    for rain, wet, slippery in product([False, True], repeat=3):
+        rule1 = implies(rain, wet)
+        rule2 = implies(wet, slippery)
+        safe = not slippery
+        print(f"{rain!s:5} {wet!s:5} {slippery!s:8} | {rule1!s:9} {rule2!s:14} {safe}")`,
+        note: `This is the deck's slide-24 program with one extra proposition: <code>repeat=2</code> becomes <code>repeat=3</code>, and <code>safe = not slippery</code> (line 20) implements the slide's own exercise “add Slippery, then define Safe = not Slippery”.`,
+      },
+      questions: [
+        {
           id: "w4.q3",
           tag: "Calculation",
           type: "numeric",
@@ -140,46 +213,27 @@ window.WEEK4 = {
     },
 
     {
-      id: "s3",
-      num: "03",
-      title: "Entailment, soundness, and the two ways to prove",
+      id: "s4",
+      num: "04",
+      title: "Inference rules: modus ponens and resolution",
+      goal: "Apply modus ponens and resolution to derive a new sentence, and say what soundness and completeness each promise.",
+      exam: "Paper C V.1(i) — how rules evaluate candidate actions",
       slides: [
-        { n: 9, cap: "Logical entailment: KB ⊨ α" },
         { n: 10, cap: "Entailment vs. inference" },
         { n: 11, cap: "Soundness and completeness" },
-        { n: 12, cap: "Method 1: model checking" },
         { n: 13, cap: "Method 2: inference rules (modus ponens)" },
         { n: 14, cap: "Resolution and CNF" },
-        { n: 24, cap: "Python code 1: truth table" },
       ],
       body: [
-        `<b>Entailment</b> is a statement about meaning, not about any program: <code>KB ⊨ α</code> means α is true in every world where the KB is true. Slide 9 words it twice — a semantic idea (truth in all possible worlds), and a model version: if every model of the KB also makes α true, then the KB entails α. The campus instance is short enough to hold in your head: from <code>Rain ⇒ Wet</code> and <code>Rain</code>, the conclusion <code>Wet</code> is forced, so <code>{Rain ⇒ Wet, Rain} ⊨ Wet</code>.`,
         `Slide 10 draws the line that the exam likes: <b>entailment KB ⊨ α</b> asks <i>must α be true?</i> and lives at the level of meaning; <b>inference KB ⊢ α</b> asks <i>can an algorithm derive α?</i> and lives at the level of procedure. A robot has to answer the second question, but only the first one decides whether the answer is right.`,
         `That gap is closed by two quality checks (slide 11). <b>Soundness</b>: no false conclusions — if <code>KB ⊢ α</code> then <code>KB ⊨ α</code>. <b>Completeness</b>: no missing valid conclusions — if <code>KB ⊨ α</code> then <code>KB ⊢ α</code>. The slide's summary is the one to write in an exam: <i>do not invent; do not miss too much</i>.`,
-        `<b>Model checking</b> (slide 12) is the brute-force proof: list every True/False assignment, keep the rows where the KB is true, then check that the conclusion holds in all of them. On the slide's two-variable table only one row survives (<code>Rain⇒Wet</code> and <code>Rain</code> both true means Rain = T, Wet = T), and <code>Wet</code> is true there, so the entailment holds. Every extra proposition doubles the table — 4 rows for Rain and Wet on the slide, 8 in the project — which is the honest reason it is a teaching method rather than an industrial one.`,
         `<b>Inference rules</b> (slide 13) do it locally. <b>Modus ponens</b>: from P and P ⇒ Q, conclude Q. Its program view is the whole of forward chaining — <i>if P is in facts and P ⇒ Q is in rules, add Q to facts</i>. <b>Resolution</b> (slide 14) is the general machine rule: convert to CNF, then <code>A ∨ B</code> together with <code>¬B ∨ C</code> gives <code>A ∨ C</code>, because B and ¬B cancel. Resolution is the general rule a machine applies; modus ponens is the one-line step that forward chaining repeats.`,
-        `Slide 24 turns model checking into code, with <code>product([False, True], repeat=2)</code> producing 4 rows. Your project file does the same thing one variable wider: <b>line 17</b> uses <code>repeat=3</code>, so the table has 8 rows, and it adds <code>safe = not slippery</code> on line 20. Run it and you will see <code>Rain->Wet</code> false in exactly the two rows where Rain is True and Wet is False — the slide-8 rule, printed eight times.`,
       ],
       keypoints: [
         `<b>⊨ is about truth in all models; ⊢ is about what an algorithm can derive.</b> Never write one for the other.`,
         `<b>Sound = no false conclusions; complete = no missed conclusions.</b> Two separate promises.`,
-        `<b>Model checking checks every row,</b> and every extra proposition doubles the table — 4 rows on slide 12, 8 in the project.`,
         `<b>Resolution needs CNF,</b> and its one move is cancelling B against ¬B.`,
       ],
-      code: {
-        file: "ai_week4_logic_reasoning_project.py",
-        lines: "lines 14–21",
-        lang: "python",
-        src: `def truth_table_rain_example():
-    print("\\n1) Propositional logic truth table")
-    print("Rain Wet Slippery | Rain->Wet  Wet->Slippery  Safe")
-    for rain, wet, slippery in product([False, True], repeat=3):
-        rule1 = implies(rain, wet)
-        rule2 = implies(wet, slippery)
-        safe = not slippery
-        print(f"{rain!s:5} {wet!s:5} {slippery!s:8} | {rule1!s:9} {rule2!s:14} {safe}")`,
-        note: `This is the deck's slide-24 program with one extra proposition: <code>repeat=2</code> becomes <code>repeat=3</code>, and <code>safe = not slippery</code> (line 20) implements the slide's own exercise “add Slippery, then define Safe = not Slippery”.`,
-      },
       questions: [
         {
           id: "w4.q4",
@@ -232,45 +286,15 @@ window.WEEK4 = {
           ],
           explain: `Soundness guards against inventing; completeness guards against missing. A procedure can be sound and incomplete (cautious), or complete and unsound (reckless). The exam sentence usually swaps the two words.`,
         },
-        {
-          id: "w4.q6",
-          tag: "Code reading",
-          type: "mcq",
-          marks: 2,
-          prompt: `The project defines implication in two lines (lines 10–11), exactly as slide 24 does. What does <code>implies(False, False)</code> return, and what does that mean for the campus rule?`,
-          code: `def implies(a, b):
-    return (not a) or b`,
-          options: [
-            {
-              text: `It returns True: with a false antecedent the rule is not violated, so “if it rains the path is wet” stays true on a dry day.`,
-              correct: true,
-              why: `Correct. <code>not False</code> is True, so the <code>or</code> comes out True — the bottom row of slide 8, where the rule is not violated.`,
-            },
-            {
-              text: `It returns False, because nothing follows from two false inputs.`,
-              correct: false,
-              why: `Confusing implication with conjunction. <code>a and b</code> would be False; implication is not conjunction.`,
-            },
-            {
-              text: `It returns None, because the function only handles a True antecedent.`,
-              correct: false,
-              why: `There is no special case in the code; the return is a plain boolean expression that always evaluates.`,
-            },
-            {
-              text: `It raises an error, because <code>not</code> cannot be applied to a boolean.`,
-              correct: false,
-              why: `Applying <code>not</code> to a boolean is the elementary use of the operator.`,
-            },
-          ],
-          explain: `The Python is a transliteration of the truth table: <code>(not a) or b</code> is false in exactly one combination, a True with b False. Everything else it reports true — including the rows where the antecedent never happened.`,
-        },
       ],
     },
 
     {
-      id: "s4",
-      num: "04",
+      id: "s5",
+      num: "05",
       title: "Horn rules and forward chaining",
+      goal: "Write a Horn rule and run forward chaining from the facts until the goal appears.",
+      exam: "Paper C I.7 — forward chaining · I.6 — rule preconditions",
       slides: [
         { n: 15, cap: "Horn rules" },
         { n: 16, cap: "Forward chaining" },
@@ -385,9 +409,10 @@ window.WEEK4 = {
     },
 
     {
-      id: "s5",
-      num: "05",
+      id: "s6",
+      num: "06",
       title: "Backward chaining from a goal",
+      goal: "Prove one goal by turning a rule's premises into subgoals until every branch reaches a fact.",
       slides: [
         { n: 18, cap: "Backward chaining" },
         { n: 19, cap: "Backward reasoning example" },
@@ -491,9 +516,10 @@ window.WEEK4 = {
     },
 
     {
-      id: "s6",
-      num: "06",
+      id: "s7",
+      num: "07",
       title: "First-order logic and unification",
+      goal: "Write one first-order rule that covers every path, and unify its variables with concrete objects.",
       slides: [
         { n: 20, cap: "Why first-order logic?" },
         { n: 21, cap: "Minimal vocabulary for first-order logic" },
@@ -598,9 +624,11 @@ window.WEEK4 = {
     },
 
     {
-      id: "s7",
-      num: "07",
+      id: "s8",
+      num: "08",
       title: "Limits, in-class practice, and what the exam asks",
+      goal: "State the strengths and limits of logical reasoning, and redo the deck's manual derivation and in-class quiz.",
+      exam: "Paper C IV.1 — choose(state), both outputs (5 marks)",
       slides: [
         { n: 30, cap: "Strengths and limits of logical reasoning" },
         { n: 31, cap: "In-class exercise" },
@@ -612,7 +640,7 @@ window.WEEK4 = {
       body: [
         `Slide 30 is the honest balance sheet. <b>Strengths:</b> a clear representation, explainable reasoning, good fit for explicit rules, decisions you can inspect. <b>Limits:</b> uncertain sensor data, a complete KB is hard to write, too many rules can be slow, and continuous signals are hard to express directly. The slide ends with the bridge to next week: probability and uncertain reasoning.`,
         `Slide 31 is the manual exercise, and it is the one to be able to do on paper. Facts: Rain, Umbrella, IndoorPath. Rules: <code>Rain ∧ Umbrella ⇒ Protected</code>, <code>Protected ∧ IndoorPath ⇒ SafeRoute</code>. The slide's answer is the two-step chain — Rain + Umbrella gives Protected; Protected + IndoorPath gives SafeRoute — and writing those two lines <i>is</i> the marks.`,
-        `Slide 32 is the in-class quiz: when is P ⇒ Q false (P true, Q false); forward chaining starts from (known facts); first-order logic adds (variables and quantifiers); unification means (matching variables to objects). Four questions, four one-line answers, and they map exactly onto sections 02, 04, 06 and 06 of this page.`,
+        `Slide 32 is the in-class quiz: when is P ⇒ Q false (P true, Q false); forward chaining starts from (known facts); first-order logic adds (variables and quantifiers); unification means (matching variables to objects). Four questions, four one-line answers, and they map exactly onto steps 02, 05 and 07 of this page.`,
         `Slide 33 is the after-class exercise on your own file, and one part deserves a warning. Adding <code>Blocked(Dorm, Library)</code> alone changes <b>nothing</b> — no rule in the project mentions Blocked, so the derivation is untouched and the goal is still reached. It is removing <code>Clear(Dorm, Library)</code> that matters: the first rule can no longer fire, so CanMove is never derived, Reachable(Library) never appears, and the whole chain collapses to the original eight facts. The slide asks you to observe exactly this.`,
         `Slide 34 compresses the week into six sentences (representation writes the world as sentences; a KB is facts plus rules; propositional logic is true/false statements; first-order logic adds objects, variables, predicates and quantifiers; forward starts from facts and backward from goals; logic is explainable but uncertainty needs probability). Slide 35 says why next week exists: sensors make mistakes, forecasts are inaccurate, congestion changes — so the robot needs “uncertain but inferable”, which is probability. In the exam, Week 4 appears as an implication row, a truth-table count, a short derivation chain, and a line of code to read.`,
       ],

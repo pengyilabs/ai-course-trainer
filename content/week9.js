@@ -10,19 +10,24 @@ window.WEEK9 = {
   date: "",
   tagline:
     "Weeks 1 to 8 each built one method. This week those methods run inside a single system, in a fixed order, and you have to say what each one hands to the next.",
-  chips: ["65 professor slides", "8 sections", "16 checks", "Full prototype"],
+  chips: ["65 professor slides", "8 steps", "16 checks", "Full prototype"],
   objectives: [
-    "Trace one delivery request through NLP, CSP, Minimax, space-time A*, Bayes, the learning modules, control and Kalman filtering.",
-    "Separate the modules that actually steer the robot from the ones the deck calls advisory in V6.",
-    "Reproduce the deck's numbers: worst-case Minimax cost, an A* f value, a two-alarm posterior, a Kalman gain, one Q update.",
-    "Read the prototype files and trace_v6.json and say what a run of seed 5 really produces.",
-    "State where V6 stops short of a real robot, in the prototype's own words.",
+    "The mission &amp; system roles (10 min) — one scenario, one executable planner, and several supporting AI methods.",
+    "Assign and plan (25 min) — NLP, the full workflow; CSP · Minimax · space-time A*.",
+    "Respond to a pedestrian (15 min) — Bayes · obstacle update · replanning.",
+    "Predict and learn (25 min) — neural network · MDP · Q-learning.",
+    "Move and estimate (20 min) — P-control · Kalman filter.",
+    "Test understanding (15 min) — parameter lab · review · exit ticket.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "One mission, many algorithms",
+      goal:
+        "Trace one delivery request through the pipeline — understand the request, assign tasks, select a planning priority, compute safe paths — and say which of those modules is advisory in V6 (slides 2, 6 and 7).",
+      exam:
+        `Paper C · V.1 (20 marks, integrated) — the solid chain on slide 7 is what you write per method: how it evaluates a candidate action, and the information it uses`,
       slides: [
         { n: 1, cap: "Learn AI Through One Campus Delivery" },
         { n: 2, cap: "Teaching Roadmap | 110-Minute Class" },
@@ -81,6 +86,8 @@ window.WEEK9 = {
       id: "s2",
       num: "02",
       title: "Language and scheduling: NLP, then CSP",
+      goal:
+        "Explain how nlp() turns the request sentence into a structured task and how CSP assigns pickup, dropoff and escort to (robot, slot) by backtracking (slides 8–14).",
       slides: [
         { n: 8, cap: "NLP | From Language to Task" },
         { n: 9, cap: "NLP | A Structured Task" },
@@ -190,6 +197,10 @@ window.WEEK9 = {
       id: "s3",
       num: "03",
       title: "Who plans first, and where can each robot be",
+      goal:
+        "Explain how Minimax turns congestion costs into a planning order, and how space-time A* uses that order to find a route that avoids same-cell and edge-swap conflicts (slides 15–23).",
+      exam:
+        `Paper C · V.1(ii)–(iii) — UCS or A* scores a route by g and h, Minimax scores a choice by its worst case (part of the 20-mark integrated question)`,
       slides: [
         { n: 15, cap: "Minimax | Which Robot Plans First?" },
         { n: 16, cap: "Minimax | Work Through the Numbers" },
@@ -288,6 +299,10 @@ window.WEEK9 = {
       id: "s4",
       num: "04",
       title: "A pedestrian appears: Bayes turns two alarms into one detour",
+      goal:
+        "Explain how two sensor alarms raise the occupancy posterior, block D's next cell, and make the planner rerun so the move changes from (5,0) to (4,1) (slides 25–29).",
+      exam:
+        `Paper C · V.1(iv) — the posterior from Bayes, then expected utility over candidate routes; and why a belief alone cannot deliver a collision-free route`,
       slides: [
         { n: 25, cap: "A Pedestrian Changes the Plan" },
         { n: 26, cap: "Bayes | The First Alarm" },
@@ -355,6 +370,10 @@ window.WEEK9 = {
       id: "s5",
       num: "05",
       title: "The advisory layer: predicted time, MDP value, learned Q",
+      goal:
+        "Distinguish the three advisory outputs — predicted travel time, MDP action values and learned Q-values — and explain why none of them chooses the executed move (slides 30–42).",
+      exam:
+        `Paper C · V.1(v)–(vi) + V.2 — supervised learning screens routes (classification) and predicts time (regression); Q-learning supplies learned advice, not a route`,
       slides: [
         { n: 30, cap: "Neural Network | Predict Delivery Time" },
         { n: 31, cap: "Neural Network | What Does 3 → 12 → 1 Mean?" },
@@ -487,6 +506,8 @@ window.WEEK9 = {
       id: "s6",
       num: "06",
       title: "Control and Kalman: from a planned cell to a motion command",
+      goal:
+        "Explain how proportional control converts the next planned cell into a bounded velocity command, and how a Kalman gain blends the predicted position with a noisy measurement (slides 43–54).",
       slides: [
         { n: 43, cap: "Execution | Control and Kalman Filtering" },
         { n: 44, cap: "Proportional Control | One-Step Target" },
@@ -615,6 +636,8 @@ window.WEEK9 = {
       id: "s7",
       num: "07",
       title: "The running system: log, server, tests",
+      goal:
+        "Read the run itself — the first four logged steps, the seeded trace, the server's parameter checks and the six regression tests — and say what each handoff in the table produces (slides 24, 59, 60).",
       slides: [
         { n: 24, cap: "First Four Steps of the Run" },
         { n: 59, cap: "Final System Trace: Explain Each Handoff" },
@@ -686,6 +709,10 @@ if __name__=='__main__':unittest.main()`,
       id: "s8",
       num: "08",
       title: "Limits, the parameter lab, and the exit ticket",
+      goal:
+        "State the V6 limits in the deck's own terms, and use the parameter lab's one-parameter-one-seed comparison to explain the causal chain from belief to replanning (slides 55–65).",
+      exam:
+        `Paper C · V.1 (20 marks) — the exit ticket on slide 64 rehearses it: before motion, during motion, and which V6 outputs are demonstration only`,
       slides: [
         { n: 55, cap: "Class Experiment | Change One Parameter" },
         { n: 56, cap: "One Case, Many AI Algorithms" },

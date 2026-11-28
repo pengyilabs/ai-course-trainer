@@ -10,19 +10,21 @@ window.WEEK7 = {
   date: "",
   tagline:
     "Weeks 1–6 wrote the rules by hand. This week the rules come out of the delivery records: predict, measure the loss, and let the gradient move the parameters.",
-  chips: ["36 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["36 professor slides", "7 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Trace the supervised-learning loop — data, model, loss, update — and say what each part contributes.",
-    "Compute a mean squared error and one gradient-descent parameter update by hand.",
-    "Turn a score into a probability with the sigmoid, and explain what cross-entropy punishes.",
-    "Explain why a single linear layer cannot bend a boundary, and what an activation function adds.",
-    "Read the project's three training loops and predict what the printed loss and accuracy mean.",
+    "Predict delivery time and risk from historical data.",
+    "Understand parameter updates in supervised learning.",
+    "Move from linear models to neural networks.",
+    "Learn input-to-output mappings from labelled data, and let a loss function measure the prediction error.",
+    "Update parameters with the loss gradients by gradient descent, and compute those gradients efficiently with backpropagation.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "Learning is a loop, not a rule",
+      goal: "Describe the supervised-learning loop — predict, compare, update — separate features x and labels y from the parameters θ, and give the train, validation and test sets their three jobs.",
+      exam: "Paper C · V.2(c) — prediction → loss → gradient → update, the four stages to outline (3 marks)",
       slides: [
         { n: 2, cap: "Where Week 7 fits" },
         { n: 3, cap: "Data, model, loss, update" },
@@ -117,6 +119,8 @@ window.WEEK7 = {
       id: "s2",
       num: "02",
       title: "Regression and mean squared error",
+      goal: "Predict a delivery time as a continuous value with y_hat = wᵀx + b, and score how close that line is with mean squared error.",
+      exam: "Paper C · I.9 + V.2(b) — predicting minutes is regression; comparing two predicted times (2 + 3 marks)",
       slides: [
         { n: 7, cap: "Regression: predict delivery time" },
         { n: 8, cap: "MSE: why square the error" },
@@ -190,6 +194,8 @@ window.WEEK7 = {
       id: "s3",
       num: "03",
       title: "Gradient descent and the learning rate",
+      goal: "Move each parameter against the gradient with w ← w − η·dw, and read η as the size of the step training takes.",
+      exam: "Paper C · III.5 — the w ← w − η·dw step with η = 0.1, worked by hand (8 marks)",
       slides: [
         { n: 9, cap: "How linear regression updates parameters" },
         { n: 10, cap: "Python: linear regression from scratch" },
@@ -290,6 +296,8 @@ if epoch % 300 == 0:
       id: "s4",
       num: "04",
       title: "Logistic regression: score → probability",
+      goal: "Squash a linear score into P(high-risk | x) with the sigmoid, and update the parameters from the probability error p − y under cross-entropy.",
+      exam: "Paper C · II.4 + V.2(a) — a classifier may output P(safe), and that probability screens routes (2 + 4 marks)",
       slides: [
         { n: 11, cap: "Classification: predict route risk" },
         { n: 12, cap: "The sigmoid" },
@@ -411,6 +419,8 @@ if epoch % 300 == 0:
       id: "s5",
       num: "05",
       title: "From one neuron to a multilayer network",
+      goal: "Explain why a linear model can learn only a straight boundary, and build a multilayer network whose activations bend it.",
+      exam: "Paper C · V.2(c) — 'model prediction': the forward pass that the first stage names (part of 3 marks)",
       slides: [
         { n: 17, cap: "Limits of linear models" },
         { n: 18, cap: "Neuron: a learnable unit" },
@@ -418,6 +428,7 @@ if epoch % 300 == 0:
         { n: 20, cap: "Multilayer perceptron" },
         { n: 21, cap: "Forward pass" },
         { n: 22, cap: "Neural networks use the same losses" },
+        { n: 26, cap: "Deep learning and its architectures" },
       ],
       body: [
         `Slide 17 is one sentence and it is the reason the week continues: <b>linear models can learn only linear boundaries.</b> Neural networks combine simple functions to form nonlinear boundaries.`,
@@ -427,6 +438,7 @@ if epoch % 300 == 0:
         `Slide 20 gives the <b>MLP</b> shape: input layer receives features, hidden layers learn representations, output layer produces the prediction, and layers are connected by weights. Written as a formula: <code>a2 = f(W2 f(W1 x + b1) + b2)</code>.`,
         `Slide 21 unfolds the <b>forward pass</b> for the two-layer network used in the project: <code>z1 = XW1 + b1</code>, <code>a1 = ReLU(z1)</code>, <code>z2 = a1W2 + b2</code>, <code>p = sigmoid(z2)</code>. Each layer is a linear transform plus an activation; the last activation is the sigmoid, because the output is a probability. The slide's closing line is practical: <b>inference only needs the forward pass</b> — once the weights exist, no gradients are computed in production.`,
         `Slide 22 is the reassurance that nothing has been thrown away. The losses are the same as before: mean squared error for the regression output (predict delivery time), cross-entropy for the classification output (predict whether a route is high risk). A neural network is a new <i>model</i>, not a new <i>loss</i>.`,
+        `Slide 26 then widens the lens. “Deep” means many hidden layers, learning more complex features automatically — useful for images, speech, language and other complex data. The mapping to this project is explicit on the slide: route tables use an MLP, camera images a convolutional network, text instructions a language model, sensor sequences a recurrent/sequence model. Deep learning is an extension of neural networks, not a different subject.`,
       ],
       keypoints: [
         `<b>Linear-in, linear-out is still linear.</b> Depth without activation adds parameters but not expressiveness.`,
@@ -507,11 +519,12 @@ y_hat = sigmoid(z2)`,
       id: "s6",
       num: "06",
       title: "Backpropagation",
+      goal: "Send the error signal backwards with the chain rule to get every layer's gradient, then apply the same gradient-descent update.",
+      exam: "Paper C · V.2(c) — 'gradient calculation': the stage backpropagation fills in (part of 3 marks)",
       slides: [
         { n: 23, cap: "Backpropagation: the core idea" },
         { n: 24, cap: "Backprop for a two-layer network" },
         { n: 25, cap: "Python: neural-network training" },
-        { n: 26, cap: "Deep learning and its architectures" },
       ],
       body: [
         `Slide 23 reduces backpropagation to four bullets: forward computes the prediction and the loss; backward sends the error signal back; the chain rule turns that signal into gradients; gradient descent applies them. The slide's summary is the definition to write in an exam: <b>backpropagation = efficient gradient computation</b>. It is not a new learning rule — the update is still <code>w ← w − η·dw</code>.`,
@@ -520,7 +533,6 @@ y_hat = sigmoid(z2)`,
         `Read it as a relay. The output layer's error is easy because it is the same <code>p − y</code> signal from logistic regression. The hidden layer's error must be manufactured: each hidden unit is told how much it contributed to the output error, which is why the signal is multiplied by the outgoing weights <code>W2<sup>T</sup></code>. Then <code>ReLU'(z1)</code> switches off the units that were inactive — a unit that output 0 cannot be blamed for anything, so its gradient is 0.`,
         `Slide 25 makes the point that the code and the formulas are the same object: the top lines are the forward pass, the middle block is backprop, the last lines are the updates. If you can point at a line and say which slide formula it is, you can read any training loop in the course.`,
         `In the project, the payoff is visible: the MLP starts at loss 0.6592 and reaches 0.3829, with accuracy climbing from 0.586 at epoch 0 to 0.855 at epoch 1200. The two linear models are stuck at 0.682 after the same 1500 epochs.`,
-        `Slide 26 then widens the lens. “Deep” means many hidden layers, learning more complex features automatically — useful for images, speech, language and other complex data. The mapping to this project is explicit on the slide: route tables use an MLP, camera images a convolutional network, text instructions a language model, sensor sequences a recurrent/sequence model. Deep learning is an extension of neural networks, not a different subject.`,
       ],
       keypoints: [
         `<b>Forward → loss → backward → update.</b> Backprop only changes how the gradients are obtained.`,
@@ -595,6 +607,8 @@ y_hat = sigmoid(z2)`,
       id: "s7",
       num: "07",
       title: "Generalisation, overfitting and the exam",
+      goal: "Judge a model by validation performance rather than training loss, and name the symptoms of overfitting with the slide's five fixes.",
+      exam: "Paper C · V.2(c) — why a predicted time is no guarantee that the route can be driven (part of 3 marks)",
       slides: [
         { n: 27, cap: "Watch loss and validation" },
         { n: 28, cap: "Overfitting" },

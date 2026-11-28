@@ -10,20 +10,22 @@ window.WEEK5 = {
   date: "",
   tagline:
     "Week 4 could only answer yes or no. This week the robot gets a number for “maybe” — and a rule for turning that number into a belief it can act on.",
-  chips: ["34 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["34 professor slides", "7 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Explain why the campus robot needs probabilities instead of True/False rules, and what a belief is.",
-    "Use conditional probability and independence correctly, and say why a full joint table is hopeless.",
-    "Apply Bayes' rule to the alarm example and to the project's own numbers, and predict which input moves the posterior.",
-    "Read a Bayesian network — nodes, arrows, CPTs — and the factorization that replaces the joint table.",
-    "Trace enumeration and the temporal filter in the project code, and predict what they print.",
-    "Separate the deck's illustrative numbers from the numbers your own run prints.",
+    "Reason with incomplete information: sensors can be wrong, weather and roads are uncertain, and the same route may change from safe to risky.",
+    "Turn uncertainty into numbers — probability, random variable, belief — with Σ P(x) = 1 for one variable.",
+    "Use conditional probability as “how likely after we know something”, and simplify with independence and conditional independence.",
+    "Update beliefs with Bayes' rule — posterior ∝ likelihood × prior — and keep updating as new evidence arrives.",
+    "Organize uncertainty with Bayesian networks: nodes, arrows and CPTs, and exact queries answered by enumeration.",
+    "Keep probabilistic reasoning tied to action: probability describes what may happen; utility and expected utility guide the choice.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "From a certain world to a world of odds",
+      goal: "Explain why imperfect sensors and changing road conditions force the robot to replace True/False with “how likely”, and hold that number as a belief.",
+      exam: "Paper C I.8 — what inference updates: the probability that the road is blocked",
       slides: [
         { n: 1, cap: "AI Foundations — Week 5" },
         { n: 2, cap: "Where Week 5 fits" },
@@ -104,6 +106,7 @@ window.WEEK5 = {
       id: "s2",
       num: "02",
       title: "Conditional probability, independence, and why a full table explodes",
+      goal: "Compute P(A|B) without confusing it with P(B|A), and use independence to see why the full joint table cannot be built.",
       slides: [
         { n: 7, cap: "Conditional probability: probability of A given B" },
         { n: 11, cap: "Independence: can we split the calculation?" },
@@ -175,6 +178,8 @@ window.WEEK5 = {
       id: "s3",
       num: "03",
       title: "Bayes' rule: turning evidence into belief",
+      goal: "Apply Bayes' rule to turn an observed alarm into a posterior belief about a blocked road, and say which input keeps it below 1.",
+      exam: "Paper C III.4(a) — P(rain | wet road) from 0.40, 0.75, 0.25",
       slides: [
         { n: 8, cap: "Bayes' rule: reason backward to a cause" },
         { n: 9, cap: "Bayes example: can we trust the alarm?" },
@@ -325,6 +330,7 @@ def simple_bayes_demo():
       id: "s4",
       num: "04",
       title: "Bayesian networks: a graph plus local tables",
+      goal: "Read a Bayesian network — nodes, arrows, CPT rows — and replace the joint table with a product of local factors.",
       slides: [
         { n: 13, cap: "Bayesian networks: organize probability with a graph" },
         { n: 14, cap: "How to read a CPT" },
@@ -437,6 +443,7 @@ def P_safe(safe, slip, delay):
       id: "s5",
       num: "05",
       title: "Exact inference by enumeration — and what the program prints",
+      goal: "Trace enumeration in the project code: fix the evidence, sum over the hidden variables, normalise, and predict the printed distribution.",
       slides: [
         { n: 17, cap: "Exact inference: enumeration" },
         { n: 19, cap: "Python example 2: local probabilities in a Bayesian network" },
@@ -555,6 +562,7 @@ def P_safe(safe, slip, delay):
       id: "s6",
       num: "06",
       title: "Beliefs over time: predict, then update",
+      goal: "Track one belief over time by predicting with the transition model and then updating it with each observation.",
       slides: [
         { n: 23, cap: "Sensor model: observation is not the truth" },
         { n: 25, cap: "Uncertainty over time: states change" },
@@ -623,7 +631,9 @@ def P_safe(safe, slip, delay):
     {
       id: "s7",
       num: "07",
-      title: "Naive Bayes, the fast-inference escape hatch, and the handover to decisions",
+      title: "The handover to decisions — and what to do when inference is too slow",
+      goal: "Explain why probability alone does not choose a route, and hand the risk numbers over to utility and expected utility.",
+      exam: "Paper C V.1(iv) — how Bayesian inference and expected utility judge a route",
       slides: [
         { n: 27, cap: "What if exact inference is too slow?" },
         { n: 28, cap: "Naive Bayes: simple, useful probabilistic classification" },

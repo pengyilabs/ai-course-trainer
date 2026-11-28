@@ -9,19 +9,21 @@ window.WEEK1 = {
   date: "",
   tagline:
     "Week 1 does not start with an algorithm. It starts with four questions — who is acting, what does it see, what can it do, what is it trying to reach — and then writes the answers down as data.",
-  chips: ["35 professor slides", "7 sections", "14 checks", "1 Python project"],
+  chips: ["35 professor slides", "7 steps", "14 checks", "1 Python project"],
   objectives: [
-    "Describe any AI task in the agent–environment framework: the acting agent, what it perceives, what it can do, and what it wants.",
-    "Write PEAS for the campus delivery robot and for the rainy-day exercise on slide 30.",
-    "Judge an environment on the five properties from slide 9 and say what each property costs the algorithm later.",
-    "Turn a story into a computable problem: initial state, action set, transition model, goal test, path cost.",
-    "Explain exactly why the project's greedy goal agent returns the string Wait and then crashes, and what that failure proves about Week 2.",
+    "Explain AI systems with the agent–environment framework.",
+    "Describe an AI task with PEAS.",
+    "Write the campus delivery task as states, actions, goals, and costs.",
+    "Run a minimal Python agent program.",
+    "Explain why a simple greedy agent gets stuck, so that search and planning are needed.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
       title: "What this course means by AI — and the one project",
+      goal:
+        "Explain what this course means by AI: an agent inside an environment, choosing actions from what it perceives, with one project carrying the idea through all eight weeks.",
       slides: [
         { n: 1, cap: "Deck title: AI and Agents" },
         { n: 2, cap: "The 32-hour course line" },
@@ -79,6 +81,8 @@ window.WEEK1 = {
       id: "s2",
       num: "02",
       title: "The agent–environment loop: percept, state, action",
+      goal:
+        "Distinguish a percept from a state and describe the closed loop in which an action changes the environment and the environment returns the next percept.",
       slides: [
         { n: 5, cap: "AIMA's core view: agents" },
         { n: 10, cap: "Percept and state" },
@@ -157,6 +161,8 @@ window.WEEK1 = {
       id: "s3",
       num: "03",
       title: "PEAS: turning a vague task into four columns",
+      goal:
+        "Describe an AI task with PEAS — performance measures, environment, actions or actuators, sensors — and fill all four letters for the campus delivery robot.",
       slides: [
         { n: 7, cap: "Describe an AI task with PEAS" },
         { n: 8, cap: "PEAS for the campus robot" },
@@ -212,6 +218,8 @@ window.WEEK1 = {
       id: "s4",
       num: "04",
       title: "Environment properties decide the difficulty",
+      goal:
+        "Judge the robot's environment on the five properties from slide 9 and say which of them make the AI problem harder.",
       slides: [{ n: 9, cap: "Environment properties decide difficulty" }],
       body: [
         `Slide 9 gives five yes/no questions about the environment, and each one changes which algorithm is even usable. <b>Fully observable?</b> Can the robot know all road conditions? <b>Deterministic?</b> Does the same action always have the same result? <b>Static?</b> Does the environment change while the robot is thinking? <b>Discrete?</b> Can states and actions be listed? <b>Single-agent?</b> Are other robots or pedestrians involved?`,
@@ -262,6 +270,9 @@ window.WEEK1 = {
       id: "s5",
       num: "05",
       title: "Five agent types, from reflex to learning",
+      goal:
+        "Tell the five AIMA agent types apart — simple reflex, model-based, goal-based, utility-based, learning — and say what each one adds to an agent acting in an environment.",
+      exam: "Paper C · I.1 + IV.1 — rule priority",
       slides: [
         { n: 19, cap: "Types of agents in AIMA" },
         { n: 20, cap: "Simple reflex agent" },
@@ -341,6 +352,8 @@ window.WEEK1 = {
       id: "s6",
       num: "06",
       title: "A problem is a computable structure, not a story",
+      goal:
+        "Write the delivery task as a computable problem: initial state, action set, transition model, goal test and path cost, with position stored as (row, col).",
       slides: [
         { n: 12, cap: "Goals and performance measures" },
         { n: 13, cap: "Rational agent" },
@@ -454,6 +467,9 @@ ACTIONS = {
       id: "s7",
       num: "07",
       title: "The project's greedy agent — and why it gets stuck",
+      goal:
+        "Read the project's agent program and explain why a rule that only accepts a strictly closer cell gets stuck on a map that needs a detour.",
+      exam: "Paper C · V.1(i) — what a rule uses, and where that fails",
       slides: [
         { n: 25, cap: "Python: states and actions as data" },
         { n: 26, cap: "Python: the environment class" },

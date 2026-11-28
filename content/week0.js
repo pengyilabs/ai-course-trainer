@@ -9,35 +9,59 @@ window.WEEK0 = {
   date: "",
   tagline:
     "Before an AI algorithm can run, three programs have to agree about which Python is executing your file. Week 0 builds that agreement, then uses it to read the course code.",
-  chips: ["50 professor slides", "7 sections", "14 checks", "Python setup"],
+  chips: ["50 professor slides", "6 steps", "14 checks", "Python setup"],
   objectives: [
-    "Explain what the editor, the Python interpreter and the conda environment each do.",
-    "Create and verify the ai_course environment, then make VS Code actually use it.",
-    "Run a course file three ways and tell from the prompt whether the run happened in (ai_course).",
-    "Set a breakpoint and step through a short program, reading variables as they change.",
-    "Match the basic Python types to robot state, candidate actions and search structures.",
-    "Read the graph, heapq and sigmoid listings on slides 33 to 35 line by line.",
+    "Install the environment — Anaconda, then VS Code with the Python extension — and select the ai_course interpreter, so that the interpreter, not the editor, is what runs your file.",
+    "Run a course file, read the output and the (ai_course) prompt, then change one or two values and run it again.",
+    "Set a breakpoint, step through a program with F5 and F10, and inspect the variables as they change.",
+    "Name the robot's state with Python's types: a bool as a bit, a list for a path, a tuple for an edge, a dict for lookup, a set for what has been visited.",
+    "Read if/for/while, package actions in a def, and import math and heapq the way the course code does.",
+    "Read the course's AI code line by line — the delivery map, heapq and sigmoid — and know which variables to watch.",
   ],
   sections: [
     {
       id: "s1",
       num: "01",
-      title: "What actually runs your code",
+      title: "What actually runs your code — and how to set it up",
+      goal: "Create the ai_course environment, make VS Code use it, and prove the choice with sys.executable, so you know the interpreter — not the editor — is running your file.",
       slides: [
         { n: 1, cap: "Week 0 goal: install, run, edit — not become a programmer" },
         { n: 2, cap: "Why Anaconda, and why one environment called ai_course" },
         { n: 3, cap: ".py file → interpreter → output" },
+        { n: 4, cap: "Installation route and the order of the steps" },
+        { n: 8, cap: "conda create, activate, verify" },
+        { n: 15, cap: "Python: Select Interpreter" },
+        { n: 16, cap: "check_env.py proves which interpreter ran" },
       ],
       body: [
         `Slide 1 states the target plainly: you do not need to become a programmer first. You need to install the environment, run the course code, understand the key statements, and make small edits. Every week after this one assumes those four steps already work.`,
         `Slide 3 answers the question of what is actually running. A <code>.py</code> file is only text on disk. The <b>Python interpreter</b> reads that text, executes the statements and prints the results. <b>VS Code</b> is the editor that writes, runs and debugs the file — it is not Python itself. The <b>conda environment</b> decides which Python and which packages are used behind the scenes.`,
         `Slide 2 gives the reason for Anaconda. Beginners get lost between where Python is installed, where packages are installed, and which interpreter VS Code picked. Anaconda brings Python, conda environments, the common scientific packages and the Navigator GUI together in one box. The course then uses exactly one environment, <code>ai_course</code>, so that every student runs the same code on the same stack. Anaconda is the toolbox; <code>ai_course</code> is the drawer reserved for this course.`,
+        `Slide 4 fixes the order: download and install Anaconda, create <code>ai_course</code>, then download VS Code, install the Python extension, and only then select the interpreter. Doing it in that order means VS Code is hunting for an environment that already exists. The slide also asks for one folder with an English path, for example <code>D:\\AI_course</code>, holding every assignment file.`,
+        `Slide 8 gives the four command-line steps. <code>conda create -n ai_course python=3.12</code> creates the environment, <code>conda activate ai_course</code> enters it, <code>python --version</code> confirms Python is available, and <code>conda info --envs</code> lists the environments with an asterisk on the current one. Slide 9 shows the Navigator route to the same result: Environments, Create, name it <code>ai_course</code>, pick the Python version.`,
+        `Slide 15 is the step students skip, and the slide labels it the most common mistake. Click the Python version at the bottom right, or press Ctrl + Shift + P and type <code>Python: Select Interpreter</code>, then choose the entry containing <code>ai_course</code>. After that the bottom right shows <code>ai_course</code> or its full path.`,
+        `Slide 16 turns the selection into something you can check: a two-line script that prints the Python version and <code>sys.executable</code>, the full path of the interpreter that actually ran the file.`,
       ],
       keypoints: [
         `<b>Three parts, three jobs.</b> The editor writes, the interpreter executes, the environment supplies the interpreter and the packages.`,
         `<b>VS Code is not Python.</b> Reinstalling the editor does not change which interpreter runs your file.`,
         `<b>One environment for everyone.</b> Running in <code>ai_course</code> is what makes your output comparable to the professor's.`,
+        `<b>Order is load-bearing.</b> Create the environment before you point VS Code at it.`,
+        `<b><code>-n</code> names the environment, <code>python=3.12</code> pins the interpreter.</b> <code>python --version</code> is the first proof that it works.`,
+        `<b>A "package not found" error is usually the wrong interpreter,</b> not a missing package — slide 15 says to check the selection first.`,
+        `<b><code>sys.executable</code> never lies.</b> If the path has no <code>ai_course</code> in it, the run did not happen in the course environment.`,
       ],
+      code: {
+        file: "check_env.py",
+        lines: "lines 1–5",
+        lang: "python",
+        src: `import sys
+import platform
+
+print("Python version:", platform.python_version())
+print("Interpreter path:", sys.executable)`,
+        note: `Run it and read the second line. On the machine used to build this page it prints /Users/robmoya/anaconda3/bin/python3 — a plain anaconda3 path with no envs/ai_course in it, which is base. That is exactly the output slide 16 sends you back to interpreter selection for.`,
+      },
       questions: [
         {
           id: "w0.q1",
@@ -90,43 +114,6 @@ window.WEEK0 = {
           ],
           explain: `Slide 1 lists the goal as install, run, understand key statements, edit a little. Slide 50 closes the deck with the same five words: can install, can select environment, can run, can debug, can make small edits.`,
         },
-      ],
-    },
-
-    {
-      id: "s2",
-      num: "02",
-      title: "Environment first, editor second",
-      slides: [
-        { n: 4, cap: "Installation route and the order of the steps" },
-        { n: 8, cap: "conda create, activate, verify" },
-        { n: 15, cap: "Python: Select Interpreter" },
-        { n: 16, cap: "check_env.py proves which interpreter ran" },
-      ],
-      body: [
-        `Slide 4 fixes the order: download and install Anaconda, create <code>ai_course</code>, then download VS Code, install the Python extension, and only then select the interpreter. Doing it in that order means VS Code is hunting for an environment that already exists. The slide also asks for one folder with an English path, for example <code>D:\\AI_course</code>, holding every assignment file.`,
-        `Slide 8 gives the four command-line steps. <code>conda create -n ai_course python=3.12</code> creates the environment, <code>conda activate ai_course</code> enters it, <code>python --version</code> confirms Python is available, and <code>conda info --envs</code> lists the environments with an asterisk on the current one. Slide 9 shows the Navigator route to the same result: Environments, Create, name it <code>ai_course</code>, pick the Python version.`,
-        `Slide 15 is the step students skip, and the slide labels it the most common mistake. Click the Python version at the bottom right, or press Ctrl + Shift + P and type <code>Python: Select Interpreter</code>, then choose the entry containing <code>ai_course</code>. After that the bottom right shows <code>ai_course</code> or its full path.`,
-        `Slide 16 turns the selection into something you can check: a two-line script that prints the Python version and <code>sys.executable</code>, the full path of the interpreter that actually ran the file.`,
-      ],
-      keypoints: [
-        `<b>Order is load-bearing.</b> Create the environment before you point VS Code at it.`,
-        `<b><code>-n</code> names the environment, <code>python=3.12</code> pins the interpreter.</b> <code>python --version</code> is the first proof that it works.`,
-        `<b>A "package not found" error is usually the wrong interpreter,</b> not a missing package — slide 15 says to check the selection first.`,
-        `<b><code>sys.executable</code> never lies.</b> If the path has no <code>ai_course</code> in it, the run did not happen in the course environment.`,
-      ],
-      code: {
-        file: "check_env.py",
-        lines: "lines 1–5",
-        lang: "python",
-        src: `import sys
-import platform
-
-print("Python version:", platform.python_version())
-print("Interpreter path:", sys.executable)`,
-        note: `Run it and read the second line. On the machine used to build this page it prints /Users/robmoya/anaconda3/bin/python3 — a plain anaconda3 path with no envs/ai_course in it, which is base. That is exactly the output slide 16 sends you back to interpreter selection for.`,
-      },
-      questions: [
         {
           id: "w0.q3",
           tag: "Concept",
@@ -201,9 +188,11 @@ print("Interpreter path:", sys.executable)`,
     },
 
     {
-      id: "s3",
-      num: "03",
+      id: "s2",
+      num: "02",
       title: "Run it, and read the prompt",
+      goal: "Run a course file three ways and read both the output and the terminal prompt, so you can tell a run in (ai_course) from a run in base.",
+      exam: "Paper C · IV.1–IV.3 — running the code you must read, and writing its printed output",
       slides: [
         { n: 17, cap: "Three ways to run a Python file" },
         { n: 18, cap: "First program: hello_ai.py" },
@@ -292,9 +281,11 @@ print("I can run Python programs now.")`,
     },
 
     {
-      id: "s4",
-      num: "04",
+      id: "s3",
+      num: "03",
       title: "Debugging: slow the program down",
+      goal: "Set a breakpoint, step through a short program with F5 and F10, and read the variables as they change.",
+      exam: "Paper C · IV.1 — explaining why the second print differs, by watching the variable change",
       slides: [
         { n: 20, cap: "What debugging is: watch variables change" },
         { n: 21, cap: "Breakpoints, F5, F10, F11, Shift + F5" },
@@ -381,9 +372,11 @@ print(cost, path)`,
     },
 
     {
-      id: "s5",
-      num: "05",
+      id: "s4",
+      num: "04",
       title: "Names for state: variables, bits, lists, tables",
+      goal: "Give the robot's state a name in Python — a bool as a bit, a list for a path, a tuple for an edge, a dict for lookup, a set for what has been visited.",
+      exam: "Paper C · IV.1–IV.2 — dict literals and lookups, tuples, and the dict comprehension",
       slides: [
         { n: 24, cap: "Variables: place, cost, has_package" },
         { n: 25, cap: "bool as a bit: True = 1, False = 0" },
@@ -471,9 +464,11 @@ else:
     },
 
     {
-      id: "s6",
-      num: "06",
+      id: "s5",
+      num: "05",
       title: "if, for, while, def, import",
+      goal: "Read if/for/while as conditions and repetition, wrap actions in a def, and import math and heapq the way the course code does.",
+      exam: "Paper C · IV.1 — a def whose if-tests decide which value is printed",
       slides: [
         { n: 28, cap: "if / elif / else: condition → action" },
         { n: 29, cap: "for: evaluate candidate actions one by one" },
@@ -575,9 +570,11 @@ print(action)`,
     },
 
     {
-      id: "s7",
-      num: "07",
+      id: "s6",
+      num: "06",
       title: "Reading AI code with what you now have",
+      goal: "Read the course's AI listings line by line — the delivery map, the heap pop and sigmoid — and name the variables worth watching while debugging.",
+      exam: "Paper C · IV.2–IV.3 — reading a ranking over a dict and a one-step value update",
       slides: [
         { n: 33, cap: "The delivery map as a dict of lists of tuples" },
         { n: 34, cap: "heapq: why UCS always pops the lowest cost" },
