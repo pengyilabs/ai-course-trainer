@@ -367,7 +367,7 @@
             <span class="chip"><b>${ex.total}</b> marks</span>
             <span class="chip"><b>${ex.durationMin}</b> minutes</span>
             <span class="chip"><b>5</b> sections</span>
-            <span class="chip">Week 6 pilot companion</span>
+            <span class="chip">Weeks 0–9</span>
           </div>
           <p>${ex.intro}</p>
         </div>
