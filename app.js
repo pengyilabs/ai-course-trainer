@@ -245,22 +245,6 @@
     return data.sections.length;
   }
 
-  function stepStripHTML(data, current) {
-    return data.sections
-      .map(
-        (sec, i) => `
-        <li>
-          <button class="stepbtn ${i === current ? "current" : ""} ${stepDone(sec) ? "done" : ""}"
-            data-step="${i}" ${i === current ? 'aria-current="step"' : ""}>
-            <span class="sn">${String(i + 1).padStart(2, "0")}</span>
-            <span class="st">${sec.title}</span>
-            <span class="sd"></span>
-          </button>
-        </li>`
-      )
-      .join("");
-  }
-
   function sectionHTML(sec, deckIdx) {
     const paras = sec.body
       .map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`))
@@ -319,7 +303,6 @@
     const sec = data.sections[stepIdx];
     const qs = stepQuestions(sec);
     const answered = qs.filter(isAnswered).length;
-    const doneSteps = data.sections.filter(stepDone).length;
     const nextWeek = WEEKS.find((w) => w.n === week.n + 1);
     const isLast = stepIdx === total - 1;
 
@@ -335,14 +318,6 @@
         <h1 class="${stepIdx === 0 ? "" : "tight"}">${week.title}</h1>
         ${stepIdx === 0 ? `<p class="lede">${data.tagline}</p>` : ""}
         ${stepIdx === 0 ? `<div class="chips">${(data.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>` : ""}
-
-        <div class="weekmap">
-          <div class="weekmap-head">
-            <span>Week map</span>
-            <span>${doneSteps} of ${total} steps done</span>
-          </div>
-          <ol class="steplist">${stepStripHTML(data, stepIdx)}</ol>
-        </div>
 
         <details class="week-goals" ${stepIdx === 0 ? "open" : ""}>
           <summary>What this week promises — the deck's own objectives</summary>
@@ -524,15 +499,38 @@
 
   /* ---------------- rail ---------------- */
 
-  function railItemHTML(item, active) {
+  function railItemHTML(item, active, children) {
     const dotClass = item.done ? "done" : "";
     return `
-      <button class="rail-item ${active ? "active" : ""} ${item.soft ? "soft" : ""}"
-        data-page="${item.id}">
-        <span class="n">${item.label}</span>
-        <span class="t">${item.title}</span>
-        <span class="dot ${dotClass}"></span>
-      </button>`;
+      <li class="rail-week">
+        <button class="rail-item ${active ? "active" : ""} ${item.soft ? "soft" : ""}"
+          data-page="${item.id}">
+          <span class="n">${item.label}</span>
+          <span class="t">${item.title}</span>
+          <span class="dot ${dotClass}"></span>
+        </button>
+        ${children || ""}
+      </li>`;
+  }
+
+  function railStepsHTML(data) {
+    const items = data.sections
+      .map(
+        (sec, i) => `
+        <li>
+          <button class="rail-step ${i === state.step ? "current" : ""} ${stepDone(sec) ? "done" : ""}"
+            data-step="${i}" title="${sec.title}"
+            ${i === state.step ? 'aria-current="step"' : ""}>
+            <span class="rn">${sec.num}</span>
+            <span class="rt">${sec.title}</span>
+            <span class="rd"></span>
+          </button>
+        </li>`
+      )
+      .join("");
+    return `
+      <div class="rail-steps-label">${data.sections.filter(stepDone).length} of ${data.sections.length} steps done</div>
+      <ol class="rail-steps">${items}</ol>`;
   }
 
   function buildRail() {
@@ -555,7 +553,15 @@
       done: allQuestions("exam").every(isAnswered),
       soft: false,
     });
-    nav.innerHTML = items.map((i) => railItemHTML(i, i.id === state.page)).join("");
+    nav.innerHTML = `<ul class="rail-list">${items
+      .map((i) =>
+        railItemHTML(
+          i,
+          i.id === state.page,
+          i.id === state.page && weekData(i.id) ? railStepsHTML(weekData(i.id)) : ""
+        )
+      )
+      .join("")}</ul>`;
   }
 
   function updateRailProgress() {
@@ -577,12 +583,7 @@
     const answered = qs.filter(isAnswered).length;
     const meta = $(".step-checks");
     if (meta) meta.textContent = `${answered} of ${qs.length} checks answered`;
-    const count = $(".weekmap-head span:last-child");
-    if (count) {
-      count.textContent = `${data.sections.filter(stepDone).length} of ${data.sections.length} steps done`;
-    }
-    const btn = document.querySelector(`.stepbtn[data-step="${state.step}"]`);
-    if (btn) btn.classList.toggle("done", stepDone(sec));
+    buildRail();
   }
 
   /* ---------------- routing ---------------- */
@@ -694,6 +695,10 @@
 
     const railItem = e.target.closest("[data-page]");
     if (railItem) {
+      if (railItem.dataset.page === state.page) {
+        $("#rail").classList.remove("open");
+        return;
+      }
       go(railItem.dataset.page);
       return;
     }
