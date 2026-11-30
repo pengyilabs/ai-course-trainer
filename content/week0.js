@@ -46,13 +46,13 @@ window.WEEK0 = {
         { n: 27, cap: "dict looks up by name, set remembers what was seen" },
       ],
       flow: [
-        { p: `Slide 24 gives a name to information: <code>place = "S"</code>, <code>cost = 0</code>, <code>has_package = False</code>. A string holds a place name, a number holds a cost, and a boolean holds a single yes/no fact. The slide asks you to read these three as the state of a delivery robot, not as abstract types.` },
+        { p: `The first job is to give information a name: <code>place = "S"</code>, <code>cost = 0</code>, <code>has_package = False</code>. A string holds a place name, a number holds a cost, and a boolean holds a single yes/no fact. Read these three as the state of a delivery robot, not as abstract types.` },
         { slide: 24, cap: "Variables: place, cost, has_package" },
-        { p: `Slide 25 turns the boolean into a bit: True is 1 and False is 0. Several state bits together describe the whole situation, and <code>if has_package and at_goal:</code> asks both at once. This is the first appearance of a state representation, which is what Week 1 builds on.` },
+        { p: `A boolean becomes a bit: True is 1 and False is 0. Several state bits together describe the whole situation, and <code>if has_package and at_goal:</code> asks both at once. This is the first appearance of a state representation, which is what Week 1 builds on.` },
         { slide: 25, cap: "bool as a bit: True = 1, False = 0" },
-        { p: `Slide 26 separates the two sequence types. A list can change, so it is the natural container for a path: <code>path = ["S", "B", "E"]</code>, then <code>path.append("D")</code>. A tuple usually stays fixed, so it fits an edge such as <code>("B", "E", 2)</code>.` },
+        { p: `The two sequence types are separated by whether they can change. A list can change, so it is the natural container for a path: <code>path = ["S", "B", "E"]</code>, then <code>path.append("D")</code>. A tuple usually stays fixed, so it fits an edge such as <code>("B", "E", 2)</code>.` },
         { slide: 26, cap: "list changes, tuple stays fixed" },
-        { p: `Slide 27 adds the two container types that AI code leans on most. A dict is an information table — <code>state["place"]</code> finds a value by name. A set records nodes already seen: <code>visited.add("S")</code> and later <code>"S" in visited</code> answers instantly. The slide's summary is worth keeping: dict finds state, set prevents repetition.` },
+        { p: `Two container types remain, the ones AI code leans on most. A dict is an information table — <code>state["place"]</code> finds a value by name. A set records nodes already seen: <code>visited.add("S")</code> and later <code>"S" in visited</code> answers instantly. The summary is worth keeping: dict finds state, set prevents repetition.` },
         { slide: 27, cap: "dict looks up by name, set remembers what was seen" },
       ],
       keypoints: [
@@ -72,7 +72,7 @@ if has_package and at_goal:
     print("Deliver now")
 else:
     print("Keep moving")`,
-        note: `Two bits, one decision. Change at_goal to True and the same file prints Deliver now — the smallest edit that slide 45 asks you to make.`,
+        note: `Two bits, one decision. Change at_goal to True and the same file prints Deliver now — the smallest edit the exercise asks you to make.`,
       },
       questions: [
         {
@@ -103,7 +103,7 @@ else:
               why: `The program prints a string. The value of the condition is never printed.`,
             },
           ],
-          explain: `This is slide 25 turned into a program: the state bits are read, the condition combines them, and the output is the action.`,
+          explain: `This is the bool-as-bit idea turned into a program: the state bits are read, the condition combines them, and the output is the action.`,
         },
         {
           id: "w0.q10",
@@ -116,7 +116,7 @@ else:
             {
               text: "True",
               correct: false,
-              why: `No. The tuple is the fixed one and the list is the changeable one (slide 26).`,
+              why: `No. The tuple is the fixed one and the list is the changeable one.`,
             },
             {
               text: "False",
@@ -124,7 +124,7 @@ else:
               why: `Correct. The path is a list precisely because append must work; the fixed object is an edge such as ("B", "E", 2).`,
             },
           ],
-          explain: `Slide 26 pairs the two types: a list grows with append, a tuple holds an edge whose three parts should not move. In the UCS code later, paths are lists and graph edges are tuples.`,
+          explain: `The two types are paired: a list grows with append, a tuple holds an edge whose three parts should not move. In the UCS code later, paths are lists and graph edges are tuples.`,
         },
       ],
     },
@@ -143,15 +143,15 @@ else:
         { n: 32, cap: "import math and heapq" },
       ],
       flow: [
-        { p: `Slide 28 is the Python form of a rule system: condition, then action. <code>battery_low</code> first, <code>person_ahead</code> second, otherwise move forward. The order of the tests is part of the rule — charging outranks slowing down here.` },
+        { p: `The Python form of a rule system is condition, then action: <code>battery_low</code> first, <code>person_ahead</code> second, otherwise move forward. The order of the tests is part of the rule — charging outranks slowing down here.` },
         { slide: 28, cap: "if / elif / else: condition → action" },
-        { p: `Slide 29 is the for loop, and the slide explains why AI needs it: AI often evaluates several candidate actions instead of only one. A for loop means process them one by one, so <code>for action in actions:</code> prints each route as it is evaluated.` },
+        { p: `The for loop exists because AI often evaluates several candidate actions instead of only one. A for loop means process them one by one, so <code>for action in actions:</code> prints each route as it is evaluated.` },
         { slide: 29, cap: "for: evaluate candidate actions one by one" },
-        { p: `Slide 30 is the while loop, and this is the shape of every search algorithm in the course: while the queue is not empty, keep going. <code>queue.pop(0)</code> takes the front node, and <code>break</code> stops the loop early, for example when the goal node is reached.` },
+        { p: `The while loop is the shape of every search algorithm in the course: while the queue is not empty, keep going. <code>queue.pop(0)</code> takes the front node, and <code>break</code> stops the loop early, for example when the goal node is reached.` },
         { slide: 30, cap: "while: keep searching while the queue is not empty" },
-        { p: `Slide 31 wraps a set of actions into a tool: <code>def score_path(cost): return -cost</code>. Input, output, and a name you can reuse.` },
+        { p: `A function wraps a set of actions into a tool: <code>def score_path(cost): return -cost</code>. Input, output, and a name you can reuse.` },
         { slide: 31, cap: "Functions: input, output, reuse" },
-        { p: `Slide 32 then imports what the course borrows from Python itself — <code>math</code> for exponentials and probability, <code>heapq</code> for the priority queue that UCS and A* run on.` },
+        { p: `Two imports bring in what the course borrows from Python itself — <code>math</code> for exponentials and probability, <code>heapq</code> for the priority queue that UCS and A* run on.` },
         { slide: 32, cap: "import math and heapq" },
       ],
       keypoints: [
@@ -175,7 +175,7 @@ else:
     action = "move_forward"
 
 print(action)`,
-        note: `Two facts in, one action out. The first test fails, the second succeeds, so the robot slows down — slide 28's rule system with the conditions spelled out.`,
+        note: `Two facts in, one action out. The first test fails, the second succeeds, so the robot slows down — the rule system with the conditions spelled out.`,
       },
       questions: [
         {
@@ -213,12 +213,12 @@ print(action)`,
           tag: "Concept",
           type: "mcq",
           marks: 1,
-          prompt: `In slide 30, what does the condition <code>while queue:</code> mean?`,
+          prompt: `What does the condition <code>while queue:</code> mean?`,
           options: [
             {
               text: `Keep looping as long as the queue still holds at least one item.`,
               correct: true,
-              why: `Correct, and that is the slide's own note: as long as there are still items in the queue. Once the queue is empty the test fails and the loop ends.`,
+              why: `Correct: keep looping as long as there are still items in the queue. Once the queue is empty the test fails and the loop ends.`,
             },
             {
               text: `Run the body exactly once, then continue.`,
@@ -254,20 +254,20 @@ print(action)`,
         { n: 39, cap: "Which variables matter in search, probability, learning" },
       ],
       flow: [
-        { p: `Slide 33 stores the whole map in one dict. Keys are places, values are lists of <code>(neighbour, cost)</code> tuples, so <code>graph["S"]</code> answers both questions at once: where can I go, and what does it cost. This is the data structure every search algorithm in the course reads.` },
+        { p: `The whole map fits in one dict. Keys are places, values are lists of <code>(neighbour, cost)</code> tuples, so <code>graph["S"]</code> answers both questions at once: where can I go, and what does it cost. This is the data structure every search algorithm in the course reads.` },
         { slide: 33, cap: "The delivery map as a dict of lists of tuples" },
-        { p: `Slide 34 uses the same heap ordering twice over: push three routes with costs 10, 9 and 11, then pop once. What comes out is the 9-cost route, because a heap keeps the smallest item on top. The slide's point is that UCS can always expand the lowest total cost without you implementing a priority queue.` },
+        { p: `The heap ordering is exercised twice over: push three routes with costs 10, 9 and 11, then pop once. What comes out is the 9-cost route, because a heap keeps the smallest item on top. The point for UCS is that it can always expand the lowest total cost without you implementing a priority queue.` },
         { slide: 34, cap: "heapq: why UCS always pops the lowest cost" },
-        { p: `Slide 35 adds <code>math</code> to the toolkit: sigmoid turns any number into a value between 0 and 1, which is why the slide calls it a classification probability and says it prepares Week 8. You are not asked to derive it here, only to know that the output is a probability.` },
+        { p: `<code>math</code> adds sigmoid to the toolkit: sigmoid turns any number into a value between 0 and 1, which is why it counts as a classification probability and prepares Week 8. You are not asked to derive it here, only to know that the output is a probability.` },
         { slide: 35, cap: "math: sigmoid gives a probability" },
-        { p: `Slide 39 is the summary slide for debugging AI code: in search, watch <code>frontier / pq</code>, <code>visited</code> and <code>cost / path</code>; in probability, watch <code>p_rain</code>, <code>utility</code> and <code>EU(action)</code>; in learning, watch <code>w, b</code>, <code>y_hat / p</code> and <code>loss / gradient</code>. Debugging is not random clicking, it is checking whether those variables change as expected.` },
+        { p: `Debugging AI code comes down to a short list of variables: in search, watch <code>frontier / pq</code>, <code>visited</code> and <code>cost / path</code>; in probability, watch <code>p_rain</code>, <code>utility</code> and <code>EU(action)</code>; in learning, watch <code>w, b</code>, <code>y_hat / p</code> and <code>loss / gradient</code>. Debugging is not random clicking, it is checking whether those variables change as expected.` },
         { slide: 39, cap: "Which variables matter in search, probability, learning" },
       ],
       keypoints: [
         `<b>A map is a dict of lists of tuples.</b> Look up a node, get its neighbours with costs.`,
         `<b>heapq guarantees the cheapest entry comes out first,</b> and that guarantee is the core of UCS.`,
         `<b>sigmoid squeezes any number into the range 0 to 1,</b> so the output can be read as a probability.`,
-        `<b>Each algorithm family has two or three variables worth watching,</b> and slide 39 names them.`,
+        `<b>Each algorithm family has two or three variables worth watching,</b> and all of them are named.`,
       ],
       code: {
         file: "lesson_heapq.py",
@@ -319,7 +319,7 @@ print(heapq.heappop(pq))`,
             {
               text: `["A", "B"]`,
               correct: false,
-              why: `That would discard the costs, and slide 33 keeps the cost in the same tuple as the neighbour.`,
+              why: `That would discard the costs, and the map keeps the cost in the same tuple as the neighbour.`,
             },
             {
               text: `A KeyError, because S is only a value and not a key.`,
@@ -334,7 +334,7 @@ print(heapq.heappop(pq))`,
           tag: "Calculation",
           type: "numeric",
           marks: 3,
-          prompt: `The sigmoid code on slide 35 is run with <code>z = 1.0</code>. What does <code>round(p, 3)</code> print?`,
+          prompt: `The sigmoid code is run with <code>z = 1.0</code>. What does <code>round(p, 3)</code> print?`,
           answer: 0.731,
           tol: 0.001,
           unit: "probability",
@@ -344,7 +344,7 @@ print(heapq.heappop(pq))`,
             "1 / 1.3678794 = 0.7310586",
             "round(0.7310586, 3) = 0.731",
           ],
-          explain: `The result lies between 0 and 1, which is why slide 35 calls it a classification probability. The course file lesson_sigmoid.py, built from the same slide, prints 0.731.`,
+          explain: `The result lies between 0 and 1, which is why it counts as a classification probability. The course file lesson_sigmoid.py, built from the same function, prints 0.731.`,
         },
       ],
     },

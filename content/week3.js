@@ -37,24 +37,24 @@ window.WEEK3 = {
         { n: 8, cap: "Utility function: how do we judge a position?" },
       ],
       flow: [
-        { p: `Slide 2 puts the week in a straight line: <b>opponent changes → game search → multi-step planning → executable action</b>. Week 2 answered “where can I go”. Week 3 asks two harder questions: what happens when something else on the map moves, and how does a task get done in order.` },
+        { p: `The week sits on one straight line: <b>opponent changes → game search → multi-step planning → executable action</b>. Week 2 answered “where can I go”. Week 3 asks two harder questions: what happens when something else on the map moves, and how does a task get done in order.` },
         { slide: 2, cap: "Where Week 3 fits in the 8-week course" },
-        { p: `Slide 4 spells out the change. The old situation was a fixed map where obstacles “usually did not move on their own”, so search was enough. The new situation has a patrol cart that can move and block the route, a robot that “cannot look at only the current step”, and a task — pick up → deliver → return — that has to be arranged in advance. Same robot, same grid, different problem.` },
+        { p: `The change is the whole point of the week. The old situation was a fixed map where obstacles “usually did not move on their own”, so search was enough. The new situation has a patrol cart that can move and block the route, a robot that “cannot look at only the current step”, and a task — pick up → deliver → return — that has to be arranged in advance. Same robot, same grid, different problem.` },
         { slide: 4, cap: "Scenario: campus delivery has become more complex" },
-        { p: `Slide 5 names the two methods that answer those questions: game search for an opponent, automated planning for a multi-step task.` },
+        { p: `Two methods answer those questions: game search for an opponent, automated planning for a multi-step task.` },
         { slide: 5, cap: "Two core methods this week" },
-        { p: `Slide 6 draws it as one picture: a robot facing a moving opponent while completing a multi-step delivery plan.` },
+        { p: `Put together, the two methods make one picture: a robot facing a moving opponent while completing a multi-step delivery plan.` },
         { slide: 6, cap: "One picture to understand this week" },
-        { p: `So slide 7 defines a game problem with five ingredients: <b>state</b> (robot position, opponent position, goal, obstacles), <b>action</b> (the directions either side can move), <b>player</b> (MAX is the robot, MIN is the opponent), <b>termination</b> (reach the goal, get intercepted, or hit the search-depth limit), and <b>utility</b> (a number saying how good an outcome is). The slogan on the slide is worth memorising: game search chooses the optimal action in a tree where “I move one step, then the opponent moves one step”.` },
+        { p: `A game problem therefore has five ingredients: <b>state</b> (robot position, opponent position, goal, obstacles), <b>action</b> (the directions either side can move), <b>player</b> (MAX is the robot, MIN is the opponent), <b>termination</b> (reach the goal, get intercepted, or hit the search-depth limit), and <b>utility</b> (a number saying how good an outcome is). The slogan is worth memorising: game search chooses the optimal action in a tree where “I move one step, then the opponent moves one step”.` },
         { slide: 7, cap: "How do we represent a game problem?" },
         { p: `The project's state object is exactly that list, and nothing more:` },
         { p: `<code>robot</code>, <code>guard</code>, <code>goal</code>, <code>obstacles</code>, <code>turn</code> — see the quote below. Note <code>turn</code>: whose move it is, is part of the state, because the same board with the robot to move is a different problem from the same board with the guard to move.` },
-        { p: `Slide 8 supplies the scoring rule used throughout: <p class="formula">U(s) = −5×dist(robot, goal) + 2×dist(robot, guard)</p> Reading it: closer to the goal is better, farther from the guard is safer, and the two wishes are added with weights 5 and 2. The slide is honest that the design is not unique — “different designs lead to different robot behavior”. Line 56 of the project is this formula, and lines 49–52 add two terminal values, +100 for arriving and −100 for being caught.` },
+        { p: `The scoring rule used throughout the week is <p class="formula">U(s) = −5×dist(robot, goal) + 2×dist(robot, guard)</p> Reading it: closer to the goal is better, farther from the guard is safer, and the two wishes are added with weights 5 and 2. The design is not unique — “different designs lead to different robot behavior”. Line 56 of the project is this formula, and lines 49–52 add two terminal values, +100 for arriving and −100 for being caught.` },
         { slide: 8, cap: "Utility function: how do we judge a position?" },
       ],
       keypoints: [
         `<b>The opponent is part of the state.</b> If the position of the cart or the turn is missing, the “state” does not describe the problem.`,
-        `<b>Game search picks the current action, planning orders many actions.</b> Slide 5 keeps them apart: one line answers “what hurts me most”, the other produces an action sequence.`,
+        `<b>Game search picks the current action, planning orders many actions.</b> Keeping them apart matters: one line answers “what hurts me most”, the other produces an action sequence.`,
         `<b>Utility is a design choice, not a measurement.</b> The weights 5 and 2 are the professor's, and changing them changes where the robot walks.`,
         `<b>Termination has three doors:</b> goal reached, robot caught, or depth exhausted — the third one is what makes depth a topic at all (section 04).`,
       ],
@@ -69,7 +69,7 @@ class GameState:
     goal: Tuple[int, int]
     obstacles: frozenset
     turn: str = "ROBOT"   # ROBOT maximizes, GUARD minimizes`,
-        note: `Slide 26 shows the same class, and it matches line for line. <code>frozen=True</code> means a state is never edited: every successor is a new object, which is what lets the search treat states as values.`,
+        note: `The same class appears here and matches line for line. <code>frozen=True</code> means a state is never edited: every successor is a new object, which is what lets the search treat states as values.`,
       },
       questions: [
         {
@@ -82,7 +82,7 @@ class GameState:
             {
               text: `Because the cart answers back: a route that looks best now can be blocked after the cart moves, so each candidate move has to be judged by the opponent's best reply.`,
               correct: true,
-              why: `Correct. Slide 4 and slide 5: the other side's moves “affect my outcome”, so the decision needs the opponent's best response built in.`,
+              why: `Correct. The other side's moves “affect my outcome”, so the decision needs the opponent's best response built in.`,
             },
             {
               text: `Because search algorithms cannot handle grids with obstacles.`,
@@ -100,7 +100,7 @@ class GameState:
               why: `Games use utility and depth limits as the guide. The reason to change method is the opponent, not the absence of a heuristic.`,
             },
           ],
-          explain: `Slide 5's one-liner is the whole answer: “I choose the best; the opponent chooses what hurts me most.” That is a different computation from shortest path.`,
+          explain: `The one-liner is the whole answer: “I choose the best; the opponent chooses what hurts me most.” That is a different computation from shortest path.`,
         },
       ],
     },
@@ -120,13 +120,13 @@ class GameState:
         { n: 12, cap: "The same example, drawn as a tree" },
       ],
       flow: [
-        { p: `Slide 9 gives the two layers. A <b>MAX</b> layer is the robot: it takes the maximum over the candidate moves. A <b>MIN</b> layer is the opponent: it takes the minimum, because it wants the robot's result to be worse. The robot must assume the minimum happens — that assumption is what makes the answer safe.` },
+        { p: `Minimax works on two layers. A <b>MAX</b> layer is the robot: it takes the maximum over the candidate moves. A <b>MIN</b> layer is the opponent: it takes the minimum, because it wants the robot's result to be worse. The robot must assume the minimum happens — that assumption is what makes the answer safe.` },
         { slide: 9, cap: "The intuition behind Minimax" },
-        { p: `Slide 10 lists five steps: generate the tree, evaluate the leaves, take minima at MIN layers, take maxima at MAX layers, then choose at the root the action with the maximum value. Everything is “backed up from the leaves to the root” — values flow upward, actions are chosen on the way down.` },
+        { p: `The algorithm itself is five steps: generate the tree, evaluate the leaves, take minima at MIN layers, take maxima at MAX layers, then choose at the root the action with the maximum value. Everything is “backed up from the leaves to the root” — values flow upward, actions are chosen on the way down.` },
         { slide: 10, cap: "Steps of the Minimax algorithm" },
-        { p: `Slide 11's numeric example is deliberately small: three actions scoring 3, 5 and 2 after the opponent's best reply, so MAX chooses max(3, 5, 2) = 5, action B. The slide insists on the reason: B is chosen “not because B looks best immediately, but because it remains best after considering the opponent's reply”. That is why the slide calls minimax a “conservative but safe” rule.` },
+        { p: `The numeric example is deliberately small: three actions scoring 3, 5 and 2 after the opponent's best reply, so MAX chooses max(3, 5, 2) = 5, action B. The reason for B matters: it is chosen “not because B looks best immediately, but because it remains best after considering the opponent's reply”. That is why minimax is called a “conservative but safe” rule.` },
         { slide: 11, cap: "A numeric example of Minimax" },
-        { p: `Slide 12 draws the same idea as a five-level tree (levels 0 to 4). Read it bottom-up: at level 3 the boxes take minima of the leaves below them — min(10, +∞) = 10, min(−10, 7) = −10, min(−∞, −7) = −∞, min(−7, −5) = −7. At level 2 the circles take maxima: max(10, −10) = 10 and max(5, −7) = 5. At level 1 the boxes take minima again: min(10, −10) = −10 and min(5, −7) = −7. At level 0: max(−10, −7) = <b>−7</b>, which is the value printed at the root.` },
+        { p: `Drawn out, the same idea is a five-level tree (levels 0 to 4). Read it bottom-up: at level 3 the boxes take minima of the leaves below them — min(10, +∞) = 10, min(−10, 7) = −10, min(−∞, −7) = −∞, min(−7, −5) = −7. At level 2 the circles take maxima: max(10, −10) = 10 and max(5, −7) = 5. At level 1 the boxes take minima again: min(10, −10) = −10 and min(5, −7) = −7. At level 0: max(−10, −7) = <b>−7</b>, which is the value printed at the root.` },
         { slide: 12, cap: "The same example, drawn as a tree" },
         { p: `Now the code. The recursion is short enough to read line by line, and it is exactly the five steps: the base case on line 69 returns a score instead of searching; the <code>ROBOT</code> branch starts from <code>−inf</code> and keeps the largest value; the <code>GUARD</code> branch starts from <code>+inf</code> and keeps the smallest. The pair returned is always <b>(value, action)</b>, and the child's action is thrown away with <code>_</code> — only the value travels upward, only the root's action matters.` },
         { p: `One detail students miss: the comparison is strict (<code>&gt;</code> on line 75, <code>&lt;</code> on line 82). On a tie the earlier action in iteration order survives. Since <code>legal_moves</code> walks the <code>ACTIONS</code> dictionary in the order UP, DOWN, LEFT, RIGHT, STAY, a tie is resolved toward the first of those that is legal — which is why the real run prints UP and not RIGHT (see section 04).` },
@@ -158,7 +158,7 @@ class GameState:
             if value < best_value:
                 best_value, best_action = value, action
         return best_value, best_action`,
-        note: `Slide 27 prints the same function. Only the spelling differs: the slide writes <code>best_value, best_action = -float("inf"), None</code> where the project writes <code>float("-inf")</code>; both are the same sentinel, and the recursion is identical line for line.`,
+        note: `The same function appears with one spelling difference: the worked version writes <code>best_value, best_action = -float("inf"), None</code> where the project writes <code>float("-inf")</code>; both are the same sentinel, and the recursion is identical line for line.`,
       },
       questions: [
         {
@@ -181,7 +181,7 @@ class GameState:
             {
               text: `Both sides are MAX; the difference is only which moves are legal.`,
               correct: false,
-              why: `If both maximised, the guard would help the robot reach the goal. Slide 9 requires an opposed layer.`,
+              why: `If both maximised, the guard would help the robot reach the goal. Minimax requires an opposed layer.`,
             },
             {
               text: `The turn field decides per node who is MAX and who is MIN.`,
@@ -189,7 +189,7 @@ class GameState:
               why: `The turn decides whose move it is, not the objective. The objective is fixed: robot up, guard down.`,
             },
           ],
-          explain: `Slide 33 asks the same thing as a quick quiz (“who does the MAX layer usually represent?” — our agent). In code, check the comment on line 27 and the two comparison directions on lines 75 and 82.`,
+          explain: `The quick quiz version asks the same thing (“who does the MAX layer usually represent?” — our agent). In code, check the comment on line 27 and the two comparison directions on lines 75 and 82.`,
         },
         {
           id: "w3.q3",
@@ -224,7 +224,7 @@ class GameState:
             "STAY → replies score −27, −29, −29, −27, −29, so MIN keeps −29.",
             "MAX chooses max(−26, −26, −29) = −26, and the strict > on line 75 keeps the first of the two tied moves, UP.",
           ],
-          explain: `The file prints “Minimax: -26 UP” at depth 4. Two of the three root moves tie at −26, which is exactly the situation slides usually hide — say “value −26” in an exam, and add “UP is printed because of the tie-break” if the action is asked for.`,
+          explain: `The file prints “Minimax: -26 UP” at depth 4. Two of the three root moves tie at −26, which is exactly the situation a tidy diagram hides — say “value −26” in an exam, and add “UP is printed because of the tie-break” if the action is asked for.`,
         },
       ],
     },
@@ -244,16 +244,16 @@ class GameState:
         { n: 16, cap: "The same steps, drawn as a tree" },
       ],
       flow: [
-        { p: `Slide 13 states the cost problem: the tree grows as <b>b^d</b>, one more level multiplies the work by the branching factor, and “many branches cannot affect the final decision”. The idea of pruning follows from that last clause: if a branch cannot possibly become better, stop evaluating it. What is thrown away is computation that cannot change the answer — the slide's promise is “compute less, but keep the same answer”.` },
+        { p: `The starting point is a cost problem: the tree grows as <b>b^d</b>, one more level multiplies the work by the branching factor, and “many branches cannot affect the final decision”. The idea of pruning follows from that last clause: if a branch cannot possibly become better, stop evaluating it. What is thrown away is computation that cannot change the answer — the promise is “compute less, but keep the same answer”.` },
         { slide: 13, cap: "Why do we need alpha-beta pruning?" },
-        { p: `Slide 14 names the two numbers. <b>α</b> is the best value MAX can guarantee so far (α = max found so far); <b>β</b> is the best value MIN can guarantee so far (β = min found so far). If a later branch is already worse than α, MAX need not care about it; if it is already worse than β, MIN need not care. The cut-off condition is <code>α ≥ β</code>.` },
+        { p: `Two numbers do the work. <b>α</b> is the best value MAX can guarantee so far (α = max found so far); <b>β</b> is the best value MIN can guarantee so far (β = min found so far). If a later branch is already worse than α, MAX need not care about it; if it is already worse than β, MIN need not care. The cut-off condition is <code>α ≥ β</code>.` },
         { slide: 14, cap: "What do α and β mean?" },
-        { p: `Slide 15 turns that into five steps: search left to right, update α at MAX layers, update β at MIN layers, stop expanding the current branch when α ≥ β, and carry on with the branches that can still matter.` },
+        { p: `Pruning is then five steps: search left to right, update α at MAX layers, update β at MIN layers, stop expanding the current branch when α ≥ β, and carry on with the branches that can still matter.` },
         { slide: 15, cap: "Steps of alpha-beta pruning" },
-        { p: `Slide 16 shows one cut. The root is MAX with two MIN children. The left child sees leaves 2 and 7, so it is at most 2 — MIN will not pick 7 — which sets α = 2. The right child sees a 1 first, so it is at most 1, which is already ≤ α; the fourth leaf (left blank in the picture) is never looked at, and the root's value stays 2.` },
+        { p: `One cut is enough to see the rule. The root is MAX with two MIN children. The left child sees leaves 2 and 7, so it is at most 2 — MIN will not pick 7 — which sets α = 2. The right child sees a 1 first, so it is at most 1, which is already ≤ α; the fourth leaf (left blank in the picture) is never looked at, and the root's value stays 2.` },
         { slide: 16, cap: "The same steps, drawn as a tree" },
         { p: `The code adds three things to Minimax: two parameters with defaults <code>−inf</code> and <code>+inf</code>, the two bounds updated in place (lines 94–95 and 103–104), and a <code>break</code> when the bounds cross (lines 96–97 and 105–106). Note what is returned: the MAX branch returns <code>alpha</code> and the MIN branch returns <code>beta</code>, not a separate <code>best_value</code>. From an inner node that value is therefore a bound rather than a proof; at the root α starts at <code>−inf</code>, so the root value is exact — which is why the run can agree with Minimax exactly.` },
-        { p: `Measured on this file at depth 4, plain Minimax calls <code>utility</code> 231 times and alpha–beta 54 times: 177 leaf evaluations disappear and both still return −26 with action UP. Pruning is a change in <b>how much</b> is computed, never in <b>what</b> is computed — the same claim slide 15 makes in its closing line.` },
+        { p: `Measured on this file at depth 4, plain Minimax calls <code>utility</code> 231 times and alpha–beta 54 times: 177 leaf evaluations disappear and both still return −26 with action UP. Pruning is a change in <b>how much</b> is computed, never in <b>what</b> is computed: the result stays the same.` },
       ],
       keypoints: [
         `<b>α is a floor for MAX, β is a ceiling for MIN.</b> A cut happens when the floor and ceiling meet or cross.`,
@@ -286,7 +286,7 @@ class GameState:
             if beta <= alpha:
                 break
         return beta, best_action`,
-        note: `Slide 28 shows the same function. Two cosmetic differences: the slide writes <code>depth-1</code> without spaces and omits the space in <code>alpha=-float("inf")</code>; the logic is identical. The project's version keeps the guard branch's cut as <code>beta &lt;= alpha</code>, the mirror image of the robot's <code>alpha &gt;= beta</code>.`,
+        note: `The same function appears with two cosmetic differences: the worked version writes <code>depth-1</code> without spaces and omits the space in <code>alpha=-float("inf")</code>; the logic is identical. The project's version keeps the guard branch's cut as <code>beta &lt;= alpha</code>, the mirror image of the robot's <code>alpha &gt;= beta</code>.`,
       },
       questions: [
         {
@@ -305,7 +305,7 @@ class GameState:
             {
               text: "False",
               correct: true,
-              why: `Correct. Slide 13 and slide 15 both say the result is the same; on this file both searches return −26 UP at depth 4.`,
+              why: `Correct. Pruning is designed to leave the result alone; on this file both searches return −26 UP at depth 4.`,
             },
           ],
           explain: `The only way pruning changes an answer is if the bound logic is wrong. With correct α ≥ β cuts, the pruned subtree is provably irrelevant at the root, so value and action are preserved.`,
@@ -320,7 +320,7 @@ class GameState:
             {
               text: `When α ≥ β — MAX's guaranteed floor has reached MIN's guaranteed ceiling.`,
               correct: true,
-              why: `Correct: slide 14's pruning condition, and lines 96–97 / 105–106 in the code.`,
+              why: `Correct: the α ≥ β pruning condition, and lines 96–97 / 105–106 in the code.`,
             },
             {
               text: `When α ≤ β, because the bounds are still consistent.`,
@@ -373,20 +373,20 @@ class GameState:
         { n: 31, cap: "What you will see when you run the code" },
       ],
       flow: [
-        { p: `The evaluation function is the part of the search that is not search at all: it is a judgement. Here judgement is two terminal values and one linear score. If the robot stands on the goal it gets <b>+100</b>; if it stands on the guard it gets <b>−100</b>; otherwise it gets <code>−5×dist(robot, goal) + 2×dist(robot, guard)</code>, the formula from slide 8.` },
+        { p: `The evaluation function is the part of the search that is not search at all: it is a judgement. Here judgement is two terminal values and one linear score. If the robot stands on the goal it gets <b>+100</b>; if it stands on the guard it gets <b>−100</b>; otherwise it gets <code>−5×dist(robot, goal) + 2×dist(robot, guard)</code>, the same weighted-distance formula that scores every position in the game search.` },
         { p: `Why this matters: at a depth limit most leaves are not terminal, so the search never learns whether the robot would have arrived. It only knows the position “looks” good by this formula. Stop at depth 1 and the robot reaches the same answer as stopping at depth 4 (−27 at depth 1, −29 at depth 2, −26 at depths 3 and 4, all measured on this file), which is the honest lesson: with a heuristic like this, extra depth changes the number but not always the action.` },
         { slide: 26, cap: "Python ①: the game state" },
-        { p: `Slide 26 is the reminder that the state must carry everything that changes the decision: positions, goal, obstacles, and whose turn it is. A state missing <code>turn</code> would let the search move the robot twice in a row.` },
-        { p: `Slide 27 shows the cut-off on its first two lines: <code>if depth == 0 or terminal(state): return utility(state), None</code>. The condition mixes two very different reasons to stop — the game really ended (arrival or capture) and we simply ran out of budget. Only the first is a fact about the world; the second is a decision the programmer made.` },
+        { p: `The state must carry everything that changes the decision: positions, goal, obstacles, and whose turn it is. A state missing <code>turn</code> would let the search move the robot twice in a row.` },
+        { p: `The cut-off sits on Minimax's first two lines: <code>if depth == 0 or terminal(state): return utility(state), None</code>. The condition mixes two very different reasons to stop — the game really ended (arrival or capture) and we simply ran out of budget. Only the first is a fact about the world; the second is a decision the programmer made.` },
         { slide: 27, cap: "Python ②: Minimax" },
-        { p: `Slide 31 then reports the run. The planning half matches this file exactly: four steps, <code>move_home_to_lab</code> through <code>deliver_package</code>. The game half does not. The slide prints <b>“Minimax: -6 RIGHT / Alpha-beta: -6 RIGHT”</b>; running the project at depth 4 prints <b>“Minimax: -26 UP / Alpha-beta: -26 UP”</b>. The slide's number and action match neither the value nor the move this file produces, so treat the slide as an older screenshot and the run as the fact. What the slide gets right, and what survives the correction, is its own comment: both algorithms produce the same action, and alpha–beta only evaluates fewer branches.` },
+        { p: `The printed run needs one warning. The planning half matches this file exactly: four steps, <code>move_home_to_lab</code> through <code>deliver_package</code>. The game half does not. An older screenshot reports <b>“Minimax: -6 RIGHT / Alpha-beta: -6 RIGHT”</b>; running the project at depth 4 prints <b>“Minimax: -26 UP / Alpha-beta: -26 UP”</b>. That −6 / RIGHT pair matches neither the value nor the move this file produces, so treat the screenshot as stale and the run as the fact. What survives the correction is the comment that comes with it: both algorithms produce the same action, and alpha–beta only evaluates fewer branches.` },
         { slide: 31, cap: "What you will see when you run the code" },
       ],
       keypoints: [
         `<b>Two terminal rewards, one linear score.</b> ±100 for arrival and capture; the rest is the weighted distance formula.`,
         `<b>The depth limit is a budget, not a fact.</b> A cut-off leaf is scored by the heuristic and may be wrong about the real outcome.`,
         `<b>Depth changes the value, not necessarily the move.</b> On this file: −27, −29, −26, −26 at depths 1 to 4, always UP.`,
-        `<b>Slide 31 vs the code:</b> the printed game result (−6 RIGHT) is stale; the real run says −26 UP. The planning output on the same slide is correct.`,
+        `<b>Printed result vs the code:</b> the printed game result (−6 RIGHT) is stale; the real run says −26 UP. The planning output printed alongside it is correct.`,
       ],
       code: {
         file: "ai_week3_game_planning_project.py",
@@ -405,7 +405,7 @@ def utility(state: GameState):
     rg = abs(state.robot[0] - state.goal[0]) + abs(state.robot[1] - state.goal[1])
     guard_dist = abs(state.robot[0] - state.guard[0]) + abs(state.robot[1] - state.guard[1])
     return -5 * rg + 2 * guard_dist`,
-        note: `Slide 8 writes the same utility as U(s) = −5×dist(robot, goal) + 2×dist(robot, guard) — line 56 is that sentence in Python, with Manhattan distance. Two differences from the slide deck: the slide's planning examples use predicates such as <code>At(robot, Lab)</code>, while the code's planner uses flat fact strings; and the slide's run output (−6 RIGHT) does not match the file (−26 UP).`,
+        note: `The same utility is written as U(s) = −5×dist(robot, goal) + 2×dist(robot, guard) — line 56 is that sentence in Python, with Manhattan distance. Two differences: the planning examples use predicates such as <code>At(robot, Lab)</code>, while the code's planner uses flat fact strings; and the printed run output (−6 RIGHT) does not match the file (−26 UP).`,
       },
       questions: [
         {
@@ -443,10 +443,10 @@ def utility(state: GameState):
           tag: "Exam skill",
           type: "mcq",
           marks: 1,
-          prompt: `Slide 31 reports “Minimax: -6 RIGHT” and “Alpha-beta: -6 RIGHT”. Running <code>ai_week3_game_planning_project.py</code> prints “Minimax: -26 UP” and “Alpha-beta: -26 UP”. What is the right conclusion?`,
+          prompt: `An older run reports “Minimax: -6 RIGHT” and “Alpha-beta: -6 RIGHT”. Running <code>ai_week3_game_planning_project.py</code> prints “Minimax: -26 UP” and “Alpha-beta: -26 UP”. What is the right conclusion?`,
           options: [
             {
-              text: `The slide is an older run; the file is the artefact you submit, so quote −26 and UP, and note the tie that makes UP the printed move.`,
+              text: `The older report is an earlier run; the file is the artefact you submit, so quote −26 and UP, and note the tie that makes UP the printed move.`,
               correct: true,
               why: `Correct. Same code, two depths or two board settings, different numbers. The run is reproducible; the screenshot is not.`,
             },
@@ -458,7 +458,7 @@ def utility(state: GameState):
             {
               text: `The difference is caused by alpha–beta pruning.`,
               correct: false,
-              why: `Both printed lines differ from the slide in the same way, and pruning cannot change the value at all.`,
+              why: `Both printed lines differ from the older report in the same way, and pruning cannot change the value at all.`,
             },
             {
               text: `Both are right; the answer depends on whether the guard or the robot moves first.`,
@@ -466,7 +466,7 @@ def utility(state: GameState):
               why: `The start state fixes <code>turn="ROBOT"</code> (the dataclass default), so there is no ambiguity to exploit.`,
             },
           ],
-          explain: `The exam-safe habit: reproduce, then cite. Say “at depth 4 the program returns −26 with action UP; slide 31's −6 RIGHT comes from a different run”. You still earn the point about both algorithms agreeing, which the slide states correctly.`,
+          explain: `The exam-safe habit: reproduce, then cite. Say “at depth 4 the program returns −26 with action UP; the −6 RIGHT figure comes from a different run”. You still earn the point about both algorithms agreeing, which holds either way.`,
         },
       ],
     },
@@ -485,17 +485,17 @@ def utility(state: GameState):
         { n: 29, cap: "Python ④: planning actions" },
       ],
       flow: [
-        { p: `Slide 17 splits the two halves of the week. Game search asks how the opponent will move and which action to take <b>now</b>. Planning asks which subtasks exist and in what <b>order</b> — its output is a complete action sequence, not a single move.` },
+        { p: `The week splits into two halves. Game search asks how the opponent will move and which action to take <b>now</b>. Planning asks which subtasks exist and in what <b>order</b> — its output is a complete action sequence, not a single move.` },
         { slide: 17, cap: "From game search to planning: another kind of problem" },
-        { p: `Slide 18 gives the four parts of a planning problem: the <b>initial state</b> (what facts are true now), the <b>goal state</b> (what facts must be true at the end), the <b>action set</b> (what the robot can do), and the <b>action model</b> (each action's preconditions and effects). One sentence to keep: planning finds an action sequence that turns the initial state into a goal state.` },
+        { p: `A planning problem has four parts: the <b>initial state</b> (what facts are true now), the <b>goal state</b> (what facts must be true at the end), the <b>action set</b> (what the robot can do), and the <b>action model</b> (each action's preconditions and effects). One sentence to keep: planning finds an action sequence that turns the initial state into a goal state.` },
         { slide: 18, cap: "Four parts of an automated planning problem" },
-        { p: `Slide 19 introduces <code>Move(A, B)</code>: precondition <code>At(robot, A)</code> and <code>Road(A, B)</code>; effect add <code>At(robot, B)</code>, delete <code>At(robot, A)</code>. The deletion is the part beginners forget — an action is not only an addition, and forgetting the delete leaves the robot in two places at once.` },
+        { p: `The simplest action model is <code>Move(A, B)</code>: precondition <code>At(robot, A)</code> and <code>Road(A, B)</code>; effect add <code>At(robot, B)</code>, delete <code>At(robot, A)</code>. The deletion is the part beginners forget — an action is not only an addition, and forgetting the delete leaves the robot in two places at once.` },
         { slide: 19, cap: "Action model: precondition and effect" },
-        { p: `Slide 20 is STRIPS form for the delivery task. <code>PickPackage</code> requires <code>At(robot, Lab)</code> and <code>PackageAt(package, Lab)</code>, adds <code>Has(robot, package)</code> and deletes <code>PackageAt(package, Lab)</code>. <code>DeliverPackage</code> requires <code>At(robot, Library)</code> and <code>Has(robot, package)</code>, adds <code>Delivered(package)</code> and deletes <code>Has(robot, package)</code>. Notice the handover: what the first action adds is exactly what the second one requires. That chain is the plan.` },
+        { p: `STRIPS form does the same job for the delivery task. <code>PickPackage</code> requires <code>At(robot, Lab)</code> and <code>PackageAt(package, Lab)</code>, adds <code>Has(robot, package)</code> and deletes <code>PackageAt(package, Lab)</code>. <code>DeliverPackage</code> requires <code>At(robot, Library)</code> and <code>Has(robot, package)</code>, adds <code>Delivered(package)</code> and deletes <code>Has(robot, package)</code>. Notice the handover: what the first action adds is exactly what the second one requires. That chain is the plan.` },
         { slide: 20, cap: "STRIPS-style action representation" },
-        { p: `The project's version is deliberately thin — three frozensets and two one-line functions. <code>applicable</code> is a subset test on the preconditions; <code>apply</code> subtracts the delete set and unions the add set, returning a <b>new</b> set. Slide 29's closing remark is the right mental model for the next section: a planner is mostly a loop that keeps asking “is this action applicable?”.` },
+        { p: `The project's version is deliberately thin — three frozensets and two one-line functions. <code>applicable</code> is a subset test on the preconditions; <code>apply</code> subtracts the delete set and unions the add set, returning a <b>new</b> set. That is also the right mental model for the next section: a planner is mostly a loop that keeps asking “is this action applicable?”.` },
         { slide: 29, cap: "Python ④: planning actions" },
-        { p: `Difference to keep straight: the slides use predicates with arguments (<code>At(robot, Lab)</code>), the code uses flat strings (<code>at_lab</code>). Same idea, one argument fewer — the project only ever has one robot and one package.` },
+        { p: `Difference to keep straight: the planning model uses predicates with arguments (<code>At(robot, Lab)</code>), the code uses flat strings (<code>at_lab</code>). Same idea, one argument fewer — the project only ever has one robot and one package.` },
       ],
       keypoints: [
         `<b>Four parts:</b> initial state, goal, action set, action model. Missing one of them makes the problem unsolvable rather than hard.`,
@@ -521,7 +521,7 @@ def applicable(action: Action, state: Set[str]):
 
 def apply(action: Action, state: Set[str]):
     return (state - set(action.delete)) | set(action.add)`,
-        note: `Slide 29 prints the same two functions. The slide's <code>Action</code> block is identical; the project's version just sits under a <code>@dataclass(frozen=True)</code> so an action definition cannot be mutated while planning.`,
+        note: `The same two functions appear. The <code>Action</code> block is identical; the project's version just sits under a <code>@dataclass(frozen=True)</code> so an action definition cannot be mutated while planning.`,
       },
       questions: [
         {
@@ -556,7 +556,7 @@ def apply(action: Action, state: Set[str]):
               why: `<code>apply</code> is only called after <code>applicable</code> returns True; it never invents preconditions.`,
             },
           ],
-          explain: `This is slide 32's in-class exercise in a harder form. Slide 32 gives the state <code>At(robot, Lab), PackageAt(book, Lab)</code> and asks whether <code>PickPackage</code> can run: yes, and the fact added is <code>Has(robot, book)</code> — in this file, <code>has_package</code>.`,
+          explain: `This is the same in-class exercise in a harder form: given the state <code>At(robot, Lab), PackageAt(book, Lab)</code>, can <code>PickPackage</code> run? Yes, and the fact added is <code>Has(robot, book)</code> — in this file, <code>has_package</code>.`,
         },
         {
           id: "w3.q11",
@@ -594,14 +594,14 @@ def apply(action: Action, state: Set[str]):
         { n: 24, cap: "What is the relationship between planning and search?" },
       ],
       flow: [
-        { p: `Forward planning (slide 21) is the loop you already know from Week 2 with a new edge label: start at the initial state, find the actions that are applicable now, apply them to get new states, repeat until the goal is satisfied. The slide's own verdict: intuitive and easy to implement, but it “may generate many states unrelated to the goal”, which is why it needs a search strategy or a heuristic.` },
+        { p: `Forward planning is the loop you already know from Week 2 with a new edge label: start at the initial state, find the actions that are applicable now, apply them to get new states, repeat until the goal is satisfied. Its verdict: intuitive and easy to implement, but it “may generate many states unrelated to the goal”, which is why it needs a search strategy or a heuristic.` },
         { slide: 21, cap: "Forward planning: from the present toward the goal" },
-        { p: `Backward planning (slide 22) runs the film in reverse: start from the goal, ask which action can produce it, then ask what that action's preconditions are, and keep going until the preconditions are satisfied by the initial state. Suitable when the goal is clear, the action set is large, and you want to cut irrelevant expansion.` },
+        { p: `Backward planning runs the film in reverse: start from the goal, ask which action can produce it, then ask what that action's preconditions are, and keep going until the preconditions are satisfied by the initial state. Suitable when the goal is clear, the action set is large, and you want to cut irrelevant expansion.` },
         { slide: 22, cap: "Backward planning: reason backward from the goal" },
-        { p: `Slide 24 settles the relationship: in both, nodes are states and edges are actions. The difference is that a planning edge carries semantics — preconditions, add effects, delete effects — so planning is “search with action semantics”. That sentence is the bridge between Week 2 and Week 3.` },
+        { p: `The relationship between the two is simple: in both, nodes are states and edges are actions. The difference is that a planning edge carries semantics — preconditions, add effects, delete effects — so planning is “search with action semantics”. That sentence is the bridge between Week 2 and Week 3.` },
         { slide: 24, cap: "What is the relationship between planning and search?" },
         { p: `The project implements forward only. <code>frontier</code> holds pairs of (state, plan-so-far), <code>visited</code> holds states already reached, the goal test is <code>goal.issubset(state)</code>, and a new state is enqueued with the plan extended by the action's name. Because <code>pop(0)</code> with <code>append</code> is FIFO, the search is breadth-first, so the first plan returned uses the fewest actions. Removing <code>visited</code> would still find plans, but it would happily loop: move to the lab, move back, move to the lab again.` },
-        { p: `There is no backward solver in the file, so slide 22 must be traced by hand — start from <code>delivered</code>, notice that only <code>deliver_package</code> adds it, so its preconditions <code>at_library</code> and <code>has_package</code> become sub-goals, and continue until you reach <code>at_home</code>. Done that way you obtain the same four actions, in the same order, as the forward run.` },
+        { p: `There is no backward solver in the file, so backward planning must be traced by hand — start from <code>delivered</code>, notice that only <code>deliver_package</code> adds it, so its preconditions <code>at_library</code> and <code>has_package</code> become sub-goals, and continue until you reach <code>at_home</code>. Done that way you obtain the same four actions, in the same order, as the forward run.` },
       ],
       keypoints: [
         `<b>Forward = from facts to goal, backward = from goal to facts.</b> Same plan, opposite direction of reasoning.`,
@@ -628,7 +628,7 @@ def apply(action: Action, state: Set[str]):
                     visited.add(fns)
                     frontier.append((ns, plan + [a.name]))
     return None`,
-        note: `Slide 30 prints the same function in one detail differently: it tests <code>if frozenset(ns) not in visited</code> before adding, without naming the temporary <code>fns</code>. The behaviour is identical; the project just computes the frozenset once and reuses it for both the test and the insert.`,
+        note: `The same function appears with one detail different: it tests <code>if frozenset(ns) not in visited</code> before adding, without naming the temporary <code>fns</code>. The behaviour is identical; the project just computes the frozenset once and reuses it for both the test and the insert.`,
       },
       questions: [
         {
@@ -641,12 +641,12 @@ def apply(action: Action, state: Set[str]):
             {
               text: `Start from the goal, find an action whose effect produces it, treat that action's preconditions as new sub-goals, and repeat until the initial state satisfies them.`,
               correct: true,
-              why: `Correct: slide 22's chain, goal ← action effect ← preconditions ← initial.`,
+              why: `Correct: the chain goal ← action effect ← preconditions ← initial.`,
             },
             {
               text: `Start from the initial state, apply every applicable action, and stop when the goal is a subset of the state.`,
               correct: false,
-              why: `That is forward planning, slide 21 — and it is what <code>forward_plan</code> implements.`,
+              why: `That is forward planning — and it is what <code>forward_plan</code> implements.`,
             },
             {
               text: `Start from the goal and search the game tree for the opponent's best reply.`,
@@ -656,10 +656,10 @@ def apply(action: Action, state: Set[str]):
             {
               text: `Start anywhere and maximise the utility until it stops improving.`,
               correct: false,
-              why: `That is a local-search idea, not one of the two planning directions on slides 21–22.`,
+              why: `That is a local-search idea, not one of the two planning directions.`,
             },
           ],
-          explain: `Slide 22 also says when backward reasoning pays: the goal is clear, many actions exist, and you want to avoid expanding states irrelevant to the goal. Forward planning's stated weakness is exactly that irrelevant expansion.`,
+          explain: `Backward reasoning pays when the goal is clear, many actions exist, and you want to avoid expanding states irrelevant to the goal. Forward planning's stated weakness is exactly that irrelevant expansion.`,
         },
         {
           id: "w3.q13",
@@ -720,21 +720,21 @@ def apply(action: Action, state: Set[str]):
         { n: 35, cap: "Weekly summary" },
       ],
       flow: [
-        { p: `Slide 23 sets the example in predicate form: initial <code>At(robot, Home)</code>, <code>PackageAt(book, Lab)</code>, <code>Road(Home, Lab)</code>, <code>Road(Lab, Library)</code>; goal <code>Delivered(book)</code>; plan move → pick → move → deliver. The project's <code>demo_planning</code> is the same story with the roads folded into the action names and the facts flattened to strings.` },
+        { p: `The example runs in predicate form: initial <code>At(robot, Home)</code>, <code>PackageAt(book, Lab)</code>, <code>Road(Home, Lab)</code>, <code>Road(Lab, Library)</code>; goal <code>Delivered(book)</code>; plan move → pick → move → deliver. The project's <code>demo_planning</code> is the same story with the roads folded into the action names and the facts flattened to strings.` },
         { slide: 23, cap: "A planning example for campus delivery" },
-        { p: `Trace it once by hand. Initial <code>{at_home, package_at_lab}</code>. The only applicable action is <code>move_home_to_lab</code>: it needs <code>at_home</code>, adds <code>at_lab</code>, deletes <code>at_home</code>. Now <code>pick_package</code> becomes applicable and replaces <code>package_at_lab</code> with <code>has_package</code>. <code>move_lab_to_library</code> needs <code>at_lab</code> and swaps it for <code>at_library</code>. Finally <code>deliver_package</code> needs <code>at_library</code> and <code>has_package</code>, adds <code>delivered</code>, removes <code>has_package</code>, and the goal <code>{delivered}</code> is satisfied. Four actions, and the run prints them numbered 1 to 4 — the same list slide 31 shows.` },
+        { p: `Trace it once by hand. Initial <code>{at_home, package_at_lab}</code>. The only applicable action is <code>move_home_to_lab</code>: it needs <code>at_home</code>, adds <code>at_lab</code>, deletes <code>at_home</code>. Now <code>pick_package</code> becomes applicable and replaces <code>package_at_lab</code> with <code>has_package</code>. <code>move_lab_to_library</code> needs <code>at_lab</code> and swaps it for <code>at_library</code>. Finally <code>deliver_package</code> needs <code>at_library</code> and <code>has_package</code>, adds <code>delivered</code>, removes <code>has_package</code>, and the goal <code>{delivered}</code> is satisfied. Four actions, and the run prints them numbered 1 to 4.` },
         { p: `Why this order and not another: <code>pick_package</code> cannot run at home because <code>at_lab</code> is false, and <code>has_package</code> can only be produced at the lab. The plan is not a preference; it is forced by the precondition chain. Reading a plan is exactly the skill of finding that chain.` },
-        { p: `Slide 32's in-class exercise is the one-step version: state <code>At(robot, Lab), PackageAt(book, Lab)</code>, action <code>PickPackage</code> with those two preconditions — yes it can run, and it adds <code>Has(robot, book)</code>.` },
+        { p: `The one-step in-class exercise is the same idea: state <code>At(robot, Lab), PackageAt(book, Lab)</code>, action <code>PickPackage</code> with those two preconditions — yes it can run, and it adds <code>Has(robot, book)</code>.` },
         { slide: 32, cap: "In-class exercise: can this action be executed?" },
-        { p: `Slide 34 then asks you to break the plan on purpose: move the guard or add an obstacle and change the depth to see whether the best action changes, and add a <code>charge_battery</code> action with precondition <code>battery_ok</code> to see the plan grow. Both exercises are the cheapest way to check that you understand section 04 and section 05.` },
+        { p: `The after-class exercises ask you to break the plan on purpose: move the guard or add an obstacle and change the depth to see whether the best action changes, and add a <code>charge_battery</code> action with precondition <code>battery_ok</code> to see the plan grow. Both exercises are the cheapest way to check that you understand section 04 and section 05.` },
         { slide: 34, cap: "After-class Python exercises" },
-        { p: `Slide 35's five points are the exam checklist: game search handles other agents; Minimax chooses after the opponent's reply; alpha–beta reduces computation without changing the result; planning turns a task into states, actions, preconditions, effects and goals; forward planning is search for an action sequence in the state space.` },
+        { p: `The weekly summary is a five-point exam checklist: game search handles other agents; Minimax chooses after the opponent's reply; alpha–beta reduces computation without changing the result; planning turns a task into states, actions, preconditions, effects and goals; forward planning is search for an action sequence in the state space.` },
         { slide: 35, cap: "Weekly summary" },
       ],
       keypoints: [
         `<b>The plan is forced, not chosen.</b> Each step exists because the next action's precondition needs it.`,
         `<b>Four actions, four line-161-to-164 definitions</b> — read them as a chain, not a list.`,
-        `<b>Slide 23 vs the code:</b> predicates with arguments versus flat fact strings; same four-step plan.`,
+        `<b>Predicates vs fact strings:</b> predicates with arguments versus flat fact strings; same four-step plan.`,
         `<b>Exercise 2 is the real test:</b> add <code>charge_battery</code> with precondition <code>battery_ok</code> and predict the new sequence before you run it.`,
       ],
       code: {
@@ -754,7 +754,7 @@ def apply(action: Action, state: Set[str]):
     print("Plan:")
     for step, name in enumerate(plan, 1):
         print(step, name)`,
-        note: `Running the file prints, after the game-search lines: <code>Plan:</code> then <code>1 move_home_to_lab</code>, <code>2 pick_package</code>, <code>3 move_lab_to_library</code>, <code>4 deliver_package</code> — identical to slide 31's planning half, unlike its game-search half.`,
+        note: `Running the file prints, after the game-search lines: <code>Plan:</code> then <code>1 move_home_to_lab</code>, <code>2 pick_package</code>, <code>3 move_lab_to_library</code>, <code>4 deliver_package</code> — identical to the worked example's planning half, unlike its game-search half.`,
       },
       questions: [
         {

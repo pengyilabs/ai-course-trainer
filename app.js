@@ -251,8 +251,8 @@
     return `
       <figure class="${cls || "blog-figure"}" data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
         <img src="slides/c${deckIdx}/s${String(s.n).padStart(2, "0")}.jpg"
-             alt="Professor slide ${s.n}: ${esc(s.cap || "")}" loading="lazy" />
-        <figcaption><span class="sl">Slide ${s.n}</span> ${esc(s.cap || "")}</figcaption>
+             alt="${esc(s.cap || "Lecture image")}" loading="lazy" />
+        <figcaption>${esc(s.cap || "")}</figcaption>
       </figure>`;
   }
 
@@ -350,8 +350,8 @@
                     (s) => `
                   <figure data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
                     <img src="slides/c${week.n}/s${String(s.n).padStart(2, "0")}.jpg"
-                         alt="Professor slide ${s.n}: ${esc(s.cap || "")}" loading="lazy" />
-                    <figcaption>Slide ${s.n} · ${esc(s.cap || "")}</figcaption>
+                         alt="${esc(s.cap || "Lecture image")}" loading="lazy" />
+                    <figcaption>${esc(s.cap || "")}</figcaption>
                   </figure>`
                   )
                   .join("")}</div>`
@@ -801,11 +801,11 @@
       const strip = [...scope.querySelectorAll("figure[data-slide]")];
       const list = strip.map((f) => ({
         src: f.querySelector("img").src,
-        cap: `Slide ${f.dataset.slide} · ${f.dataset.cap}`,
+        cap: f.dataset.cap || "",
       }));
       lb.open(
         fig.querySelector("img").src,
-        `Slide ${fig.dataset.slide} · ${fig.dataset.cap}`,
+        fig.dataset.cap || "",
         list,
         strip.indexOf(fig)
       );

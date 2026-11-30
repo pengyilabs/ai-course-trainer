@@ -35,17 +35,17 @@ window.WEEK5 = {
         { n: 6, cap: "Prior, evidence, posterior" },
       ],
       flow: [
-        { p: `The deck's cover slide sets the topic: AI Foundations, Week 5 — probability and reasoning under uncertainty, after the 4th edition of AIMA.` },
+        { p: `The topic is AI Foundations, Week 5 — probability and reasoning under uncertainty, after the 4th edition of AIMA.` },
         { slide: 1, cap: "AI Foundations — Week 5" },
-        { p: `Weeks 1 to 4 all assumed the world was clear. Search returned a path or failed; minimax returned a move; logic returned True or False for a sentence. Slide 2 puts the two worlds side by side: <b>logic asks “is it the case?”, probability asks “how likely is it?”</b>.` },
+        { p: `Weeks 1 to 4 all assumed the world was clear. Search returned a path or failed; minimax returned a move; logic returned True or False for a sentence. Here the two worlds sit side by side: <b>logic asks “is it the case?”, probability asks “how likely is it?”</b>.` },
         { slide: 2, cap: "Where Week 5 fits" },
-        { p: `The campus delivery robot is the reason for the switch. Its weather sensor says rain may be coming, its camera sees something that might be water, its LiDAR may have missed an obstacle, and its GPS has error (slide 3). Any of those can be wrong, and the same route can be safe at 9am and risky at 5pm. The goal on slide 3 is not certainty — it is <i>a feasible route with low risk</i>.` },
+        { p: `The campus delivery robot is the reason for the switch. Its weather sensor says rain may be coming, its camera sees something that might be water, its LiDAR may have missed an obstacle, and its GPS has error. Any of those can be wrong, and the same route can be safe at 9am and risky at 5pm. The goal is not certainty — it is <i>a feasible route with low risk</i>.` },
         { slide: 3, cap: "Project question: use the same route in rain?" },
-        { p: `Slide 4 supplies the vocabulary. An <b>event</b> is something that may happen — Rain, WetRoad, Blocked — and it is true or false. A <b>random variable</b> is a variable for an unknown state, such as Weather with values {sunny, rain}, and its values carry a distribution P(Weather). A <b>belief</b> is the robot's current probability, which is not the same thing as the state of the world.` },
+        { p: `The vocabulary starts with three terms. An <b>event</b> is something that may happen — Rain, WetRoad, Blocked — and it is true or false. A <b>random variable</b> is a variable for an unknown state, such as Weather with values {sunny, rain}, and its values carry a distribution P(Weather). A <b>belief</b> is the robot's current probability, which is not the same thing as the state of the world.` },
         { slide: 4, cap: "Probability: put a number on uncertainty" },
-        { p: `Slide 5 adds the one constraint that makes the numbers a distribution: for a single variable, <code>Σ P(x) = 1</code>. The bars in the chart are the robot's belief, not a measurement, and new sensor evidence moves the bars.` },
+        { p: `One constraint makes the numbers a distribution: for a single variable, <code>Σ P(x) = 1</code>. The bars in the chart are the robot's belief, not a measurement, and new sensor evidence moves the bars.` },
         { slide: 5, cap: "Probability distribution: all possibilities add up" },
-        { p: `Slide 6 then names the three words the rest of the week uses: <b>prior</b> (belief before the evidence), <b>evidence</b> (the new observation), <b>posterior</b> (belief after using it). The slide states the whole idea as an inequality: <code>P(Rain | Camera sees water) &gt; P(Rain)</code>.` },
+        { p: `Three words carry the rest of the week: <b>prior</b> (belief before the evidence), <b>evidence</b> (the new observation), <b>posterior</b> (belief after using it). The whole idea fits in one inequality: <code>P(Rain | Camera sees water) &gt; P(Rain)</code>.` },
         { slide: 6, cap: "Prior, evidence, posterior" },
       ],
       keypoints: [
@@ -60,12 +60,12 @@ window.WEEK5 = {
           tag: "Concept",
           type: "mcq",
           marks: 1,
-          prompt: `Slide 2 summarises Weeks 1–4 as reasoning in a certain world. What exactly does Week 5 add?`,
+          prompt: `Weeks 1–4 were reasoning in a certain world. What exactly does Week 5 add?`,
           options: [
             {
               text: `A way to act when sensors can be wrong and the same route can turn from safe to risky — probabilities instead of only True/False.`,
               correct: true,
-              why: `Correct. The slide lists exactly this: sensors can be wrong, weather and roads are uncertain, a route can change, so the robot needs probabilities.`,
+              why: `Correct. That is exactly the case listed: sensors can be wrong, weather and roads are uncertain, a route can change, so the robot needs probabilities.`,
             },
             {
               text: `A faster search algorithm for the campus map.`,
@@ -80,7 +80,7 @@ window.WEEK5 = {
             {
               text: `A guarantee that the robot never chooses a risky route.`,
               correct: false,
-              why: `Nothing in the deck promises certainty. Slide 9 insists that evidence strengthens belief without creating certainty.`,
+              why: `Nothing in probability promises certainty. Evidence strengthens belief without creating certainty.`,
             },
           ],
           explain: `Logic: Yes/No. Probability: how likely. The change is forced by imperfect sensors, not by a flaw in logic.`,
@@ -90,7 +90,7 @@ window.WEEK5 = {
           tag: "True / false",
           type: "tf",
           marks: 2,
-          prompt: `“On slide 6, the prior is the belief after the new evidence has been used.”`,
+          prompt: `“The prior is the belief after the new evidence has been used.”`,
           answer: false,
           options: [
             {
@@ -104,7 +104,7 @@ window.WEEK5 = {
               why: `Correct — the posterior is the updated belief; the prior is what the robot believed beforehand.`,
             },
           ],
-          explain: `Slide 6 order: prior, then evidence, then posterior. The inequality on that slide only makes sense if P(Rain) is the old belief and P(Rain | camera sees water) is the new one.`,
+          explain: `The order is prior, then evidence, then posterior. The inequality <code>P(Rain | Camera sees water) &gt; P(Rain)</code> only makes sense if P(Rain) is the old belief and P(Rain | camera sees water) is the new one.`,
         },
       ],
     },
@@ -120,12 +120,12 @@ window.WEEK5 = {
         { n: 12, cap: "Joint distribution: complete but expensive" },
       ],
       flow: [
-        { p: `Slide 7 defines conditional probability as <code>P(A|B) = P(A ∧ B) / P(B)</code>, read as “probability of A when B is known to be true”. The campus example is <code>P(WetRoad | Rain) = 0.80</code>: on rainy campus moments the road is wet four times in five. <code>P(WetRoad | NoRain)</code> is the low one.` },
+        { p: `Conditional probability is <code>P(A|B) = P(A ∧ B) / P(B)</code>, read as “probability of A when B is known to be true”. The campus example is <code>P(WetRoad | Rain) = 0.80</code>: on rainy campus moments the road is wet four times in five. <code>P(WetRoad | NoRain)</code> is the low one.` },
         { slide: 7, cap: "Conditional probability: probability of A given B" },
-        { p: `The warning printed right under it is the reason the next section exists: <b>P(A|B) is not P(B|A)</b>. “Rain makes roads wet” is not the same statement as “a wet road suggests rain”. Bayes' rule is the machine that converts one direction into the other.` },
-        { p: `Slide 11 gives the shortcut that makes large problems tractable. Two variables are <b>independent</b> when <code>P(A,B) = P(A)P(B)</code>, and <b>conditionally independent given C</b> when <code>P(A,B|C) = P(A|C)P(B|C)</code>. The professor's judgement call matters more than the algebra: library opening hours and battery level are probably unrelated, rain and wet roads are certainly not, and two moisture sensors may be nearly independent <i>once you know whether it rained</i>. The slide's last line is the bridge to Bayesian networks — they exist to exploit conditional independence.` },
+        { p: `A warning attached to that formula is the reason the next section exists: <b>P(A|B) is not P(B|A)</b>. “Rain makes roads wet” is not the same statement as “a wet road suggests rain”. Bayes' rule is the machine that converts one direction into the other.` },
+        { p: `A shortcut makes large problems tractable. Two variables are <b>independent</b> when <code>P(A,B) = P(A)P(B)</code>, and <b>conditionally independent given C</b> when <code>P(A,B|C) = P(A|C)P(B|C)</code>. The professor's judgement call matters more than the algebra: library opening hours and battery level are probably unrelated, rain and wet roads are certainly not, and two moisture sensors may be nearly independent <i>once you know whether it rained</i>. The closing point is the bridge to Bayesian networks — they exist to exploit conditional independence.` },
         { slide: 11, cap: "Independence: can we split the calculation?" },
-        { p: `Slide 12 shows the cost of skipping all that structure. A joint distribution over five variables, <code>P(Rain, WetRoad, Slip, Delay, SafeRoute)</code>, is complete — it answers every question — but each binary variable doubles the table. The slide's figures are 5 variables → 32 rows, 10 variables → 1,024 rows, 30 variables → over one billion rows (2³⁰ is exactly 1,073,741,824). Your project network has six binary variables, so it would need 64 rows if you ever wrote the table out. The code never does.` },
+        { p: `Skipping all that structure has a price. A joint distribution over five variables, <code>P(Rain, WetRoad, Slip, Delay, SafeRoute)</code>, is complete — it answers every question — but each binary variable doubles the table. The figures are 5 variables → 32 rows, 10 variables → 1,024 rows, 30 variables → over one billion rows (2³⁰ is exactly 1,073,741,824). Your project network has six binary variables, so it would need 64 rows if you ever wrote the table out. The code never does.` },
         { slide: 12, cap: "Joint distribution: complete but expensive" },
       ],
       keypoints: [
@@ -140,7 +140,7 @@ window.WEEK5 = {
           tag: "Concept",
           type: "mcq",
           marks: 1,
-          prompt: `Slide 7 fixes <code>P(WetRoad | Rain) = 0.80</code>. Which sentence says that, and only that?`,
+          prompt: `<code>P(WetRoad | Rain) = 0.80</code>. Which sentence says that, and only that?`,
           options: [
             {
               text: `In 80% of the cases where it is raining, the road is wet; the number says nothing directly about the chance that it is raining when a road is wet.`,
@@ -150,12 +150,12 @@ window.WEEK5 = {
             {
               text: `80% of wet roads were caused by rain.`,
               correct: false,
-              why: `That is the reverse conditional, P(Rain | WetRoad), which the slide explicitly says is a different quantity.`,
+              why: `That is the reverse conditional, P(Rain | WetRoad), which is explicitly a different quantity.`,
             },
             {
               text: `Rain and wet road are independent events.`,
               correct: false,
-              why: `The opposite. The slide uses them as its example of dependence.`,
+              why: `The opposite. Rain and wet road are the standing example of dependence.`,
             },
             {
               text: `P(Rain | WetRoad) must be 0.20 because the two must add to 1.`,
@@ -170,7 +170,7 @@ window.WEEK5 = {
           tag: "Calculation",
           type: "numeric",
           marks: 2,
-          prompt: `Your project builds a network over six binary variables (<code>rain, wet, low_visibility, slip, delay, safe</code>). Following slide 12's <code>2ⁿ</code> rule, how many rows would the full joint table have?`,
+          prompt: `Your project builds a network over six binary variables (<code>rain, wet, low_visibility, slip, delay, safe</code>). Following the <code>2ⁿ</code> rule, how many rows would the full joint table have?`,
           answer: 64,
           tol: 0.5,
           unit: "rows",
@@ -179,7 +179,7 @@ window.WEEK5 = {
             "= 2⁶",
             "= 64",
           ],
-          explain: `Six binary variables already need 64 rows; the deck's 30-variable example needs more than a billion. This is precisely what the factorization on slide 15 avoids, and why joint_probability multiplies local factors instead of looking anything up.`,
+          explain: `Six binary variables already need 64 rows; the 30-variable example needs more than a billion. This is precisely what factorization avoids, and why joint_probability multiplies local factors instead of looking anything up.`,
         },
       ],
     },
@@ -198,14 +198,14 @@ window.WEEK5 = {
         { n: 30, cap: "Class exercise: calculate Bayes by hand" },
       ],
       flow: [
-        { p: `Slide 8 states the rule: <code>P(A|B) = P(B|A) P(A) / P(B)</code>. The situation it is built for: we know how a cause affects an outcome, and we want the probability of the cause after seeing the outcome. The mechanical form to memorise is <b>posterior ∝ likelihood × prior</b> — updated belief equals prior belief times the support the evidence gives it.` },
+        { p: `Bayes' rule is <code>P(A|B) = P(B|A) P(A) / P(B)</code>. The situation it is built for: we know how a cause affects an outcome, and we want the probability of the cause after seeing the outcome. The mechanical form to memorise is <b>posterior ∝ likelihood × prior</b> — updated belief equals prior belief times the support the evidence gives it.` },
         { slide: 8, cap: "Bayes' rule: reason backward to a cause" },
-        { p: `Slide 9 works it with the alarm. Prior <code>P(Blocked) = 0.20</code>, alarm sensitivity <code>P(Alarm | Blocked) = 0.90</code>, false-alarm rate <code>P(Alarm | NotBlocked) = 0.10</code>. Numerator 0.90 × 0.20 = 0.18; denominator 0.18 + 0.10 × 0.80 = 0.26; posterior 0.18 / 0.26 = 0.692. The belief about a blocked road rises from 0.20 to 0.692 and stops there, because one alarm in ten fires on nothing. Evidence strengthens belief; it does not create certainty.` },
+        { p: `The alarm example works it out. Prior <code>P(Blocked) = 0.20</code>, alarm sensitivity <code>P(Alarm | Blocked) = 0.90</code>, false-alarm rate <code>P(Alarm | NotBlocked) = 0.10</code>. Numerator 0.90 × 0.20 = 0.18; denominator 0.18 + 0.10 × 0.80 = 0.26; posterior 0.18 / 0.26 = 0.692. The belief about a blocked road rises from 0.20 to 0.692 and stops there, because one alarm in ten fires on nothing. Evidence strengthens belief; it does not create certainty.` },
         { slide: 9, cap: "Bayes example: can we trust the alarm?" },
-        { p: `Slide 10 is the picture of that arithmetic: prior bar, evidence weight, posterior bar. It is drawn as a chart because the operation repeats — the posterior becomes tomorrow's prior, which is exactly what the filter in section 06 does.` },
+        { p: `That arithmetic has a picture: a prior bar, an evidence weight and a posterior bar. It is drawn as a chart because the operation repeats — the posterior becomes tomorrow's prior, which is exactly what the filter in section 06 does.` },
         { slide: 10, cap: "Bayes update: how beliefs change" },
-        { p: `Slide 30 is the same computation with different inputs: <code>P(Blocked) = 0.10</code>, <code>P(Alarm|Blocked) = 0.90</code>, <code>P(Alarm|NotBlocked) = 0.20</code>. Numerator 0.09; denominator 0.09 + 0.20 × 0.90 = 0.27; posterior 0.09 / 0.27 = 0.333. Nothing about the formula changed — only the three inputs.` },
-        { p: `Now the code. Slide 18 calls <code>bayes_rule(0.30, 0.80, 0.15)</code>, which gives 0.696. Your project file calls the same function one step differently: <code>simple_bayes_demo</code> keeps the prior at 0.30 and the sensitivity at 0.90, but raises the false-alarm-rate to 0.35, so it prints <b>0.524</b>. Line 25 and line 27 of the file still carry the slide's 0.80 and 0.15 as comments, and slide 31 lists those two values as the parameters to try. Same prior, same sensitivity, more false alarms — a much weaker posterior: 0.696 becomes 0.524.` },
+        { p: `The same computation runs with different inputs: <code>P(Blocked) = 0.10</code>, <code>P(Alarm|Blocked) = 0.90</code>, <code>P(Alarm|NotBlocked) = 0.20</code>. Numerator 0.09; denominator 0.09 + 0.20 × 0.90 = 0.27; posterior 0.09 / 0.27 = 0.333. Nothing about the formula changed — only the three inputs.` },
+        { p: `Now the code. The lecture version calls <code>bayes_rule(0.30, 0.80, 0.15)</code>, which gives 0.696. Your project file calls the same function one step differently: <code>simple_bayes_demo</code> keeps the prior at 0.30 and the sensitivity at 0.90, but raises the false-alarm-rate to 0.35, so it prints <b>0.524</b>. Line 25 and line 27 of the file still carry the 0.80 and 0.15 as comments, and the after-class practice lists those two values as the parameters to try. Same prior, same sensitivity, more false alarms — a much weaker posterior: 0.696 becomes 0.524.` },
         { slide: 18, cap: "Python example 1: Bayes' rule" },
         { slide: 30, cap: "Class exercise: calculate Bayes by hand" },
       ],
@@ -237,7 +237,7 @@ def simple_bayes_demo():
     print("P(Alarm | Rain) =", p_alarm_given_rain)
     print("P(Alarm | NotRain) =", p_alarm_given_no_rain)
     print("P(Rain | Alarm) =", round(posterior, 3))`,
-        note: `The deck's slide 18 passes 0.80 and 0.15 and gives 0.696; the file's demo passes 0.90 and 0.35 and prints 0.524. The prior is 0.30 in both, so the difference comes only from the two alarm rates. Note also that the code writes the prior of “no rain” as <code>1 - prior_rain</code>, which is why the denominator is the total probability of the evidence.`,
+        note: `The lecture version passes 0.80 and 0.15 and gives 0.696; the file's demo passes 0.90 and 0.35 and prints 0.524. The prior is 0.30 in both, so the difference comes only from the two alarm rates. Note also that the code writes the prior of “no rain” as <code>1 - prior_rain</code>, which is why the denominator is the total probability of the evidence.`,
       },
       questions: [
         {
@@ -278,7 +278,7 @@ def simple_bayes_demo():
           tag: "Exam skill",
           type: "mcq",
           marks: 2,
-          prompt: `Slide 9 gets <code>P(Blocked | Alarm) = 0.692</code>. Why is the answer not close to 1, given that the alarm is 90% reliable when the road really is blocked?`,
+          prompt: `The alarm example gets <code>P(Blocked | Alarm) = 0.692</code>. Why is the answer not close to 1, given that the alarm is 90% reliable when the road really is blocked?`,
           options: [
             {
               text: `Because P(Alarm | NotBlocked) = 0.10: one alarm in ten fires with nothing blocking the road, so the numerator 0.18 has to be divided by 0.26.`,
@@ -298,10 +298,10 @@ def simple_bayes_demo():
             {
               text: `Because 0.18 was divided by 0.20 instead of by 0.26.`,
               correct: false,
-              why: `That would give 0.90, the likelihood. The slide divides by the total evidence probability, 0.26.`,
+              why: `That would give 0.90, the likelihood. Bayes' rule divides by the total evidence probability, 0.26.`,
             },
           ],
-          explain: `Method worth copying: numerator first, then the two branches of the denominator, then divide. 0.18 / 0.26 = 0.6923, printed as 0.692 on the slide.`,
+          explain: `Method worth copying: numerator first, then the two branches of the denominator, then divide. 0.18 / 0.26 = 0.6923, printed as 0.692.`,
         },
         {
           id: "w5.q8",
@@ -353,13 +353,13 @@ def simple_bayes_demo():
         { n: 16, cap: "What questions can probability answer?" },
       ],
       flow: [
-        { p: `Slide 13 gives the four parts: a <b>node</b> is a random variable, an <b>arrow</b> is a probabilistic influence, each node carries a <b>conditional probability table</b>, and the graph itself encodes which conditional independencies hold. Structure plus CPTs equals a Bayesian network.` },
+        { p: `A Bayesian network has four parts: a <b>node</b> is a random variable, an <b>arrow</b> is a probabilistic influence, each node carries a <b>conditional probability table</b>, and the graph itself encodes which conditional independencies hold. Structure plus CPTs equals a Bayesian network.` },
         { slide: 13, cap: "Bayesian networks: organize probability with a graph" },
-        { p: `Reading a CPT is a four-step routine (slide 14): set the parent values, find the matching row, read the probabilities of the current node, and check that the row sums to 1. The campus network in your project has one node with two parents, and it is worth seeing as a table: <code>P_safe</code> is 0.20 when both slip and delay are true, 0.45 when only slip is true, 0.65 when only delay is true, and 0.92 when neither is. Four rows, each a complete little distribution.` },
+        { p: `Reading a CPT is a four-step routine: set the parent values, find the matching row, read the probabilities of the current node, and check that the row sums to 1. The campus network in your project has one node with two parents, and it is worth seeing as a table: <code>P_safe</code> is 0.20 when both slip and delay are true, 0.45 when only slip is true, 0.65 when only delay is true, and 0.92 when neither is. Four rows, each a complete little distribution.` },
         { slide: 14, cap: "How to read a CPT" },
-        { p: `Slide 15 is the payoff: <code>P(x₁, …, xₙ) = ∏ᵢ P(xᵢ | Parents(xᵢ))</code>. Instead of one table with 2ⁿ rows, each node needs a table sized by its parents only. The deck's reason is practical — sensors, weather, road conditions and risk all fit in one network, and observed evidence can be used to infer hidden states.` },
+        { p: `The payoff is the factorization <code>P(x₁, …, xₙ) = ∏ᵢ P(xᵢ | Parents(xᵢ))</code>. Instead of one table with 2ⁿ rows, each node needs a table sized by its parents only. The reason is practical — sensors, weather, road conditions and risk all fit in one network, and observed evidence can be used to infer hidden states.` },
         { slide: 15, cap: "Bayesian network factorization" },
-        { p: `Slide 16 then separates the questions such a network can answer: <b>prediction</b> (known cause, predict outcome — P(Slip | Rain)), <b>diagnosis</b> (observed outcome, infer cause — P(Rain | WetRoad)), and <b>explaining away</b> (several causes could explain one observation — the alarm may come from Blocked or from SensorError, and finding one makes the other less likely). One graph, three kinds of reasoning, one inference engine.` },
+        { p: `Such a network answers three kinds of question: <b>prediction</b> (known cause, predict outcome — P(Slip | Rain)), <b>diagnosis</b> (observed outcome, infer cause — P(Rain | WetRoad)), and <b>explaining away</b> (several causes could explain one observation — the alarm may come from Blocked or from SensorError, and finding one makes the other less likely). One graph, three kinds of reasoning, one inference engine.` },
         { slide: 16, cap: "What questions can probability answer?" },
       ],
       keypoints: [
@@ -401,7 +401,7 @@ def P_safe(safe, slip, delay):
     else:
         p_safe = 0.92
     return p_safe if safe else 1 - p_safe`,
-        note: `Slide 19 prints only three of these tables and sets <code>P_RAIN = {True: 0.35, False: 0.65}</code>; the file uses 0.55 / 0.45. The three local numbers that appear on both — 0.80 / 0.20 for wet given rain, and 0.75 / 0.08 for slip given wet — match exactly. The functions are single CPT rows written as one line, which is why the deck calls this “the code mirrors the network structure”.`,
+        note: `The lecture example prints only three of these tables and sets <code>P_RAIN = {True: 0.35, False: 0.65}</code>; the file uses 0.55 / 0.45. The three local numbers that appear in both — 0.80 / 0.20 for wet given rain, and 0.75 / 0.08 for slip given wet — match exactly. The functions are single CPT rows written as one line, which is why the course calls this “the code mirrors the network structure”.`,
       },
       questions: [
         {
@@ -409,12 +409,12 @@ def P_safe(safe, slip, delay):
           tag: "Concept",
           type: "mcq",
           marks: 2,
-          prompt: `Slide 15 replaces the joint distribution with a product of local terms. What does that buy the robot?`,
+          prompt: `Factorization replaces the joint distribution with a product of local terms. What does that buy the robot?`,
           options: [
             {
               text: `One small table per node instead of one table with 2ⁿ rows, so the model size grows with the number of parents rather than with the number of variables.`,
               correct: true,
-              why: `Correct. <code>P_safe</code> needs 4 numbers, not 64; the six-variable joint table from slide 12 is never built.`,
+              why: `Correct. <code>P_safe</code> needs 4 numbers, not 64; the six-variable joint table never gets built.`,
             },
             {
               text: `It makes all the variables independent, so the network can be discarded.`,
@@ -424,12 +424,12 @@ def P_safe(safe, slip, delay):
             {
               text: `It guarantees that exact inference is fast for any network.`,
               correct: false,
-              why: `Slide 17 and slide 27 both say the opposite: enumeration still explodes, which is why approximate methods exist.`,
+              why: `The course says the opposite: enumeration still explodes, which is why approximate methods exist.`,
             },
             {
               text: `It removes the need for CPTs, since the graph already contains the numbers.`,
               correct: false,
-              why: `The graph has no numbers at all. Structure plus CPTs is the network (slide 13).`,
+              why: `The graph has no numbers at all. Structure plus CPTs is the network.`,
             },
           ],
           explain: `Factorization is the reason a network over many variables is storable. It does not make inference cheap — that is a separate problem, handled by enumeration (section 05) and by approximation (section 07).`,
@@ -445,7 +445,7 @@ def P_safe(safe, slip, delay):
             {
               text: "True",
               correct: true,
-              why: `Correct. Slide 14 lists it as the last step of reading a CPT: the row is a distribution over the node's own values.`,
+              why: `Correct. It is the last step of reading a CPT: the row is a distribution over the node's own values.`,
             },
             {
               text: "False",
@@ -471,22 +471,22 @@ def P_safe(safe, slip, delay):
         { n: 22, cap: "How to read the output" },
       ],
       flow: [
-        { p: `Slide 17 gives the recipe: try every value of the unknown variables, compute each joint probability, add the ones that match the query, and normalise. In symbols, <code>P(Query | Evidence) = Normalize(Σ_hidden P(all))</code>. The slide is honest about the cost — simple to understand, exponential to run.` },
+        { p: `The recipe is enumeration: try every value of the unknown variables, compute each joint probability, add the ones that match the query, and normalise. In symbols, <code>P(Query | Evidence) = Normalize(Σ_hidden P(all))</code>. The cost is real — simple to understand, exponential to run.` },
         { slide: 17, cap: "Exact inference: enumeration" },
-        { p: `Slides 19 and 20 show how the network becomes arithmetic. Each local function is a CPT row; <code>joint_probability</code> multiplies the six of them (rain, wet, visibility, slip, delay, safe). No table is looked up, nothing is enumerated by hand: the factorization is the code.` },
+        { p: `The network then becomes arithmetic. Each local function is a CPT row; <code>joint_probability</code> multiplies the six of them (rain, wet, visibility, slip, delay, safe). No table is looked up, nothing is enumerated by hand: the factorization is the code.` },
         { slide: 19, cap: "Python example 2: local probabilities in a Bayesian network" },
         { slide: 20, cap: "Python example 3: joint probability" },
-        { p: `Slide 21 is the loop. Evidence is copied into <code>fixed</code>, the query variable is pinned to one value, <code>itertools.product</code> walks every combination of what is left, and the joint probabilities are summed. Do that for both values of <code>safe</code> and normalise — the two totals become a conditional distribution. One detail in the file: line 85 computes a list called <code>hidden</code> that is never used, because line 91 recomputes <code>unknown</code> inside the loop after <code>safe</code> has been added to <code>fixed</code>. The result is correct; the earlier line is simply dead.` },
+        { p: `The query itself is a loop. Evidence is copied into <code>fixed</code>, the query variable is pinned to one value, <code>itertools.product</code> walks every combination of what is left, and the joint probabilities are summed. Do that for both values of <code>safe</code> and normalise — the two totals become a conditional distribution. One detail in the file: line 85 computes a list called <code>hidden</code> that is never used, because line 91 recomputes <code>unknown</code> inside the loop after <code>safe</code> has been added to <code>fixed</code>. The result is correct; the earlier line is simply dead.` },
         { slide: 21, cap: "Python example 4: enumeration query" },
         { p: `Running the project prints, with the file's own tables: Query 1 (rain = True) → <b>{True: 0.511, False: 0.489}</b>; Query 2 (rain = True, wet = True) → <b>{True: 0.449, False: 0.551}</b>; Query 3 (rain, wet, delay) → <b>{True: 0.3125, False: 0.6875}</b>. The risk bars are 0.232 for clear weather, 0.489 for rain, 0.551 for rain plus a wet road, 0.688 for rain, wet and delay — risk being 1 − P(safe).` },
-        { p: `Slide 22 prints 0.61 / 0.39 for the first query and 0.50 / 0.50 for the second. Those numbers do not come from the file's tables. The evidence <code>rain = True</code> multiplies both totals by the same constant P_RAIN[True], which cancels inside <code>normalize</code> — swapping the prior to the slide's 0.35 leaves 0.511 / 0.489 unchanged. So the slide's output must come from different visibility, delay or safe rows, and the slide does not print those tables. In the exam, quote your own run.` },
+        { p: `The lecture example prints 0.61 / 0.39 for the first query and 0.50 / 0.50 for the second. Those numbers do not come from the file's tables. The evidence <code>rain = True</code> multiplies both totals by the same constant P_RAIN[True], which cancels inside <code>normalize</code> — swapping the prior to 0.35 leaves 0.511 / 0.489 unchanged. So that output must come from different visibility, delay or safe rows, and those tables are never shown. In the exam, quote your own run.` },
         { slide: 22, cap: "How to read the output" },
       ],
       keypoints: [
         `<b>Enumeration = fix evidence, sum hidden, normalise.</b> The normalisation is not optional: the sums are joint probabilities, not yet a conditional.`,
         `<b>Your run's numbers:</b> 0.511 / 0.489, then 0.449 / 0.551, then 0.313 / 0.688.`,
         `<b>More evidence moves the belief:</b> each extra observation pushes P(safe) down in this network, from 0.511 to 0.449 to 0.313.`,
-        `<b>Slide 22's 0.61 / 0.39 is illustrative</b> — the file cannot produce it, and the prior is not the reason.`,
+        `<b>The lecture's 0.61 / 0.39 is illustrative</b> — the file cannot produce it, and the prior is not the reason.`,
       ],
       code: {
         file: "ai_week5_probability_bayes_project.py",
@@ -517,7 +517,7 @@ def P_safe(safe, slip, delay):
         dist[safe_value] = total
 
     return normalize(dist)`,
-        note: `The two totals in <code>dist</code> are unnormalised; <code>normalize</code> on lines 11–13 divides by their sum, which is P(evidence). That division is the “Normalize” in slide 17's formula, and it is why the answer for one value is not simply the sum you just computed.`,
+        note: `The two totals in <code>dist</code> are unnormalised; <code>normalize</code> on lines 11–13 divides by their sum, which is P(evidence). That division is the “Normalize” in the enumeration formula, and it is why the answer for one value is not simply the sum you just computed.`,
       },
       questions: [
         {
@@ -560,7 +560,7 @@ def P_safe(safe, slip, delay):
               why: `P(evidence) is the <i>sum</i> of the two totals, and it appears only as the denominator inside <code>normalize</code>.`,
             },
           ],
-          explain: `Enumeration computes joints and fixes them afterwards. Once you see that, slide 17's formula is just this function written in one line.`,
+          explain: `Enumeration computes joints and fixes them afterwards. Once you see that, <code>P(Query | Evidence) = Normalize(Σ_hidden P(all))</code> is just this function written in one line.`,
         },
         {
           id: "w5.q12",
@@ -593,11 +593,11 @@ def P_safe(safe, slip, delay):
         { n: 26, cap: "Hidden Markov Model (HMM): what if the true state is hidden?" },
       ],
       flow: [
-        { p: `Everything so far treated the evidence as a fixed fact. Slide 23 explains why that is already an approximation: a camera may misclassify water, LiDAR may miss an obstacle, GPS has error. The missing piece is the <b>sensor model</b> <code>P(Observation | State)</code> — what the robot is likely to see, given what is actually there.` },
+        { p: `Everything so far treated the evidence as a fixed fact. That is already an approximation: a camera may misclassify water, LiDAR may miss an obstacle, GPS has error. The missing piece is the <b>sensor model</b> <code>P(Observation | State)</code> — what the robot is likely to see, given what is actually there.` },
         { slide: 23, cap: "Sensor model: observation is not the truth" },
-        { p: `Slide 25 adds time. Road conditions change, the robot keeps receiving observations, and each step combines the previous belief with new evidence. That is temporal probabilistic reasoning, and its rhythm is printed on the slide: <b>predict → update → predict again</b>.` },
+        { p: `Time is the next complication. Road conditions change, the robot keeps receiving observations, and each step combines the previous belief with new evidence. That is temporal probabilistic reasoning, and its rhythm is fixed: <b>predict → update → predict again</b>.` },
         { slide: 25, cap: "Uncertainty over time: states change" },
-        { p: `Slide 26 names the setting: an <b>HMM</b>. The state is hidden (is the road really wet? is the area really crowded?), the observations are indirect clues (camera images, moisture sensors, speed changes), the state changes over time, and the state generates the observations. The true state is never seen; the belief is estimated step by step.` },
+        { p: `The setting is an <b>HMM</b>. The state is hidden (is the road really wet? is the area really crowded?), the observations are indirect clues (camera images, moisture sensors, speed changes), the state changes over time, and the state generates the observations. The true state is never seen; the belief is estimated step by step.` },
         { slide: 26, cap: "Hidden Markov Model (HMM): what if the true state is hidden?" },
         { p: `The project's filter is fifteen lines. A <b>predict</b> step pushes the old belief through the transition model — with <code>transition_stay = 0.75</code>, a belief of 0.30 becomes 0.75 × 0.30 + 0.25 × 0.70 = 0.40, pulled towards the middle because the world is allowed to change. An <b>update</b> step then multiplies by the likelihood of the observation and divides by the total probability of seeing it — Bayes' rule again, with the predicted belief in place of the prior.` },
         { p: `The six observations in the file are dry, wet, wet, wet, dry, wet, and the printed belief runs <b>0.111, 0.652, 0.852, 0.899, 0.304, 0.741</b>. Two things are worth noticing: one dry reading after wet ones drops the belief from 0.899 to 0.304, because the observation model treats “dry” as strong evidence against wetness; and repeated agreeing observations push the belief towards 0.9 but never to 1.` },
@@ -672,26 +672,26 @@ def P_safe(safe, slip, delay):
         { n: 34, cap: "One last idea" },
       ],
       flow: [
-        { p: `Slide 27 admits the limit of section 05: enumerating every combination becomes slow as sensors and states multiply. Three escape hatches are named — <b>sampling</b> (estimate probabilities from random samples), <b>particle filtering</b> (represent a dynamic belief with particles), and <b>variational methods</b> (approximate a complex distribution with a simpler one). The deck's instruction is: learn exact inference first, study approximation later.` },
+        { p: `Enumerating every combination becomes slow as sensors and states multiply. Three escape hatches exist — <b>sampling</b> (estimate probabilities from random samples), <b>particle filtering</b> (represent a dynamic belief with particles), and <b>variational methods</b> (approximate a complex distribution with a simpler one). The instruction is: learn exact inference first, study approximation later.` },
         { slide: 27, cap: "What if exact inference is too slow?" },
-        { p: `Slide 28 is the model you will meet again in machine learning: <code>P(Class | Features) ∝ P(Class) ∏ᵢ P(Featureᵢ | Class)</code>. It is called <b>naive</b> because it assumes the features are conditionally independent given the class — a strong assumption, and the reason the product is one multiplication per feature. For the campus robot the features are weather, sensor alarms and crowd level, and the class is low-risk or high-risk route. That is how supervised learning and probabilistic models join up.` },
+        { p: `The model you will meet again in machine learning is naive Bayes: <code>P(Class | Features) ∝ P(Class) ∏ᵢ P(Featureᵢ | Class)</code>. It is called <b>naive</b> because it assumes the features are conditionally independent given the class — a strong assumption, and the reason the product is one multiplication per feature. For the campus robot the features are weather, sensor alarms and crowd level, and the class is low-risk or high-risk route. That is how supervised learning and probabilistic models join up.` },
         { slide: 28, cap: "Naive Bayes: simple, useful probabilistic classification" },
-        { p: `Slide 29's quiz is a fair summary of the week, and the answers are: 1 → <b>B</b> (P(A) when B occurs), 2 → <b>B</b> (infer a cause probability), 3 → <b>A</b> (a random variable), 4 → <b>A</b> (conditional probability table). If all four feel obvious, the week's vocabulary has landed.` },
+        { p: `The quick quiz is a fair summary of the week, and the answers are: 1 → <b>B</b> (P(A) when B occurs), 2 → <b>B</b> (infer a cause probability), 3 → <b>A</b> (a random variable), 4 → <b>A</b> (conditional probability table). If all four feel obvious, the week's vocabulary has landed.` },
         { slide: 29, cap: "Quick quiz" },
-        { p: `Slide 24 states the handover plainly: Week 5 computes risk probabilities; deciding which route to take needs utility, expected utility and MDPs.` },
+        { p: `The handover is plain: Week 5 computes risk probabilities; deciding which route to take needs utility, expected utility and MDPs.` },
         { slide: 24, cap: "Route risk: how probability supports choice" },
-        { p: `Slide 31 sends you back to the terminal: run the project, watch the Bayes posterior, change the evidence and compare the route risk, then watch the belief curve over time. The two parameters to change are the ones commented out on lines 25 and 27 — 0.80 and 0.15 — which is exactly how the deck's 0.696 relates to your 0.524.` },
+        { p: `The after-class practice sends you back to the terminal: run the project, watch the Bayes posterior, change the evidence and compare the route risk, then watch the belief curve over time. The two parameters to change are the ones commented out on lines 25 and 27 — 0.80 and 0.15 — which is exactly how the lecture's 0.696 relates to your 0.524.` },
         { slide: 31, cap: "Python practice after class" },
-        { p: `Slide 32 collects the six ideas, and slide 33 states the boundary this course is about to cross: Week 5 computes risk probabilities and knows which routes are more likely to go wrong, but it has <i>not</i> answered “which route should we choose?”. That needs utility, expected utility, MDPs and, eventually, reinforcement learning — Week 6. Probability describes possibilities; utility guides choices.` },
+        { p: `The summary collects the week's six ideas, and the look ahead states the boundary this course is about to cross: Week 5 computes risk probabilities and knows which routes are more likely to go wrong, but it has <i>not</i> answered “which route should we choose?”. That needs utility, expected utility, MDPs and, eventually, reinforcement learning — Week 6. Probability describes possibilities; utility guides choices.` },
         { slide: 32, cap: "Week 5 summary" },
         { slide: 33, cap: "Next week: decisions, MDPs & reinforcement learning" },
-        { p: `The last slide is the sentence to keep: do not assume the world is perfectly clear, let the robot represent how uncertain it is, and that becomes the foundation for reliable behaviour.` },
+        { p: `The closing sentence is the one to keep: do not assume the world is perfectly clear, let the robot represent how uncertain it is, and that becomes the foundation for reliable behaviour.` },
         { slide: 34, cap: "One last idea" },
       ],
       keypoints: [
         `<b>Naive Bayes = Bayes' rule plus conditional independence of features given the class.</b> Cheap, and still a real classifier.`,
         `<b>Approximation is a later topic:</b> sampling, particle filters, variational methods — recognise the names for the exam.`,
-        `<b>Probability is not yet a decision.</b> Slide 24 and slide 33 both say the choice comes next week.`,
+        `<b>Probability is not yet a decision.</b> Both the handover and the look ahead say the choice comes next week.`,
         `<b>Quiz answers: B, B, A, A.</b>`,
       ],
       questions: [
@@ -706,7 +706,7 @@ def P_safe(safe, slip, delay):
             {
               text: "True",
               correct: true,
-              why: `Correct — slide 28 lists exactly that assumption, and it is what turns the joint into a product of one-term factors.`,
+              why: `Correct — naive Bayes rests on exactly that assumption, and it is what turns the joint into a product of one-term factors.`,
             },
             {
               text: "False",
