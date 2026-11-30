@@ -63,57 +63,21 @@
   function navigate(view, id) {
     state.view = view;
     if (id) state.moduleId = id;
-    closeMenu();
     render(false);
     window.scrollTo(0, 0);
   }
 
-  function syncChrome() {
-    var active = state.view === "module" ? "" : state.view;
-    var items = document.querySelectorAll("[data-side]");
-    for (var i = 0; i < items.length; i++) {
-      items[i].classList.toggle("active", items[i].getAttribute("data-side") === active);
+  function activeTab(view) {
+    if (view === "module") return "topics";
+    return view;
+  }
+
+  function syncTabs() {
+    var tabs = document.querySelectorAll("#tabs .tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var v = tabs[i].getAttribute("data-nav");
+      tabs[i].classList.toggle("active", v === activeTab(state.view));
     }
-
-    var stepsHtml = "";
-    MODULES.forEach(function (m) {
-      var cls = "side-step";
-      if (state.view === "module" && state.moduleId === m.id) cls += " active";
-      if (data.taught[m.id]) cls += " done";
-      stepsHtml += '<button class="' + cls + '" data-nav="module" data-id="' + m.id + '"><span class="n">' + m.num + '</span><span class="t">' + m.title + '</span>' + (data.taught[m.id] ? '<span class="dot">✓</span>' : "") + "</button>";
-    });
-    var box = $("#side-steps");
-    if (box) box.innerHTML = stepsHtml;
-
-    var taught = MODULES.filter(function (m) { return data.taught[m.id]; }).length;
-    var pt = $("#side-progress-text");
-    if (pt) pt.textContent = taught + " / " + MODULES.length + " taught";
-    var pb = $("#side-progress-bar");
-    if (pb) pb.style.width = Math.round((taught / MODULES.length) * 100) + "%";
-
-    var title = "Management Theory";
-    if (state.view === "module") {
-      var m = moduleById(state.moduleId);
-      if (m) title = m.title;
-    } else if (state.view === "topics") title = "Topics";
-    else if (state.view === "blueprint") title = "Exam blueprint";
-    else if (state.view === "mock") title = "Mock exam";
-    else if (state.view === "cheat") title = "Cheat sheet";
-    var mt = $("#mobile-title");
-    if (mt) mt.textContent = title;
-  }
-
-  function closeMenu() {
-    var s = $("#sidebar"), o = $("#overlay");
-    if (s) s.classList.remove("open");
-    if (o) o.classList.remove("show");
-  }
-
-  function toggleMenu() {
-    var s = $("#sidebar"), o = $("#overlay");
-    if (!s) return;
-    var open = s.classList.toggle("open");
-    if (o) o.classList.toggle("show", open);
   }
 
   /* ---------------- render ---------------- */
@@ -129,7 +93,7 @@
     else if (state.view === "mock") html = viewMock();
     else if (state.view === "cheat") html = viewCheat();
     app.innerHTML = html;
-    syncChrome();
+    syncTabs();
     if (preserve) window.scrollTo(0, y);
     if (state.view === "mock") updateMockTotal();
   }
@@ -579,15 +543,6 @@
     if (!el) return;
     var action = el.getAttribute("data-action");
 
-    if (action === "toggle-menu") {
-      toggleMenu();
-      return;
-    }
-    if (action === "close-menu") {
-      closeMenu();
-      return;
-    }
-
     if (action === "toggle-taught") {
       var id = el.getAttribute("data-id");
       data.taught[id] = !data.taught[id];
@@ -662,10 +617,6 @@
       mock.scores[+t.getAttribute("data-q")] = +t.value;
       updateMockTotal();
     }
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeMenu();
   });
 
   render(false);
