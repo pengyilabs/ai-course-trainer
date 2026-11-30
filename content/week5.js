@@ -6,7 +6,7 @@
 window.WEEK5 = {
   id: "week5",
   n: 5,
-  title: "Probability and Bayesian Reasoning",
+  title: "Probability and Uncertainty",
   date: "",
   tagline:
     "Week 4 could only answer yes or no. This week the robot gets a number for “maybe” — and a rule for turning that number into a belief it can act on.",

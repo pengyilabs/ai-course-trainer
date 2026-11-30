@@ -5,7 +5,7 @@
 window.WEEK8 = {
   id: "week8",
   n: 8,
-  title: "Integrated AI Systems",
+  title: "NLP, Robotics, Multi-Agent Systems & Ethics",
   date: "",
   tagline:
     "Seven weeks of algorithms, and then one sentence from a user: “Please deliver a textbook from the library to Engineering Building Room 202.” Week 8 is the wiring between the two.",

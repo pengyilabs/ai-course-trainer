@@ -5,7 +5,7 @@
 window.WEEK4 = {
   id: "week4",
   n: 4,
-  title: "Knowledge Representation and Logic",
+  title: "Logic and Knowledge Reasoning",
   date: "",
   tagline:
     "Weeks 1–3 taught the robot to find a route. This week it has to defend the route: write the world down as facts and rules, and derive the answer in steps you can check.",

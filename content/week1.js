@@ -5,7 +5,7 @@
 window.WEEK1 = {
   id: "week1",
   n: 1,
-  title: "AI and Agents",
+  title: "Agents and Problem Representation",
   date: "",
   tagline:
     "Week 1 does not start with an algorithm. It starts with four questions — who is acting, what does it see, what can it do, what is it trying to reach — and then writes the answers down as data.",

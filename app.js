@@ -3,31 +3,33 @@
 
   const STORE_KEY = "ai-trainer.v1";
 
+  /* The eight modules come from the Week 1 deck, slide 2 ("Main Course Line").
+     Week 0 is optional preparation; Week 9 is the capstone that runs all eight. */
   const WEEKS = [
-    { id: "week0", n: 0, title: "Python from Zero", deck: 50, file: null,
-      tagline: "Set up the tools, run your first script, read a traceback." },
-    { id: "week1", n: 1, title: "AI and Agents", deck: 35, file: "ai_week1_agent_project.py",
+    { id: "week0", n: 0, optional: true, title: "Python refresher — optional", deck: 50, file: null,
+      tagline: "Only what Paper C actually tests: read Python, predict what it prints." },
+    { id: "week1", n: 1, module: 1, title: "Agents and Problem Representation", deck: 35, file: "ai_week1_agent_project.py",
       tagline: "Percepts, actions, environments — and why a reflex agent gets stuck." },
-    { id: "week2", n: 2, title: "Search and Constraint Solving", deck: 34, file: "ai_week2_search_csp_project.py",
+    { id: "week2", n: 2, module: 2, title: "Search and Constraint Solving", deck: 34, file: "ai_week2_search_csp_project.py",
       tagline: "BFS, DFS, UCS, A* and backtracking on the campus map." },
-    { id: "week3", n: 3, title: "Game Search and Planning", deck: 36, file: "ai_week3_game_planning_project.py",
+    { id: "week3", n: 3, module: 3, title: "Games and Planning", deck: 36, file: "ai_week3_game_planning_project.py",
       tagline: "Minimax, alpha-beta pruning and planning with preconditions." },
-    { id: "week4", n: 4, title: "Knowledge Representation and Logic", deck: 35, file: "ai_week4_logic_reasoning_project.py",
+    { id: "week4", n: 4, module: 4, title: "Logic and Knowledge Reasoning", deck: 35, file: "ai_week4_logic_reasoning_project.py",
       tagline: "Truth tables, forward and backward chaining, unification." },
-    { id: "week5", n: 5, title: "Probability and Bayesian Reasoning", deck: 34, file: "ai_week5_probability_bayes_project.py",
+    { id: "week5", n: 5, module: 5, title: "Probability and Uncertainty", deck: 34, file: "ai_week5_probability_bayes_project.py",
       tagline: "Bayes' rule, Bayesian networks, belief updates over time." },
-    { id: "week6", n: 6, title: "Decision Making, MDPs & RL", deck: 35, file: "ai_week6_decision_mdp_rl_project.py",
+    { id: "week6", n: 6, module: 6, title: "Decision Making, MDPs & RL", deck: 35, file: "ai_week6_decision_mdp_rl_project.py",
       tagline: "Utility, MDPs, value iteration and Q-learning.", ready: true },
-    { id: "week7", n: 7, title: "Machine Learning & Neural Networks", deck: 36, file: "ai_week7_neural_networks.py",
+    { id: "week7", n: 7, module: 7, title: "Machine Learning & Neural Networks", deck: 36, file: "ai_week7_neural_networks.py",
       tagline: "Linear models, logistic regression and a small MLP." },
-    { id: "week8", n: 8, title: "Integrated AI Systems", deck: 35, file: "ai_week8_integrated_ai_project.py",
+    { id: "week8", n: 8, module: 8, title: "NLP, Robotics, Multi-Agent Systems & Ethics", deck: 35, file: "ai_week8_integrated_ai_project.py",
       tagline: "NLP, robot selection, multi-agent assignment and ethics." },
-    { id: "week9", n: 9, title: "CampusAI V6 prototype", deck: 65, file: "CampusAI_V6/",
+    { id: "week9", n: 9, capstone: true, title: "CampusAI V6 prototype", deck: 65, file: "CampusAI_V6/",
       tagline: "The integrated prototype: every week's algorithm in one project." },
   ];
 
   const state = {
-    page: "week0",
+    page: "week1",
     step: 0,
     answers: {},
     examStart: null,
@@ -298,6 +300,12 @@
       </section>`;
   }
 
+  function weekCrumb(week) {
+    if (week.optional) return "Optional prep";
+    if (week.capstone) return "Capstone";
+    return "Module " + week.module;
+  }
+
   function weekPageHTML(week, data, stepIdx) {
     const total = weekStepCount(data);
     const sec = data.sections[stepIdx];
@@ -305,24 +313,53 @@
     const answered = qs.filter(isAnswered).length;
     const nextWeek = WEEKS.find((w) => w.n === week.n + 1);
     const isLast = stepIdx === total - 1;
+    const crumb = weekCrumb(week);
 
     const nextLabel = isLast
       ? nextWeek
-        ? `Week ${nextWeek.n} — ${nextWeek.title} →`
+        ? `${weekCrumb(nextWeek)} — ${nextWeek.title} →`
         : "Sample paper →"
       : "Next step →";
 
+    const reference = data.reference
+      ? `
+        <details class="week-goals ref-note">
+          <summary>${data.reference.summary}</summary>
+          <div class="ref-body">${data.reference.body
+            .map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`))
+            .join("")}</div>
+          ${
+            data.reference.slides
+              ? `<div class="slides">${data.reference.slides
+                  .map(
+                    (s) => `
+                  <figure data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
+                    <img src="slides/c${week.n}/s${String(s.n).padStart(2, "0")}.jpg"
+                         alt="Professor slide ${s.n}: ${esc(s.cap || "")}" loading="lazy" />
+                    <figcaption>Slide ${s.n} · ${esc(s.cap || "")}</figcaption>
+                  </figure>`
+                  )
+                  .join("")}</div>`
+              : ""
+          }
+        </details>`
+      : "";
+
     return `
       <div class="view-inner">
-        <p class="eyebrow">Week ${week.n} · step ${stepIdx + 1} of ${total}</p>
+        <p class="eyebrow">${crumb} · step ${stepIdx + 1} of ${total}</p>
         <h1 class="${stepIdx === 0 ? "" : "tight"}">${week.title}</h1>
         ${stepIdx === 0 ? `<p class="lede">${data.tagline}</p>` : ""}
         ${stepIdx === 0 ? `<div class="chips">${(data.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>` : ""}
 
         <details class="week-goals" ${stepIdx === 0 ? "open" : ""}>
-          <summary>What this week promises — the deck's own objectives</summary>
+          <summary>${
+            week.optional ? "What this refresher covers" : "What this week promises — the deck's own objectives"
+          }</summary>
           <ol>${data.objectives.map((o) => `<li>${o}</li>`).join("")}</ol>
         </details>
+
+        ${reference}
 
         ${sectionHTML(sec, week.n)}
 
@@ -503,7 +540,7 @@
     const dotClass = item.done ? "done" : "";
     return `
       <li class="rail-week">
-        <button class="rail-item ${active ? "active" : ""} ${item.soft ? "soft" : ""}"
+        <button class="rail-item ${active ? "active" : ""} ${item.optional ? "optional" : ""} ${item.soft ? "soft" : ""}"
           data-page="${item.id}">
           <span class="n">${item.label}</span>
           <span class="t">${item.title}</span>
@@ -540,11 +577,11 @@
       const done = qs.length > 0 && qs.every(isAnswered);
       return {
         id: w.id,
-        label: "W" + String(w.n).padStart(2, "0"),
+        label: w.optional ? "OPT" : w.capstone ? "CAP" : "M" + w.module,
         title: w.title,
         done: done,
-        soft: !weekData(w.id),
-      };
+        optional: !!w.optional,
+        soft: !weekData(w.id),      };
     });
     items.push({
       id: "exam",
@@ -566,7 +603,10 @@
 
   function updateRailProgress() {
     buildRail();
-    const qs = [...WEEKS.flatMap((w) => allQuestions(w.id)), ...allQuestions("exam")];
+    const qs = [
+      ...WEEKS.filter((w) => !w.optional).flatMap((w) => allQuestions(w.id)),
+      ...allQuestions("exam"),
+    ];
     const answered = qs.filter(isAnswered);
     const pct = qs.length ? Math.round((answered.length / qs.length) * 100) : 0;
     $("#railPct").textContent = pct + "%";
@@ -614,8 +654,8 @@
     document.documentElement.scrollTop = 0;
     document.title = week
       ? data
-        ? `Week ${week.n} · ${week.title} · Step ${stepIdx + 1}/${data.sections.length} — AI Trainer`
-        : `Week ${week.n} · ${week.title} — AI Trainer`
+        ? `${weekCrumb(week)} · ${week.title} · Step ${stepIdx + 1}/${data.sections.length} — AI Trainer`
+        : `${weekCrumb(week)} · ${week.title} — AI Trainer`
       : "Sample paper — AI Trainer";
     $("#rail").classList.remove("open");
   }
@@ -634,7 +674,7 @@
     const parts = raw.split("/");
     const id = parts[0];
     if (id === "exam") return { page: "exam", step: 0 };
-    if (!WEEKS.some((w) => w.id === id)) return { page: "week0", step: 0 };
+    if (!WEEKS.some((w) => w.id === id)) return { page: "week1", step: 0 };
     const data = weekData(id);
     const max = data ? data.sections.length - 1 : 0;
     const step = Math.max(0, Math.min(parseInt(parts[1], 10) || 0, max));
