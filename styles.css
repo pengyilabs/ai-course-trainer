@@ -129,7 +129,7 @@ code { font-family: var(--mono); font-size: .88em; }
 .main {
   flex: 1;
   min-width: 0;
-  padding: 54px 56px 120px;
+  padding: 34px 56px 120px;
 }
 
 .view-inner { max-width: 880px; margin: 0 auto; }
@@ -210,6 +210,17 @@ h1 {
   align-items: flex-start;
   margin-bottom: 16px;
 }
+
+.section-title { min-width: 0; }
+.section-title h1 {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.012em;
+  margin: 0;
+}
+.section-title .exam-ref { margin-top: 7px; }
 
 .section-num {
   flex: 0 0 auto;
@@ -721,7 +732,7 @@ h1.tight { font-size: clamp(25px, 3.1vw, 33px); margin-bottom: 18px; }
   margin-bottom: 5px;
 }
 .step-goal p { margin: 0; font-size: 15px; max-width: 66ch; }
-.step-goal .exam-ref {
+.exam-ref {
   display: inline-block;
   margin-top: 9px;
   font-family: var(--mono);
@@ -820,7 +831,7 @@ h1.tight { font-size: clamp(25px, 3.1vw, 33px); margin-bottom: 18px; }
     width: 300px;
   }
   .rail.open { transform: translateX(0); }
-  .main { padding: 30px 22px 112px; }
+  .main { padding: 22px 22px 112px; }
   .rail-toggle {
     display: grid; place-items: center;
     position: fixed; top: 14px; right: 14px; z-index: 50;

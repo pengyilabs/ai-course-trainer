@@ -292,20 +292,14 @@
          </div>`
       : "";
 
-    const goal = sec.goal
-      ? `<div class="step-goal">
-           <span class="sg-label">Goal of this step</span>
-           <p>${sec.goal}</p>
-           ${sec.exam ? `<span class="exam-ref">${sec.exam}</span>` : ""}
-         </div>`
-      : "";
-
     return `
       <section class="section step-panel" id="${sec.id}">
-        ${goal}
         <div class="section-head">
           <span class="section-num">${sec.num}</span>
-          <h2>${sec.title}</h2>
+          <div class="section-title">
+            <h1>${sec.title}</h1>
+            ${sec.exam ? `<span class="exam-ref">${sec.exam}</span>` : ""}
+          </div>
         </div>
         ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
         ${keypoints}
@@ -363,20 +357,10 @@
     return `
       <div class="view-inner">
         <p class="eyebrow">${crumb} · step ${stepIdx + 1} of ${total}</p>
-        <h1 class="${stepIdx === 0 ? "" : "tight"}">${week.title}</h1>
-        ${stepIdx === 0 ? `<p class="lede">${data.tagline}</p>` : ""}
-        ${stepIdx === 0 ? `<div class="chips">${(data.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>` : ""}
-
-        <details class="week-goals" ${stepIdx === 0 ? "open" : ""}>
-          <summary>${
-            week.optional ? "What this refresher covers" : "What this week promises — the deck's own objectives"
-          }</summary>
-          <ol>${data.objectives.map((o) => `<li>${o}</li>`).join("")}</ol>
-        </details>
-
-        ${reference}
 
         ${sectionHTML(sec, week.n)}
+
+        ${reference}
 
         <nav class="stepnav" aria-label="Step navigation">
           <div class="stepnav-inner">
