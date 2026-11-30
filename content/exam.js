@@ -6,16 +6,16 @@
 window.EXAM = {
   id: "exam",
   title: "Sample Final Exam",
-  subtitle: "Same blueprint as Paper C — 120 minutes, 100 marks, closed book.",
+  subtitle: "Same blueprint as Paper C — 120 minutes, closed book.",
   durationMin: 120,
   total: 100,
   intro:
-    "This paper follows the real Paper C blueprint exactly: ten multiple-choice items, five true/false items that need a written reason, five calculation questions worth 35 marks, three code-reading questions and two integrated questions. Answer in the boxes, then press “Grade my paper” to see the mark breakdown and the reasoning behind every option.",
+    "This paper follows the real Paper C blueprint exactly: ten multiple-choice items, five true/false items that need a written reason, five calculation questions, three code-reading questions and two integrated questions. Answer in the boxes, then press “Grade my paper” to see how many you got right. Click any option to read its reasoning.",
   sections: [
     {
       roman: "I",
       title: "Multiple choice",
-      blurb: "Ten questions × 2 marks. Choose one answer.",
+      blurb: "Ten questions. Choose one answer.",
       questions: [
         {
           id: "e1",
@@ -180,7 +180,7 @@ window.EXAM = {
     {
       roman: "II",
       title: "True or false — with a reason",
-      blurb: "Five statements × 2 marks. One mark for the verdict, one for the reason. A bare T/F earns half.",
+      blurb: "Five statements. The real paper also asks you to write the reason, so read the model sentence after each one.",
       questions: [
         {
           id: "e11",
@@ -258,14 +258,14 @@ window.EXAM = {
     {
       roman: "III",
       title: "Calculations",
-      blurb: "35 marks. Show intermediate steps — method marks are awarded for them.",
+      blurb: "One box per quantity. Show the intermediate steps exactly as you would on paper.",
       questions: [
         {
           id: "e16",
           num: "16",
           marks: 3,
           type: "mcq",
-          prompt: `<b>UCS (7 marks total).</b> Run UCS on the graph below, where the numbers are step costs. Which order are nodes expanded?`,
+          prompt: `<b>UCS.</b> Run UCS on the graph below, where the numbers are step costs. Which order are nodes expanded?`,
           code: `S → A  cost 4        S → B  cost 1
 A → C  cost 1        B → C  cost 2
 C → G  cost 2        B → G  cost 7`,
@@ -309,7 +309,7 @@ C → G  cost 2        B → G  cost 7`,
           num: "17",
           marks: 2,
           type: "numeric",
-          prompt: `<b>A* (6 marks total).</b> The same graph uses h(S)=4, h(A)=3, h(B)=3, h(C)=2, h(G)=0. After S is expanded, what is f(B) = g(B) + h(B)?`,
+          prompt: `<b>A*.</b> The same graph uses h(S)=4, h(A)=3, h(B)=3, h(C)=2, h(G)=0. After S is expanded, what is f(B) = g(B) + h(B)?`,
           answer: 4,
           tol: 0.01,
           unit: "f",
@@ -348,7 +348,7 @@ C → G  cost 2        B → G  cost 7`,
           num: "18",
           marks: 2,
           type: "numeric",
-          prompt: `<b>Minimax (6 marks total).</b> A MAX root has three MIN children. A's leaves are 3, 12, 8; B's are 2, 4, 6; C's are 14, 5. What value does node B return?`,
+          prompt: `<b>Minimax.</b> A MAX root has three MIN children. A's leaves are 3, 12, 8; B's are 2, 4, 6; C's are 14, 5. What value does node B return?`,
           code: `MAX (root)
 ├─ MIN A:  3, 12, 8
 ├─ MIN B:  2, 4, 6
@@ -391,7 +391,7 @@ C → G  cost 2        B → G  cost 7`,
           num: "19",
           marks: 4,
           type: "numeric",
-          prompt: `<b>Bayes + EU (8 marks total).</b> P(Rain)=0.30, P(Alarm|Rain)=0.80, P(Alarm|¬Rain)=0.15. Compute P(Rain|Alarm). Give 3 decimals.`,
+          prompt: `<b>Bayes + EU.</b> P(Rain)=0.30, P(Alarm|Rain)=0.80, P(Alarm|¬Rain)=0.15. Compute P(Rain|Alarm). Give 3 decimals.`,
           answer: 0.696,
           tol: 0.003,
           unit: "probability",
@@ -400,7 +400,7 @@ C → G  cost 2        B → G  cost 7`,
             "denominator = 0.24 + 0.15 × 0.70 = 0.24 + 0.105 = 0.345",
             "P(Rain|Alarm) = 0.24 / 0.345 = 0.6957",
           ],
-          explain: `Show numerator and denominator separately — most of the marks are for the denominator.`,
+          explain: `Show numerator and denominator separately — the denominator is where most errors come from.`,
         },
         {
           id: "e26",
@@ -446,7 +446,7 @@ C → G  cost 2        B → G  cost 7`,
           num: "20",
           marks: 2,
           type: "numeric",
-          prompt: `<b>Logistic regression (8 marks total).</b> Weights w₁=0.80, w₂=−0.50, bias b=−0.20, input x=(1, 2). Compute z = w₁x₁ + w₂x₂ + b.`,
+          prompt: `<b>Logistic regression.</b> Weights w₁=0.80, w₂=−0.50, bias b=−0.20, input x=(1, 2). Compute z = w₁x₁ + w₂x₂ + b.`,
           answer: -0.4,
           tol: 0.01,
           unit: "z",
@@ -499,7 +499,7 @@ C → G  cost 2        B → G  cost 7`,
     {
       roman: "IV",
       title: "Python code reading",
-      blurb: "Three questions × 5 marks. Read the code, do not run it.",
+      blurb: "Three questions. Read the code, do not run it.",
       questions: [
         {
           id: "e33",
@@ -597,19 +597,19 @@ cost = distance + 5 * risk + battery_penalty`,
     {
       roman: "V",
       title: "Integrated questions",
-      blurb: "Two questions × 10 marks. These mix weeks — exactly like the real Paper C.",
+      blurb: "Two questions. These mix weeks — exactly like the real Paper C.",
       questions: [
         {
           id: "e39",
           num: "24",
           marks: 2,
           type: "numeric",
-          prompt: `<b>Route decision + Bellman (10 marks).</b> Utilities are success 10, delay 3, failure −50. A fast route has (0.70, 0.20, 0.10). Compute its EU.`,
+          prompt: `<b>Route decision + Bellman.</b> Utilities are success 10, delay 3, failure −50. A fast route has (0.70, 0.20, 0.10). Compute its EU.`,
           answer: 2.6,
           tol: 0.02,
           unit: "EU",
           steps: ["0.70×10 = 7.00", "0.20×3 = 0.60", "0.10×(−50) = −5.00", "EU = 2.60"],
-          explain: `Keep the failure term visible; it is where most of the marks are lost.`,
+          explain: `Keep the failure term visible — that is where most errors come from.`,
         },
         {
           id: "e40",
@@ -674,7 +674,7 @@ cost = distance + 5 * risk + battery_penalty`,
           num: "25",
           marks: 2,
           type: "mcq",
-          prompt: `<b>Language + robot choice + ethics (10 marks).</b> The command is “Please deliver a textbook from Library to Engineering Building Room 202”. What does <code>parse_delivery_command</code> put in <code>item</code>?`,
+          prompt: `<b>Language + robot choice + ethics.</b> The command is “Please deliver a textbook from Library to Engineering Building Room 202”. What does <code>parse_delivery_command</code> put in <code>item</code>?`,
           code: `item_match = re.search(r"deliver (?:a |an |the )?(.+?) from ", text_lower)`,
           options: [
             { text: `textbook`, correct: true, why: `Correct: the optional article is consumed, and the lazy group stops before “ from”.` },
