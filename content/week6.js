@@ -5,7 +5,7 @@
 window.WEEK6 = {
   id: "week6",
   n: 6,
-  title: "Decision Making, MDPs & Reinforcement Learning",
+  title: "Decision Making, MDPs & RL",
   date: "Class of 14 October",
   tagline:
     "Week 5 gave the robot a probability. This week it has to turn that probability into an action — and then learn the right actions from experience.",

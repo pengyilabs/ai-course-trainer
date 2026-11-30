@@ -6,7 +6,7 @@
 window.WEEK3 = {
   id: "week3",
   n: 3,
-  title: "Game Search and Planning",
+  title: "Games and Planning",
   date: "",
   tagline:
     "Week 2 found a route on a map that stayed still. This week the map answers back — a patrol cart can block the path — and the delivery is no longer one step but four.",
