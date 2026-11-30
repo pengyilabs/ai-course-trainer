@@ -752,7 +752,8 @@ h1.tight { font-size: clamp(25px, 3.1vw, 33px); margin-bottom: 18px; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 56px calc(11px + env(safe-area-inset-bottom));
+  /* the right inset keeps the Next button clear of the Netlify badge */
+  padding: 11px clamp(56px, 17vw, 220px) calc(11px + env(safe-area-inset-bottom)) 56px;
 }
 .stepnav-mid {
   display: flex;
@@ -839,7 +840,7 @@ h1.tight { font-size: clamp(25px, 3.1vw, 33px); margin-bottom: 18px; }
   .stepnav { left: 0; }
   .stepnav-inner {
     flex-wrap: wrap;
-    padding: 9px 18px calc(9px + env(safe-area-inset-bottom));
+    padding: 9px 84px calc(9px + env(safe-area-inset-bottom)) 18px;
   }
   .stepnav .btn { order: 2; flex: 1 1 40%; padding: 9px 12px; font-size: 12.5px; }
   .stepnav-mid { order: 1; flex: 1 1 100%; padding-bottom: 2px; }
