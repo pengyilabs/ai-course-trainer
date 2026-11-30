@@ -10,9 +10,9 @@ window.WEEK6 = {
   tagline:
     "Week 5 gave the robot a probability. This week it has to turn that probability into an action — and then learn the right actions from experience.",
   chips: ["35 professor slides", "8 steps", "20 checks", "1 Python project"],
-  // The deck states its outcomes on slide 1 ("Turn risk probabilities into decisions / Learn utility,
-  // expected utility, and MDPs / Learn policies with value iteration and Q-learning") and restates them
-  // on slide 33 ("Remember these 6 ideas") and slide 28 (probability → decision → learning).
+  // The outcomes are stated up front ("Turn risk probabilities into decisions / Learn utility,
+  // expected utility, and MDPs / Learn policies with value iteration and Q-learning"), restated under
+  // "Remember these 6 ideas", and summarised as probability → decision → learning.
   objectives: [
     "Turn risk probabilities into decisions — probability tells what may happen; decisions tell what to do.",
     "Learn utility and expected utility: expected utility combines probability and preference.",
@@ -95,17 +95,17 @@ window.WEEK6 = {
         { n: 24, cap: "Python: expected utility" },
       ],
       flow: [
-        { p: `<b>Utility</b> U(s) turns the value of an outcome into a number the robot can do arithmetic with. On the professor's slides: on-time delivery U = 10, late delivery U = 3, failure U = −20. Higher is better; riskier outcomes get lower utilities.` },
+        { p: `<b>Utility</b> U(s) turns the value of an outcome into a number the robot can do arithmetic with. The utilities used all week: on-time delivery U = 10, late delivery U = 3, failure U = −20. Higher is better; riskier outcomes get lower utilities.` },
         { slide: 5, cap: "Utility" },
         { p: `<b>Expected utility</b> combines the two ingredients by multiplying each outcome's probability by its utility and adding everything up:` },
         { slide: 6, cap: "Expected utility" },
         { p: `<p class="formula">EU(a) = Σ<sub>s</sub> P(s | a) · U(s)</p>` },
-        { p: `Slide 7 runs that formula through the routes: Fast A scores 5.0 and Safe C 7.96, so the highest expected utility wins.` },
+        { p: `Run that formula on the three routes and Fast A scores 5.0 while Safe C scores 7.96, so the highest expected utility wins.` },
         { slide: 7, cap: "Three routes" },
         { p: `The decision rule is <b>MEU</b> — maximum expected utility: choose the action <code>a* = argmax EU(a)</code>. “argmax” just means “the action whose EU is largest”.` },
         { slide: 8, cap: "MEU" },
         { p: `MEU does not mean “never take a risk”. It means the risk is priced. If failure becomes very expensive, safe routes win; if delay becomes very expensive, fast routes win. The same three probabilities can produce a different decision when the utilities change — that is the whole point of separating probability from preference.` },
-        { p: `Slide 24 puts the same formula in Python: <code>expected_utility</code> zips probabilities with utilities, so every route gets one EU and the larger one is preferred.` },
+        { p: `The same formula in Python is <code>expected_utility</code>, which zips probabilities with utilities, so every route gets one EU and the larger one is preferred.` },
         { slide: 24, cap: "Python: expected utility" },
       ],
       keypoints: [
@@ -132,7 +132,7 @@ def route_decision_demo():
         "Balanced B": [0.78, 0.15, 0.07],
         "Safe C":     [0.84, 0.12, 0.04],
     }`,
-        note: `The slide shows <code>U = [10, 3, -20]</code>; your project file uses <code>-50</code>. The comment on line 19 records why: raising the failure cost lowers every EU but keeps Safe C first.`,
+        note: `The worked example uses <code>U = [10, 3, -20]</code>; your project file uses <code>-50</code>. The comment on line 19 records why: raising the failure cost lowers every EU but keeps Safe C first.`,
       },
       questions: [
         {
@@ -156,7 +156,7 @@ def route_decision_demo():
           tag: "Calculation",
           type: "numeric",
           marks: 3,
-          prompt: `Now use the slide's utilities <code>U = [10, 3, −20]</code> and compute the EU of <b>Balanced B</b> again. (The slide prints 6.95 — check whether that is right.)`,
+          prompt: `Now use the utilities <code>U = [10, 3, −20]</code> and compute the EU of <b>Balanced B</b> again. (The worked example prints 6.95 — check whether that is right.)`,
           answer: 6.85,
           tol: 0.02,
           unit: "EU",
@@ -165,7 +165,7 @@ def route_decision_demo():
             "= 7.80 + 0.45 − 1.40",
             "= 6.85",
           ],
-          explain: `The slide's 6.95 is an arithmetic slip: 7.80 + 0.45 − 1.40 = 6.85. The ranking does not change (Safe C is still 7.96), but in the exam you should show the multiplication and addition, so a typo in a slide cannot cost you the marks.`,
+          explain: `The printed 6.95 is an arithmetic slip: 7.80 + 0.45 − 1.40 = 6.85. The ranking does not change (Safe C is still 7.96), but in the exam you should show the multiplication and addition, so a slip in one printed figure cannot cost you the marks.`,
         },
         {
           id: "w6.q4",
@@ -215,7 +215,7 @@ def route_decision_demo():
       goal: "Use a decision network to turn uncertainty into a choice with chance, decision and utility nodes.",
       slides: [{ n: 9, cap: "Decision networks" }],
       flow: [
-        { p: `A decision network takes the three ingredients of a decision and gives each one a shape. Slide 9 draws them as three node types, and the drawing is the picture version of the expected-utility formula from the last step.` },
+        { p: `A decision network takes the three ingredients of a decision and gives each one a shape: three node types, and the drawing is the picture version of the expected-utility formula from the last step.` },
         { slide: 9, cap: "Decision networks" },
         { p: `<b>Chance node.</b> Represents uncertainty — Rain, SlipRisk — and is described by probabilities. This is where Week 5's work enters the network.` },
         { p: `<b>Decision node.</b> Represents an action the agent chooses — Route = A/B/C. Nothing about it is uncertain; it is the thing being decided.` },
@@ -286,7 +286,7 @@ def route_decision_demo():
         { p: `This is a warning about how you define a state. “At the library” is not a complete state if the robot's battery is empty: two robots in the same cell but with different batteries do not have the same future. A state is only Markov if it carries everything that matters.` },
         { p: `On a grid, every cell is a state, every arrow is an action, obstacles give negative reward and the goal gives positive reward.` },
         { slide: 13, cap: "Reward function" },
-        { p: `The <b>reward function</b> R is where the goal becomes a number: +10 for reaching the goal, −5 for hitting an obstacle, −0.2 for each ordinary step (slide 13).` },
+        { p: `The <b>reward function</b> R is where the goal becomes a number: +10 for reaching the goal, −5 for hitting an obstacle, −0.2 for each ordinary step.` },
         { slide: 14, cap: "Return G" },
         { p: `That −0.2 per step is doing real work: it makes standing still expensive, so the robot prefers short routes. A badly designed reward produces a badly behaved robot — if idling were free, the optimal policy could be to never move.` },
         { p: `The robot should not be greedy about one step. The <b>return</b> adds up all future rewards, with a discount factor γ that shrinks distant rewards:` },
@@ -322,7 +322,7 @@ def route_decision_demo():
               why: `Correct — given the current state and action, the history adds no information.`,
             },
           ],
-          explain: `The formula on slide 12 sets the history-conditioned probability equal to the short one. If your state is badly designed, that equality breaks — the fix is a richer state, not a longer memory.`,
+          explain: `The Markov formula sets the history-conditioned probability equal to the short one. If your state is badly designed, that equality breaks — the fix is a richer state, not a longer memory.`,
         },
         {
           id: "w6.q7",
@@ -425,7 +425,7 @@ def route_decision_demo():
         { p: `In the deterministic version used in the project code, the sum collapses to one next state: <code>r + γ·V(next)</code>. That is the line you will see inside value iteration.` },
         { p: `<b>Value iteration</b> starts every V(s) at 0, then repeatedly applies that Bellman update to every state. After enough sweeps the values stop changing, and the policy is read off the final values.` },
         { slide: 18, cap: "Value iteration" },
-        { p: `Slide 25 defines the environment the loop runs on: <code>GridMDP</code> with start, goal, obstacles, and a <code>move</code> returning next state, reward and done.` },
+        { p: `The environment the loop runs on is <code>GridMDP</code>, built from start, goal and obstacles, with a <code>move</code> returning next state, reward and done.` },
         { slide: 25, cap: "Python: the MDP environment" },
         { p: `The code below is the exact loop from your project. Notice three details: the goal is pinned to +10, the <code>(1 - done)</code> factor removes the future once an episode ends, and the policy is not stored here at all — the values are extracted into a policy in the next step.` },
         { slide: 26, cap: "Python: value iteration" },
@@ -536,10 +536,10 @@ def route_decision_demo():
         { slide: 19, cap: "Policy iteration" },
         { p: `Reading the output takes two passes. The route block prints one EU per route, and the larger EU is the preferred route. The policy block prints a 5×5 grid of arrows: each arrow is the action with the best score in that cell, the goal is printed as <code>G</code>, obstacles as <code>#</code>, and arrows should flow around obstacles towards the goal.` },
         { slide: 27, cap: "How to read results" },
-        { p: `Watch the numbers when you run the file. With <code>U = [10, 3, −50]</code> the EUs are <b>1.40 / 4.75 / 6.76</b>, not the slide's 5.00 / 6.95 / 7.96 — same ranking, different utilities. The file's obstacles also sit in column 2 (<code>{(1,2), (2,2), (3,2)}</code>) while the slide puts them elsewhere, so your arrow grid will not match the slide exactly.` },
+        { p: `Watch the numbers when you run the file. With <code>U = [10, 3, −50]</code> the EUs are <b>1.40 / 4.75 / 6.76</b>, not the professor's worked values of 5.00 / 6.95 / 7.96 — same ranking, different utilities. The file's obstacles also sit in column 2 (<code>{(1,2), (2,2), (3,2)}</code>) while the worked grid puts them elsewhere, so your arrow grid will not match that grid exactly.` },
       ],
       keypoints: [
-        `Local code ≠ slide numbers: <b>U = −50</b> and obstacles in <b>column 2</b>.`,
+        `Local code ≠ worked-example numbers: <b>U = −50</b> and obstacles in <b>column 2</b>.`,
         `<b>Policy extraction is one extra line:</b> <code>argmax</code> over the action scores instead of <code>max</code> over them.`,
         `<b>Read a policy grid cell by cell:</b> every arrow is one action, <code>G</code> is the goal, <code>#</code> is an obstacle.`,
       ],
@@ -646,7 +646,7 @@ def route_decision_demo():
         { slide: 22, cap: "The Q update" },
         { p: `Read it as: <i>new estimate = old estimate + learning rate × (target − old estimate)</i>. The bracket is the <b>error</b> — how wrong the old estimate turned out to be. α (alpha) decides how far you move towards the new evidence: α = 0.1 means “move ten percent of the way”.` },
         { p: `Two things are worth noticing. First, the update happens after every single move, not once per episode, so one episode of the 5×5 grid performs dozens of updates. Second, the exam asks for exactly two numbers — <code>target</code> and the new <code>Q</code> — so write the target first, the error second, the new value last.` },
-        { p: `Slide 31 is the practice slide: run the project file, compare the three routes' EU, print the value-iteration policy and watch the reward curve.` },
+        { p: `The practical work closes the week: run the project file, compare the three routes' EU, print the value-iteration policy and watch the reward curve.` },
         { slide: 31, cap: "Python practice" },
       ],
       keypoints: [
@@ -795,11 +795,11 @@ def route_decision_demo():
         { slide: 23, cap: "Exploration vs exploitation" },
         { p: `Each method this week has a price. MEU needs utilities you must choose, and a bad utility gives a confidently wrong answer. Value iteration needs P and R in advance. Q-learning needs neither, but it needs many episodes of real interaction and a table with one entry per state–action pair, and the reward function still decides what gets learned: bad rewards lead to bad policies.` },
         { p: `In the final exam, Week 6 appears in three shapes: an <b>expected-utility calculation</b> (show the multiplication, not just the winner), a <b>Bellman or Q-update</b> (show target, then error, then new value), and a <b>concept question</b> about Markov, MEU or exploration. The method marks live in the intermediate lines.` },
-        { p: `Slide 28 places this week in the course: Week 5 estimates risk, Week 6 balances risk and reward, Week 7 learns patterns from data, Week 8 integrates perception, language, robotics and ethics. Probability estimates; decisions act; learning improves models.` },
+        { p: `The week has a clear place in the course: Week 5 estimates risk, Week 6 balances risk and reward, Week 7 learns patterns from data, Week 8 integrates perception, language, robotics and ethics. Probability estimates; decisions act; learning improves models.` },
         { slide: 28, cap: "How the weeks connect" },
-        { p: `Slide 32 is the summary page: probability → utility → expected utility → MDP → reinforcement learning.` },
+        { p: `The week condenses into one chain: probability → utility → expected utility → MDP → reinforcement learning.` },
         { slide: 32, cap: "Week 6 summary" },
-        { p: `Slide 33 restates the week as six one-line ideas to remember.` },
+        { p: `Six one-line ideas to remember restate the week.` },
         { slide: 33, cap: "The six ideas" },
       ],
       keypoints: [
