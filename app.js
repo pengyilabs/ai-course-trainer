@@ -693,14 +693,6 @@
 
   function updateRailProgress() {
     buildRail();
-    const qs = [
-      ...WEEKS.filter((w) => !w.optional).flatMap((w) => allQuestions(w.id)),
-      ...allQuestions("exam"),
-    ];
-    const answered = qs.filter(isAnswered);
-    const pct = qs.length ? Math.round((answered.length / qs.length) * 100) : 0;
-    $("#railPct").textContent = pct + "%";
-    $("#railBar").style.width = pct + "%";
     if (state.page === "exam") updateExamHud();
   }
 

@@ -79,19 +79,6 @@ code { font-family: var(--mono); font-size: .88em; }
 .brand-text strong { font-family: var(--serif); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .brand-text span { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); }
 
-.rail-progress { font-size: 12px; color: var(--ink-soft); }
-.rail-progress-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 7px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  color: var(--ink-faint);
-}
-.rail-progress-top span:last-child { color: var(--ink-soft); }
 .bar { height: 4px; border-radius: 4px; background: #e2dbcd; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .45s ease; }
 
@@ -102,11 +89,12 @@ code { font-family: var(--mono); font-size: .88em; }
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(27, 36, 31, .22) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   margin-right: -6px;
   padding-right: 6px;
 }
+.rail-nav::-webkit-scrollbar { display: none; }
 
 .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 
@@ -161,10 +149,6 @@ code { font-family: var(--mono); font-size: .88em; }
 .rail-item.active .n { color: #bcd8cc; }
 .rail-item.active .dot { background: #f0c48a; }
 .rail-item.soft { opacity: .8; }
-
-.rail-foot { border-top: 1px solid var(--line); padding-top: 14px; }
-.rail-foot p { margin: 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-faint); }
-.rail-foot code { background: #ece5d8; padding: 1px 5px; border-radius: 5px; color: var(--ink-soft); }
 
 .rail-toggle { display: none; }
 
@@ -925,7 +909,6 @@ body {
 }
 .brand-mark { background: #1456f0; color: #fff; }
 .rail-group { color: #6b7280; }
-.rail-nav { scrollbar-color: rgba(31, 35, 41, .18) transparent; }
 .bar { background: #e2e6ee; }
 .rail-item { color: #1f2329; }
 .rail-item:hover,
@@ -955,7 +938,6 @@ body {
 .rail-step.current.done .rd { background: var(--good); border-color: var(--good); }
 .rail-steps { border-left-color: #e2e6ee; }
 .rail-steps-label { color: #6b7280; }
-.rail-foot code { background: #eef1f6; }
 .rail-item.optional .t { color: #6b7280; }
 
 .section-head {
