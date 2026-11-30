@@ -755,10 +755,6 @@ h1.tight { font-size: clamp(25px, 3.1vw, 33px); margin-bottom: 18px; }
   /* the right inset keeps the Next button clear of the Netlify badge (202px wide) */
   padding: 11px clamp(64px, 24vw, 240px) calc(11px + env(safe-area-inset-bottom)) 56px;
 }
-/* under ~1200px the bar is too narrow for all three; the step number is in the eyebrow */
-@media (max-width: 1200px) {
-  .stepnav-mid { display: none; }
-}
 .stepnav-mid {
   display: flex;
   flex-direction: column;
