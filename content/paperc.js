@@ -8,17 +8,17 @@
 window.PAPERC = {
   id: "paperc",
   title: "Paper C — the real final exam",
-  subtitle: "The professor's Paper C, unchanged in wording and marks, with the official answer key behind every check.",
+  subtitle: "The professor's Paper C in its own wording, with the official answer key behind every check.",
   durationMin: 120,
   total: 100,
   intro:
-    "This is the actual Paper C you will sit, not a lookalike. Every question is quoted from the paper, every mark equals the paper's mark, and every answer is taken from the official answer key. Calculations are broken into one box per quantity the key awards marks for, so you can see exactly which step earns which mark. Section V is written prose in the real exam; here each point the marker looks for is one choice, and the feedback names the point.",
-  chips: ["100 marks", "120 minutes", "5 sections", "Official answer key"],
+    "This is the actual Paper C you will sit, not a lookalike. Every question is quoted from the paper, the order is the paper's order, and every answer is taken from the official answer key. Calculations are broken into one box per quantity the key asks for, so you can follow the procedure step by step. Section V is written prose in the real exam; here each point the marker looks for is one choice, and the explanation names the point.",
+  chips: ["120 minutes", "5 sections", "62 checks", "Official answer key"],
   sections: [
     {
       roman: "I",
       title: "Multiple choice",
-      blurb: "Ten questions × 2 marks. Select ONE best answer, exactly as on the paper.",
+      blurb: "Ten questions. Select ONE best answer, exactly as on the paper.",
       questions: [
         {
           id: "pc1",
@@ -166,7 +166,7 @@ window.PAPERC = {
     {
       roman: "II",
       title: "True or false",
-      blurb: "Five statements × 2 marks, exactly as on the paper. Decide, then read why.",
+      blurb: "Five statements, exactly as on the paper. Decide, then read why.",
       questions: [
         {
           id: "pc11",
@@ -245,7 +245,7 @@ window.PAPERC = {
       roman: "III",
       title: "Calculations and algorithmic procedures",
       blurb:
-        "35 marks. One box per quantity that the answer key awards a mark for. The working under each box shows the procedure the marker expects.",
+        "One box per quantity the answer key asks for. The working under each box shows the procedure the marker expects.",
       questions: [
         {
           id: "pc16",
@@ -295,7 +295,7 @@ window.PAPERC = {
             { text: "P3, cost 7", correct: true, why: "Correct. 7 is the lowest complete-route cost, so UCS returns P3." },
             { text: "All three are equally good", correct: false, why: "Their totals differ, so they are not equal." },
           ],
-          explain: `The key gives 2 marks for choosing P3: it is the lowest-cost complete route among the three listed candidates.`,
+          explain: `P3 is chosen because it is the lowest-cost complete route among the three listed candidates.`,
         },
         {
           id: "pc20",
@@ -309,7 +309,7 @@ window.PAPERC = {
             { text: "Because its first edge is cheapest", correct: false, why: "A cheap first edge does not guarantee a cheap total; UCS compares totals." },
             { text: "Because UCS expands the largest heuristic first", correct: false, why: "UCS does not use a heuristic at all." },
           ],
-          explain: `The second 2 marks are for the reason: lowest total cost, not fewest steps and not a heuristic.`,
+          explain: `The reason that matters: lowest total cost, not fewest steps and not a heuristic.`,
         },
         {
           id: "pc21",
@@ -359,7 +359,7 @@ window.PAPERC = {
             { text: "C, f = 8", correct: false, why: "8 is smaller than 9 but larger than 7." },
             { text: "All three at once", correct: false, why: "A* expands one frontier node at a time." },
           ],
-          explain: `The key gives 2 marks for expanding B, because f(B) = 7 is the minimum.`,
+          explain: `Expand B first, because f(B) = 7 is the minimum of the three.`,
         },
         {
           id: "pc25",
@@ -385,7 +385,7 @@ window.PAPERC = {
           tol: 0.01,
           unit: "utility",
           steps: ["MIN(9, 3) = 3"],
-          explain: `MIN picks the smallest leaf: min(9, 3) = 3. The key awards 2 marks.`,
+          explain: `MIN picks the smallest leaf: min(9, 3) = 3.`,
         },
         {
           id: "pc27",
@@ -397,7 +397,7 @@ window.PAPERC = {
           tol: 0.01,
           unit: "utility",
           steps: ["MIN(7, 6) = 6"],
-          explain: `min(7, 6) = 6, again 2 marks.`,
+          explain: `min(7, 6) = 6.`,
         },
         {
           id: "pc28",
@@ -411,7 +411,7 @@ window.PAPERC = {
             { text: "Root = 9, choose through the square", correct: false, why: "9 is a raw leaf that MIN would never allow; it is not a backed-up value." },
             { text: "Root = 7, choose around the teaching building", correct: false, why: "7 is also a raw leaf, not the MIN value of that branch." },
           ],
-          explain: `MAX(3, 6) = 6. The route with MIN value 6 is the building detour — the 2 marks cover both the value and the route.`,
+          explain: `MAX(3, 6) = 6. The route with MIN value 6 is the building detour — state both the value and the route.`,
         },
         {
           id: "pc29",
@@ -427,7 +427,7 @@ window.PAPERC = {
             "= 0.75 × 0.40 + 0.25 × 0.60",
             "= 0.30 + 0.15 = 0.45",
           ],
-          explain: `The key gives 2 marks for 0.45. Note both terms: the rainy branch and the no-rain branch.`,
+          explain: `Both terms matter: the rainy branch and the no-rain branch.`,
         },
         {
           id: "pc30",
@@ -459,7 +459,7 @@ window.PAPERC = {
             "= 2 + 3",
             "= 5",
           ],
-          explain: `Use the posterior 2/3 for rain and 1/3 for no rain. EU = 5, worth 1.5 marks.`,
+          explain: `Use the posterior 2/3 for rain and 1/3 for no rain. EU = 5.`,
         },
         {
           id: "pc32",
@@ -475,7 +475,7 @@ window.PAPERC = {
             "= 14/3 + 2",
             "= 20/3 ≈ 6.667",
           ],
-          explain: `20/3 ≈ 6.667, worth 1.5 marks.`,
+          explain: `20/3 ≈ 6.667.`,
         },
         {
           id: "pc33",
@@ -537,7 +537,7 @@ window.PAPERC = {
           tol: 0.001,
           unit: "",
           steps: ["w_new = 0.3 − 0.1 × (−0.708)", "= 0.3 + 0.0708", "= 0.3708"],
-          explain: `Subtracting a negative gradient adds to w. 2 marks in the key.`,
+          explain: `Subtracting a negative gradient adds to w.`,
         },
         {
           id: "pc38",
@@ -549,7 +549,7 @@ window.PAPERC = {
           tol: 0.001,
           unit: "",
           steps: ["b_new = 0 − 0.1 × (−0.354)", "= 0.0354"],
-          explain: `0.0354, another 2 marks.`,
+          explain: `0.0354.`,
         },
         {
           id: "pc39",
@@ -571,7 +571,7 @@ window.PAPERC = {
     {
       roman: "IV",
       title: "Python code reading",
-      blurb: "Three questions × 5 marks. Work out the output first, then check.",
+      blurb: "Three questions. Work out the output first, then check.",
       questions: [
         {
           id: "pc40",
@@ -701,7 +701,7 @@ print(choose(state))`,
           tol: 0.01,
           unit: "",
           steps: ["target = 0 + 0.8 × 5", "= 4.0"],
-          explain: `4.0, worth 2 marks.`,
+          explain: `4.0.`,
         },
         {
           id: "pc49",
@@ -713,7 +713,7 @@ print(choose(state))`,
           tol: 0.01,
           unit: "",
           steps: ["Q = 3 + 0.5 × (4 − 3)", "= 3 + 0.5", "= 3.5"],
-          explain: `The TD error is 4 − 3 = 1, so Q rises by 0.5 to 3.5. That is 3 marks.`,
+          explain: `The TD error is 4 − 3 = 1, so Q rises by 0.5 to 3.5.`,
         },
       ],
     },
@@ -722,7 +722,7 @@ print(choose(state))`,
       roman: "V",
       title: "Integrated understanding",
       blurb:
-        "20 marks. In the real paper these are written answers; here each point the marking scheme looks for is one choice. The feedback states the point, so you can turn it into a sentence.",
+        "In the real paper these are written answers; here each point the marking scheme looks for is one choice. The explanation states the point, so you can turn it into a sentence.",
       questions: [
         {
           id: "pc50",
@@ -731,7 +731,7 @@ print(choose(state))`,
           tag: "5.1 (i) rules",
           prompt: `<b>Question 5.1 (i).</b> How do rules / forward chaining evaluate a candidate action?`,
           options: [
-            { text: "Match known facts against IF–THEN rules to infer which action is valid", correct: true, why: "Correct. This is the point worth 1.5 marks." },
+            { text: "Match known facts against IF–THEN rules to infer which action is valid", correct: true, why: "Correct. This is the point the marking scheme asks for." },
             { text: "Minimise accumulated travel cost", correct: false, why: "That is search, not rule inference." },
             { text: "Estimate a value from labelled examples", correct: false, why: "That is supervised learning." },
             { text: "Sample from a probability distribution", correct: false, why: "That is Bayesian reasoning." },
@@ -764,7 +764,7 @@ print(choose(state))`,
             { text: "Apply a threshold to a predicted probability", correct: false, why: "That is classification." },
             { text: "Match the action against a rule table", correct: false, why: "That is rule-based inference." },
           ],
-          explain: `Minimax prices adversarial or environmental response; that is the 1.5-mark point.`,
+          explain: `Minimax prices adversarial or environmental response.`,
         },
         {
           id: "pc53",
@@ -778,7 +778,7 @@ print(choose(state))`,
             { text: "Train on labelled data to predict minutes", correct: false, why: "That is supervised learning." },
             { text: "Learn Q-values from rewards", correct: false, why: "That is reinforcement learning." },
           ],
-          explain: `Item (iv) is worth 2 marks in total: this mark for the Bayesian + expected-utility step, and the next question for the limit of that step.`,
+          explain: `Item (iv) has two parts: this question for the Bayesian + expected-utility step, and the next one for the limit of that step.`,
         },
         {
           id: "pc54",

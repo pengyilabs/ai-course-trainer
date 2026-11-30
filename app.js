@@ -146,11 +146,9 @@
   }
 
   function optionClass(q, i, ans) {
-    if (!ans) return "";
-    const opt = q.options[i];
-    if (opt.correct) return "right";
-    if (ans.v === i) return "picked-wrong dim";
-    return "dim";
+    if (!ans || q.type === "numeric") return "";
+    if (ans.v !== i) return "";
+    return q.options[i].correct ? "right" : "picked-wrong";
   }
 
   function workingHTML(q) {
@@ -162,39 +160,26 @@
       </div>`;
   }
 
-  function verdictHTML(q, ans) {
+  /* One panel under the options. It explains the option that is currently
+     selected, so clicking another option swaps the reasoning. No verdict,
+     no marks, no "correct answer" line — the colours do that job. */
+  function reasonHTML(q, ans) {
     if (!ans) return "";
-    const marks = q.marks || 1;
-    const unit = marks === 1 ? "mark" : "marks";
-    const head = ans.ok
-      ? `Correct — ${marks} / ${marks} ${unit}`
-      : `Not quite — 0 / ${marks} ${unit}`;
-    let fix = "";
-    if (!ans.ok) {
-      if (q.type === "numeric") {
-        fix = `<p><b>Correct answer:</b> ${q.answer}${q.unit ? " " + q.unit : ""}</p>`;
-      } else {
-        const idx = q.options.findIndex((o) => o.correct);
-        fix = `<p><b>Correct answer:</b> ${String.fromCharCode(65 + idx)}. ${
-          q.options[idx].text
-        }</p>`;
-      }
-    }
-    const reasonLabel = q.reason
-      ? "Model reason — write a sentence like this in the exam"
-      : "Why";
+    const opt = q.options ? q.options[ans.v] : null;
+    const why = opt && opt.why ? opt.why : q.explain || "";
+    const model = q.reason ? q.explain : "";
+    const label = q.type === "numeric" ? "How it is worked out" : "Why this answer";
     return `
-      <div class="verdict ${ans.ok ? "ok" : "no"}">
-        <div class="head">${head}</div>
-        ${fix}
-        <p><b>${reasonLabel}:</b> ${q.explain || ""}</p>
+      <div class="q-reason">
+        <div class="reason-label">${label}</div>
+        <p>${why}</p>
+        ${model ? `<p class="model"><b>Model reason:</b> ${model}</p>` : ""}
         ${workingHTML(q)}
       </div>`;
   }
 
   function questionHTML(q, opts) {
     const ans = getAnswer(q);
-    const marks = q.marks || 1;
     const tag = q.tag || "Check";
     let body = "";
 
@@ -205,13 +190,13 @@
 
     if (q.type === "numeric") {
       body += `
-        <div class="numeric-row">
+        <div class="numeric-row ${ans ? (ans.ok ? "ok" : "no") : ""}">
           <input type="text" inputmode="decimal" data-num="${q.id}"
             placeholder="your answer"
-            ${ans ? `value="${ans.v}" disabled` : ""}
+            ${ans ? `value="${ans.v}"` : ""}
             aria-label="Your numeric answer" />
           ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ""}
-          ${ans ? "" : `<button class="btn" data-check="${q.id}">Check</button>`}
+          <button class="btn" data-check="${q.id}">${ans ? "Check again" : "Check"}</button>
         </div>`;
     } else {
       const letters = ["A", "B", "C", "D", "E"];
@@ -219,12 +204,9 @@
         .map((o, i) => {
           const cls = optionClass(q, i, ans);
           return `
-            <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}"
-              ${ans ? "disabled" : ""}>
+            <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}">
               <span class="letter">${letters[i]}</span>
-              <span class="txt">${o.text}
-                ${ans ? `<span class="why">${o.why}</span>` : ""}
-              </span>
+              <span class="txt">${o.text}</span>
             </button>`;
         })
         .join("")}</div>`;
@@ -234,12 +216,11 @@
       <article class="q ${ans ? "answered" : ""}" data-qid="${q.id}">
         <div class="q-head">
           <span class="q-tag">${opts && opts.label ? opts.label + " · " : ""}${tag}</span>
-          <span class="q-marks">${marks} ${marks === 1 ? "mark" : "marks"}</span>
         </div>
         ${q.num ? `<div class="part-label">Question ${q.num}</div>` : ""}
         <p class="q-prompt">${q.prompt}</p>
         ${body}
-        ${verdictHTML(q, ans)}
+        ${reasonHTML(q, ans)}
       </article>`;
   }
 
@@ -431,12 +412,12 @@
     const ex = PAPERS[page];
     const sections = ex.sections
       .map((sec) => {
-        const marks = sec.questions.reduce((s, q) => s + (q.marks || 1), 0);
+        const n = sec.questions.length;
         return `
           <section class="exam-section">
             <div class="exam-section-head">
               <h2>Section ${sec.roman} — ${sec.title}</h2>
-              <span>${marks} marks</span>
+              <span>${n} ${n === 1 ? "check" : "checks"}</span>
             </div>
             <p>${sec.blurb || ""}</p>
             <div class="parts">
@@ -447,7 +428,7 @@
       .join("");
 
     const chips = (ex.chips || [
-      `${ex.total} marks`,
+      `${allQuestions(page).length} checks`,
       `${ex.durationMin} minutes`,
       `${ex.sections.length} sections`,
     ])
@@ -493,37 +474,35 @@
   function examStats(page) {
     const qs = allQuestions(page);
     const answered = qs.filter(isAnswered);
-    const score = answered.reduce((s, q) => s + (getAnswer(q).ok ? q.marks || 1 : 0), 0);
-    return { qs, answered, score };
+    const right = answered.filter((q) => getAnswer(q).ok).length;
+    return { qs, answered, right };
   }
 
   function updateExamHud(page) {
     const el = $("#examScore");
     if (!el) return;
-    const { answered, score } = examStats(page);
-    el.innerHTML = `${answered.length} answered · <b>${score}</b> / ${PAPERS[page].total} marks so far`;
+    const { answered, qs } = examStats(page);
+    el.textContent = `${answered.length} of ${qs.length} answered`;
   }
 
   function gradeExam(page) {
     const paper = PAPERS[page];
     const rows = paper.sections.map((sec) => {
-      const max = sec.questions.reduce((s, q) => s + (q.marks || 1), 0);
-      const got = sec.questions.reduce(
-        (s, q) => s + (isAnswered(q) && getAnswer(q).ok ? q.marks || 1 : 0),
-        0
-      );
-      return { roman: sec.roman, title: sec.title, got, max };
+      const total = sec.questions.length;
+      const right = sec.questions.filter((q) => isAnswered(q) && getAnswer(q).ok).length;
+      return { roman: sec.roman, title: sec.title, right, total };
     });
-    const total = Math.round(rows.reduce((s, r) => s + r.got, 0) * 10) / 10;
-    const { answered, qs } = examStats(page);
-    const pct = Math.round((total / paper.total) * 100);
+    const right = rows.reduce((s, r) => s + r.right, 0);
+    const total = rows.reduce((s, r) => s + r.total, 0);
+    const { answered } = examStats(page);
+    const pct = total ? Math.round((right / total) * 100) : 0;
     const out = $("#gradeOut");
     if (!out) return;
     out.innerHTML = `
       <div class="objectives" style="margin:26px 0 34px">
-        <h2>Your mark</h2>
-        <p style="font-family:var(--serif);font-size:38px;margin:0 0 4px">${total} <span style="font-size:18px;color:var(--ink-faint)">/ ${paper.total}</span></p>
-        <p style="margin:0 0 14px;color:var(--ink-soft)">${pct}% · ${answered.length} of ${qs.length} parts attempted</p>
+        <h2>Your score</h2>
+        <p style="font-family:var(--serif);font-size:38px;margin:0 0 4px">${right} <span style="font-size:18px;color:var(--ink-faint)">of ${total} correct</span></p>
+        <p style="margin:0 0 14px;color:var(--ink-soft)">${pct}% · ${answered.length} of ${total} answered</p>
         <div class="bar" style="height:7px"><i style="width:${pct}%"></i></div>
         <table style="width:100%;margin-top:16px;border-collapse:collapse;font-size:14px">
           <tbody>
@@ -531,15 +510,15 @@
               .map(
                 (r) => `<tr>
                   <td style="padding:6px 0;border-bottom:1px solid var(--line-soft)">Section ${r.roman} · ${r.title}</td>
-                  <td style="padding:6px 0;border-bottom:1px solid var(--line-soft);text-align:right;font-family:var(--mono)">${r.got} / ${r.max}</td>
+                  <td style="padding:6px 0;border-bottom:1px solid var(--line-soft);text-align:right;font-family:var(--mono)">${r.right} / ${r.total} correct</td>
                 </tr>`
               )
               .join("")}
           </tbody>
         </table>
         <p style="margin:14px 0 0;font-size:13.5px;color:var(--ink-soft)">
-          Unanswered parts score zero. In the real paper, method marks still apply — here each box is all-or-nothing,
-          so use the working under each question to check where you lost the step.
+          Unanswered checks count as wrong. Your most recent choice for each check is the one scored — click any option
+          to read its reasoning before deciding again.
         </p>
       </div>`;
     out.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -682,7 +661,7 @@
     items.push({
       id: "exam",
       label: "EXAM",
-      title: "Sample paper · 100 marks",
+      title: "Sample paper · full mock",
       done: allQuestions("exam").every(isAnswered),
       soft: false,
       group: "Assessment",
