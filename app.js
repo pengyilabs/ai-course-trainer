@@ -40,6 +40,23 @@
     paperc: window.PAPERC,
   };
 
+  /* Provenance for paper questions: which module/step teaches the point and
+     which excerpt of that week's project implements it. */
+  const SOURCES = window.SOURCES || {};
+  const CODEREF = window.CODEREF || {};
+
+  (function attachSources() {
+    Object.keys(SOURCES).forEach((page) => {
+      const paper = PAPERS[page];
+      if (!paper) return;
+      paper.sections.forEach((sec) =>
+        sec.questions.forEach((q) => {
+          if (SOURCES[page][q.id]) q.source = SOURCES[page][q.id];
+        })
+      );
+    });
+  })();
+
   const $ = (sel, root) => (root || document).querySelector(sel);
   const view = $("#view");
 
@@ -175,6 +192,41 @@
         <p>${why}</p>
         ${model ? `<p class="model"><b>Model reason:</b> ${model}</p>` : ""}
         ${workingHTML(q)}
+        ${sourceHTML(q)}
+      </div>`;
+  }
+
+  function sourceHTML(q) {
+    const src = q.source;
+    if (!src || !src.refs || !src.refs.length) return "";
+    const seen = {};
+    const links = src.refs
+      .map((r) => {
+        const week = WEEKS.find((w) => w.n === r.m);
+        const data = week ? weekData(week.id) : null;
+        const sec = data && data.sections[r.s];
+        const where = week && week.id === "week0" ? "Refresher" : "Module " + r.m;
+        const href = "#/" + (week ? week.id : "week" + r.m) + "/" + r.s;
+        const title = sec ? " — " + esc(sec.title) : "";
+        return `<li><a href="${href}">${where} · Step ${r.s + 1}${title}</a></li>`;
+      })
+      .join("");
+    const cards = src.refs
+      .filter((r) => {
+        if (!r.code || !CODEREF[r.code] || seen[r.code]) return false;
+        seen[r.code] = true;
+        return true;
+      })
+      .map((r) => {
+        const code = CODEREF[r.code];
+        return codeBlock(code) + (code.note ? `<p class="source-note">${code.note}</p>` : "");
+      })
+      .join("");
+    return `
+      <div class="q-source">
+        <div class="source-label">Where this comes from</div>
+        <ul class="source-list">${links}</ul>
+        ${cards}
       </div>`;
   }
 
