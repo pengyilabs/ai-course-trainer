@@ -600,15 +600,26 @@
       title: "Sample paper · 100 marks",
       done: allQuestions("exam").every(isAnswered),
       soft: false,
+      group: "Assessment",
     });
+    let lastGroup = null;
     nav.innerHTML = `<ul class="rail-list">${items
-      .map((i) =>
-        railItemHTML(
-          i,
-          i.id === state.page,
-          i.id === state.page && weekData(i.id) ? railStepsHTML(weekData(i.id)) : ""
-        )
-      )
+      .map((i) => {
+        const group =
+          i.group ||
+          (i.optional ? "Refresher" : i.id === "week9" ? "Prototype" : "Core modules");
+        const head =
+          group !== lastGroup ? `<li class="rail-group">${group}</li>` : "";
+        lastGroup = group;
+        return (
+          head +
+          railItemHTML(
+            i,
+            i.id === state.page,
+            i.id === state.page && weekData(i.id) ? railStepsHTML(weekData(i.id)) : ""
+          )
+        );
+      })
       .join("")}</ul>`;
   }
 
