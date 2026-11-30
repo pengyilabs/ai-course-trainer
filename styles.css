@@ -56,7 +56,7 @@ code { font-family: var(--mono); font-size: .88em; }
   display: flex;
   flex-direction: column;
   gap: 22px;
-  overflow-y: auto;
+  overflow: hidden;
   scrollbar-width: thin;
   z-index: 40;
 }
@@ -95,7 +95,18 @@ code { font-family: var(--mono); font-size: .88em; }
 .bar { height: 4px; border-radius: 4px; background: #e2dbcd; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .45s ease; }
 
-.rail-nav { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(27, 36, 31, .22) transparent;
+  margin-right: -6px;
+  padding-right: 6px;
+}
 
 .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 
@@ -932,6 +943,7 @@ html[data-theme="dark"] .brand-mark {
   color: #0a0a0a;
 }
 html[data-theme="dark"] .rail-group { color: #9a9a9a; }
+html[data-theme="dark"] .rail-nav { scrollbar-color: rgba(255, 255, 255, .18) transparent; }
 html[data-theme="dark"] .bar { background: rgba(255, 255, 255, .12); }
 html[data-theme="dark"] .rail-item { color: #d4d4d4; }
 html[data-theme="dark"] .rail-item:hover,
