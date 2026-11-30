@@ -537,6 +537,84 @@
 
   /* ---------------- rail ---------------- */
 
+  /* Short labels for the step list only; the page keeps the full teaching title. */
+  const STEP_SHORT = {
+    "week0.s1": "Data types",
+    "week0.s2": "Control flow",
+    "week0.s3": "Reading AI code",
+    "week1.s1": "What AI means",
+    "week1.s2": "Agent loop",
+    "week1.s3": "PEAS",
+    "week1.s4": "Environment types",
+    "week1.s5": "Five agent types",
+    "week1.s6": "Problem structure",
+    "week1.s7": "Greedy agent limit",
+    "week2.s1": "Search problems",
+    "week2.s2": "Tree vs graph",
+    "week2.s3": "BFS and DFS",
+    "week2.s4": "Uniform cost (UCS)",
+    "week2.s5": "Heuristics and A*",
+    "week2.s6": "Choosing a strategy",
+    "week2.s7": "CSPs",
+    "week2.s8": "Lab output and exam",
+    "week3.s1": "Games as search",
+    "week3.s2": "Minimax",
+    "week3.s3": "Alpha–beta pruning",
+    "week3.s4": "Evaluation limits",
+    "week3.s5": "Planning basics",
+    "week3.s6": "Forward and backward",
+    "week3.s7": "The planner",
+    "week4.s1": "Knowledge vs maps",
+    "week4.s2": "Propositional logic",
+    "week4.s3": "Truth tables",
+    "week4.s4": "Inference rules",
+    "week4.s5": "Forward chaining",
+    "week4.s6": "Backward chaining",
+    "week4.s7": "First-order logic",
+    "week4.s8": "Limits and exam",
+    "week5.s1": "Certainty to odds",
+    "week5.s2": "Conditional probability",
+    "week5.s3": "Bayes' rule",
+    "week5.s4": "Bayesian networks",
+    "week5.s5": "Inference by enumeration",
+    "week5.s6": "Beliefs over time",
+    "week5.s7": "Decisions next",
+    "week6.s1": "Probability vs decision",
+    "week6.s2": "Expected utility",
+    "week6.s3": "Decision networks",
+    "week6.s4": "MDPs and reward",
+    "week6.s5": "Value iteration",
+    "week6.s6": "Reading the policy",
+    "week6.s7": "Q-learning",
+    "week6.s8": "Exploration vs use",
+    "week7.s1": "Learning loop",
+    "week7.s2": "Regression and MSE",
+    "week7.s3": "Gradient descent",
+    "week7.s4": "Logistic regression",
+    "week7.s5": "Multilayer network",
+    "week7.s6": "Backpropagation",
+    "week7.s7": "Overfitting and exam",
+    "week8.s1": "NLP pipeline",
+    "week8.s2": "Intent and slots",
+    "week8.s3": "Robot perception",
+    "week8.s4": "Multi-agent",
+    "week8.s5": "Ethics",
+    "week8.s6": "Integrated system",
+    "week8.s7": "Review",
+    "week9.s1": "Mission overview",
+    "week9.s2": "NLP then CSP",
+    "week9.s3": "Planning and zones",
+    "week9.s4": "Bayes detour",
+    "week9.s5": "Advisory layer",
+    "week9.s6": "Control and Kalman",
+    "week9.s7": "Running system",
+    "week9.s8": "Parameter lab",
+  };
+
+  function shortTitle(weekId, sec) {
+    return STEP_SHORT[weekId + "." + sec.id] || sec.title;
+  }
+
   function railItemHTML(item, active, children) {
     const dotClass = item.done ? "done" : "";
     return `
@@ -560,7 +638,7 @@
             data-step="${i}" title="${sec.title}"
             ${i === state.step ? 'aria-current="step"' : ""}>
             <span class="rn">${sec.num}</span>
-            <span class="rt">${sec.title}</span>
+            <span class="rt">${shortTitle(data.id, sec)}</span>
             <span class="rd"></span>
           </button>
         </li>`
