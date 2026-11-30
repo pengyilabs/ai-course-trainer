@@ -247,21 +247,37 @@
     return data.sections.length;
   }
 
-  function sectionHTML(sec, deckIdx) {
-    const paras = sec.body
-      .map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`))
-      .join("");
+  function slideFigureHTML(deckIdx, s, cls) {
+    return `
+      <figure class="${cls || "blog-figure"}" data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
+        <img src="slides/c${deckIdx}/s${String(s.n).padStart(2, "0")}.jpg"
+             alt="Professor slide ${s.n}: ${esc(s.cap || "")}" loading="lazy" />
+        <figcaption><span class="sl">Slide ${s.n}</span> ${esc(s.cap || "")}</figcaption>
+      </figure>`;
+  }
 
-    const slides = (sec.slides || [])
-      .map(
-        (s) => `
-        <figure data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
-          <img src="slides/c${deckIdx}/s${String(s.n).padStart(2, "0")}.jpg"
-               alt="Professor slide ${s.n}: ${esc(s.cap || "")}" loading="lazy" />
-          <figcaption>Slide ${s.n} · ${esc(s.cap || "")}</figcaption>
-        </figure>`
-      )
+  function flowHTML(sec, deckIdx) {
+    return sec.flow
+      .map((b) => {
+        if (b.slide != null) return slideFigureHTML(deckIdx, { n: b.slide, cap: b.cap });
+        const p = b.p || "";
+        return p.trim().startsWith("<") ? p : `<p>${p}</p>`;
+      })
       .join("");
+  }
+
+  function sectionHTML(sec, deckIdx) {
+    const hasFlow = Array.isArray(sec.flow) && sec.flow.length > 0;
+    const paras = hasFlow
+      ? ""
+      : (sec.body || []).map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`)).join("");
+
+    const slides =
+      hasFlow || !(sec.slides || []).length
+        ? ""
+        : `<div class="slides">${sec.slides
+            .map((s) => slideFigureHTML(deckIdx, s, "strip-figure"))
+            .join("")}</div>`;
 
     const keypoints = sec.keypoints
       ? `<div class="keypoints"><h4>Keep these</h4><ul>${sec.keypoints
@@ -291,8 +307,7 @@
           <span class="section-num">${sec.num}</span>
           <h2>${sec.title}</h2>
         </div>
-        ${paras}
-        ${slides ? `<div class="slides">${slides}</div>` : ""}
+        ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
         ${keypoints}
         ${sec.code ? codeBlock(sec.code) : ""}
         ${sec.code && sec.code.note ? `<p>${sec.code.note}</p>` : ""}
@@ -363,13 +378,15 @@
 
         ${sectionHTML(sec, week.n)}
 
-        <nav class="stepnav">
-          <button class="btn ghost" data-move="-1" ${stepIdx === 0 ? "disabled" : ""}>← Previous</button>
-          <span class="stepnav-mid">
-            <span>Step ${stepIdx + 1} of ${total}</span>
-            ${qs.length ? `<span class="step-checks">${answered} of ${qs.length} checks answered</span>` : ""}
-          </span>
-          <button class="btn" data-move="1">${nextLabel}</button>
+        <nav class="stepnav" aria-label="Step navigation">
+          <div class="stepnav-inner">
+            <button class="btn ghost" data-move="-1" ${stepIdx === 0 ? "disabled" : ""}>← Previous</button>
+            <span class="stepnav-mid">
+              <span>Step ${stepIdx + 1} of ${total}</span>
+              ${qs.length ? `<span class="step-checks">${answered} of ${qs.length} checks answered</span>` : ""}
+            </span>
+            <button class="btn" data-move="1">${nextLabel}</button>
+          </div>
         </nav>
       </div>`;
   }
@@ -778,9 +795,10 @@
       return;
     }
 
-    const fig = e.target.closest(".slides figure");
+    const fig = e.target.closest("figure[data-slide]");
     if (fig) {
-      const strip = [...fig.parentElement.querySelectorAll("figure")];
+      const scope = fig.closest(".step-panel") || fig.parentElement;
+      const strip = [...scope.querySelectorAll("figure[data-slide]")];
       const list = strip.map((f) => ({
         src: f.querySelector("img").src,
         cap: `Slide ${f.dataset.slide} · ${f.dataset.cap}`,
