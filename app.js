@@ -2,7 +2,6 @@
   "use strict";
 
   const STORE_KEY = "ai-trainer.v1";
-  const THEME_KEY = "ai-trainer.theme";
 
   /* The eight modules come from the Week 1 deck, slide 2 ("Main Course Line").
      Week 0 is optional preparation; Week 9 is the capstone that runs all eight. */
@@ -60,15 +59,6 @@
     } catch (err) {
       /* private mode: keep working in memory */
     }
-  }
-
-  function setTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    const btn = $("#themeToggle");
-    if (!btn) return;
-    const dark = theme === "dark";
-    btn.textContent = dark ? "☀ Light mode" : "☾ Dark mode";
-    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   }
 
   /* ---------------- helpers ---------------- */
@@ -825,11 +815,6 @@
     if (e.target.id === "gradeBtn") gradeExam();
     if (e.target.id === "resetExam") resetExam();
     if (e.target.id === "railToggle") $("#rail").classList.toggle("open");
-    if (e.target.id === "themeToggle") {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      setTheme(next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
-    }
   });
 
   document.addEventListener("keydown", (e) => {
@@ -853,7 +838,6 @@
   /* ---------------- boot ---------------- */
 
   load();
-  setTheme(document.documentElement.dataset.theme || "dark");
   const boot = routeFromHash();
   render(boot.page, boot.step);
 })();
