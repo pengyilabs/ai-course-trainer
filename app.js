@@ -32,7 +32,12 @@
     page: "week1",
     step: 0,
     answers: {},
-    examStart: null,
+    examStart: {},
+  };
+
+  const PAPERS = {
+    exam: window.EXAM,
+    paperc: window.PAPERC,
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -44,7 +49,12 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       state.answers = raw.answers || {};
-      state.examStart = raw.examStart || null;
+      state.examStart =
+        raw.examStart && typeof raw.examStart === "object"
+          ? raw.examStart
+          : raw.examStart
+          ? { exam: raw.examStart }
+          : {};
     } catch (err) {
       state.answers = {};
     }
@@ -70,7 +80,7 @@
   }
 
   function allQuestions(page) {
-    if (page === "exam") return window.EXAM.sections.flatMap((s) => s.questions);
+    if (PAPERS[page]) return PAPERS[page].sections.flatMap((s) => s.questions);
     const data = weekData(page);
     return data ? data.sections.flatMap((s) => s.questions || []) : [];
   }
@@ -155,9 +165,10 @@
   function verdictHTML(q, ans) {
     if (!ans) return "";
     const marks = q.marks || 1;
+    const unit = marks === 1 ? "mark" : "marks";
     const head = ans.ok
-      ? `Correct — ${marks} / ${marks} marks`
-      : `Not quite — 0 / ${marks} marks`;
+      ? `Correct — ${marks} / ${marks} ${unit}`
+      : `Not quite — 0 / ${marks} ${unit}`;
     let fix = "";
     if (!ans.ok) {
       if (q.type === "numeric") {
@@ -403,7 +414,7 @@
       </div>`;
   }
 
-  /* ---------------- exam ---------------- */
+  /* ---------------- papers ---------------- */
 
   function examHeaderHTML() {
     return `
@@ -416,8 +427,8 @@
       </div>`;
   }
 
-  function examPageHTML() {
-    const ex = window.EXAM;
+  function examPageHTML(page) {
+    const ex = PAPERS[page];
     const sections = ex.sections
       .map((sec) => {
         const marks = sec.questions.reduce((s, q) => s + (q.marks || 1), 0);
@@ -435,19 +446,22 @@
       })
       .join("");
 
+    const chips = (ex.chips || [
+      `${ex.total} marks`,
+      `${ex.durationMin} minutes`,
+      `${ex.sections.length} sections`,
+    ])
+      .map((c) => `<span class="chip">${c}</span>`)
+      .join("");
+
     return `
       <div class="view-inner">
         <div id="examTop"></div>
         <div class="paper-head">
-          <p class="eyebrow">Practice paper · closed book</p>
+          <p class="eyebrow">${page === "paperc" ? "Real paper · closed book" : "Practice paper · closed book"}</p>
           <h1>${ex.title}</h1>
           <p class="lede">${ex.subtitle}</p>
-          <div class="chips">
-            <span class="chip"><b>${ex.total}</b> marks</span>
-            <span class="chip"><b>${ex.durationMin}</b> minutes</span>
-            <span class="chip"><b>5</b> sections</span>
-            <span class="chip">Weeks 0–9</span>
-          </div>
+          <div class="chips">${chips}</div>
           <p>${ex.intro}</p>
         </div>
         <div id="gradeOut"></div>
@@ -455,16 +469,18 @@
       </div>`;
   }
 
-  function startTimer() {
+  function startTimer(page) {
     clearInterval(window.__examTick);
-    if (!state.examStart) {
-      state.examStart = Date.now();
+    const paper = PAPERS[page];
+    if (!state.examStart[page]) {
+      state.examStart[page] = Date.now();
       save();
     }
+    const start = state.examStart[page];
     const tick = () => {
       const el = $("#examTimer");
       if (!el) return;
-      const left = window.EXAM.durationMin * 60000 - (Date.now() - state.examStart);
+      const left = paper.durationMin * 60000 - (Date.now() - start);
       const s = Math.max(0, Math.floor(Math.abs(left) / 1000));
       const mm = String(Math.floor(s / 60)).padStart(2, "0");
       const ss = String(s % 60).padStart(2, "0");
@@ -474,22 +490,23 @@
     window.__examTick = setInterval(tick, 1000);
   }
 
-  function examStats() {
-    const qs = allQuestions("exam");
+  function examStats(page) {
+    const qs = allQuestions(page);
     const answered = qs.filter(isAnswered);
     const score = answered.reduce((s, q) => s + (getAnswer(q).ok ? q.marks || 1 : 0), 0);
     return { qs, answered, score };
   }
 
-  function updateExamHud() {
+  function updateExamHud(page) {
     const el = $("#examScore");
     if (!el) return;
-    const { answered, score } = examStats();
-    el.innerHTML = `${answered.length} answered · <b>${score}</b> / ${window.EXAM.total} marks so far`;
+    const { answered, score } = examStats(page);
+    el.innerHTML = `${answered.length} answered · <b>${score}</b> / ${PAPERS[page].total} marks so far`;
   }
 
-  function gradeExam() {
-    const rows = window.EXAM.sections.map((sec) => {
+  function gradeExam(page) {
+    const paper = PAPERS[page];
+    const rows = paper.sections.map((sec) => {
       const max = sec.questions.reduce((s, q) => s + (q.marks || 1), 0);
       const got = sec.questions.reduce(
         (s, q) => s + (isAnswered(q) && getAnswer(q).ok ? q.marks || 1 : 0),
@@ -497,15 +514,15 @@
       );
       return { roman: sec.roman, title: sec.title, got, max };
     });
-    const total = rows.reduce((s, r) => s + r.got, 0);
-    const { answered, qs } = examStats();
-    const pct = Math.round((total / window.EXAM.total) * 100);
+    const total = Math.round(rows.reduce((s, r) => s + r.got, 0) * 10) / 10;
+    const { answered, qs } = examStats(page);
+    const pct = Math.round((total / paper.total) * 100);
     const out = $("#gradeOut");
     if (!out) return;
     out.innerHTML = `
       <div class="objectives" style="margin:26px 0 34px">
         <h2>Your mark</h2>
-        <p style="font-family:var(--serif);font-size:38px;margin:0 0 4px">${total} <span style="font-size:18px;color:var(--ink-faint)">/ 100</span></p>
+        <p style="font-family:var(--serif);font-size:38px;margin:0 0 4px">${total} <span style="font-size:18px;color:var(--ink-faint)">/ ${paper.total}</span></p>
         <p style="margin:0 0 14px;color:var(--ink-soft)">${pct}% · ${answered.length} of ${qs.length} parts attempted</p>
         <div class="bar" style="height:7px"><i style="width:${pct}%"></i></div>
         <table style="width:100%;margin-top:16px;border-collapse:collapse;font-size:14px">
@@ -528,11 +545,11 @@
     out.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function resetExam() {
-    allQuestions("exam").forEach((q) => delete state.answers[q.id]);
-    state.examStart = null;
+  function resetExam(page) {
+    allQuestions(page).forEach((q) => delete state.answers[q.id]);
+    state.examStart[page] = null;
     save();
-    render("exam");
+    render(page);
   }
 
   /* ---------------- rail ---------------- */
@@ -670,6 +687,14 @@
       soft: false,
       group: "Assessment",
     });
+    items.push({
+      id: "paperc",
+      label: "PAPER C",
+      title: "Paper C · the real exam",
+      done: allQuestions("paperc").every(isAnswered),
+      soft: false,
+      group: "Assessment",
+    });
     let lastGroup = null;
     nav.innerHTML = `<ul class="rail-list">${items
       .map((i) => {
@@ -693,7 +718,7 @@
 
   function updateRailProgress() {
     buildRail();
-    if (state.page === "exam") updateExamHud();
+    if (PAPERS[state.page]) updateExamHud(state.page);
   }
 
   function refreshStepHud() {
@@ -719,10 +744,10 @@
     const stepIdx = Math.max(0, Math.min(step || 0, maxStep));
     state.step = stepIdx;
 
-    if (page === "exam") {
-      view.innerHTML = examHeaderHTML() + examPageHTML();
-      startTimer();
-      updateExamHud();
+    if (PAPERS[page]) {
+      view.innerHTML = examHeaderHTML() + examPageHTML(page);
+      startTimer(page);
+      updateExamHud(page);
     } else if (week && data) {
       view.innerHTML = weekPageHTML(week, data, stepIdx);
     } else if (week) {
@@ -738,7 +763,7 @@
       ? data
         ? `${weekCrumb(week)} · ${week.title} · Step ${stepIdx + 1}/${data.sections.length} — AI Trainer`
         : `${weekCrumb(week)} · ${week.title} — AI Trainer`
-      : "Sample paper — AI Trainer";
+      : `${PAPERS[page].title} — AI Trainer`;
     $("#rail").classList.remove("open");
   }
 
@@ -755,7 +780,7 @@
     const raw = (location.hash || "").replace(/^#\//, "");
     const parts = raw.split("/");
     const id = parts[0];
-    if (id === "exam") return { page: "exam", step: 0 };
+    if (PAPERS[id]) return { page: id, step: 0 };
     if (!WEEKS.some((w) => w.id === id)) return { page: "week1", step: 0 };
     const data = weekData(id);
     const max = data ? data.sections.length - 1 : 0;
@@ -835,7 +860,7 @@
       record(q, i, ok);
       const card = opt.closest(".q");
       card.outerHTML = questionHTML(q);
-      updateExamHud();
+      if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
     }
@@ -855,7 +880,7 @@
       record(q, val, ok);
       const card = input.closest(".q");
       card.outerHTML = questionHTML(q);
-      updateExamHud();
+      if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
     }
@@ -882,8 +907,8 @@
     if (e.target.id === "lbNext") lb.step(1);
     if (e.target.classList.contains("lightbox")) lb.close();
 
-    if (e.target.id === "gradeBtn") gradeExam();
-    if (e.target.id === "resetExam") resetExam();
+    if (e.target.id === "gradeBtn") gradeExam(state.page);
+    if (e.target.id === "resetExam") resetExam(state.page);
     if (e.target.id === "railToggle") $("#rail").classList.toggle("open");
   });
 
