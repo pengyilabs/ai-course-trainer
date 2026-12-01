@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
+<script>
+  /* Set the theme before first paint so a dark-mode reload does not flash white. */
+  try {
+    var saved = localStorage.getItem("ai-trainer.theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+  } catch (e) {}
+</script>
 </head>
 <body>
 
@@ -20,6 +28,10 @@
         <strong>Fundamentals</strong>
         <span>Course trainer</span>
       </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Light or dark">
+        <svg class="tw-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8 8 0 0 1 10.5 4a8.2 8.2 0 1 0 9.5 9.5z"/></svg>
+        <svg class="tw-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      </button>
     </div>
 
     <nav class="rail-nav" id="railNav" aria-label="Course weeks"></nav>
