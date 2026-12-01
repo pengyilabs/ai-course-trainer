@@ -166,6 +166,10 @@ window.WEEK2 = {
       id: "s3",
       num: "03",
       title: "BFS and DFS: two rules for taking from the frontier",
+      video: {
+        url: "https://www.youtube.com/shorts/D_jtANtO3Gk",
+        label: "Video explainer · breadth-first search",
+      },
       goal:
         "Apply BFS and DFS and say what each frontier rule buys — fewest steps for BFS, memory saving without optimality for DFS.",
       exam: "Paper C · I.2 + II.1 — BFS fewest moves; DFS not minimum total cost (4 marks)",
