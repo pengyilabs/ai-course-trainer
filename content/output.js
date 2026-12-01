@@ -6,6 +6,34 @@
    reproduced: edit, run, compare. */
 
 window.OUTPUT = {
+  "week1.s7": {
+    cmd: "python3 ai_week1_agent_project.py, then the same file with two edits",
+    src:
+`# 1. the file as it ships — no error
+step=00, state=State(row=0, col=0), action=down, next=State(row=1, col=0)
+step=01, state=State(row=1, col=0), action=down, next=State(row=2, col=0)
+step=02, state=State(row=2, col=0), action=down, next=State(row=3, col=0)
+step=03, state=State(row=3, col=0), action=down, next=State(row=4, col=0)
+step=04, state=State(row=4, col=0), action=right, next=State(row=4, col=1)
+step=05, state=State(row=4, col=1), action=right, next=State(row=4, col=2)
+step=06, state=State(row=4, col=2), action=right, next=State(row=4, col=3)
+step=07, state=State(row=4, col=3), action=right, next=State(row=4, col=4)
+Goal reached!
+Path: [State(row=0, col=0), State(row=1, col=0), ... , State(row=4, col=4)]
+
+# 2. edit line 29   goal      = State(0, 4)
+#    edit line 30   obstacles = {State(0, 1), State(1, 1)}
+Traceback (most recent call last):
+  File "ai_week1_agent_project.py", line 100, in <module>
+    run_episode()
+  File "ai_week1_agent_project.py", line 85, in run_episode
+    next_state = env.transition(state, action)
+  File "ai_week1_agent_project.py", line 39, in transition
+    dr, dc = ACTIONS[action]
+KeyError: 'Wait'`,
+    note:
+      `Block 1 is the whole point of the lesson: <b>the shipped file does not fail.</b> The bug only appears once the map has a cell where no neighbour is strictly closer — here the goal is in the top-right corner and the two cells to its left and below it are walls, so from (0,0) the agent finds nothing better, keeps <code>best_action = "Wait"</code>, and line 39 looks up a key that does not exist: <code>ACTIONS</code> holds <code>"wait"</code>, not <code>"Wait"</code>.`,
+  },
   "week2.s3": {
     cmd: "python3 ai_week2_search_csp_project.py  ·  BFS and DFS lines",
     src:
