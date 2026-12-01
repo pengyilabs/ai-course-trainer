@@ -329,6 +329,14 @@ window.CODEVIEW = {
     "src": "belief = query_safe_route({\"rain\": True})   # P(safe) from the network\neu_corridor = 0.62 * 10 + 0.38 * -4\neu_outdoor = 0.30 * 10 + 0.70 * -4\nprint(eu_corridor, eu_outdoor)                # 4.68, 0.2 - next week formalises this",
     "note": "Week 5 stops at probability; the utility arithmetic that follows is week 6's job."
   },
+  "week5.s8": {
+    "kind": "professor",
+    "file": "ai_week5_probability_bayes_project.py",
+    "from": 16,
+    "to": 40,
+    "src": "def bayes_rule(prior_rain, p_alarm_given_rain, p_alarm_given_no_rain):\n    \"\"\"Compute P(Rain | Alarm) from Bayes rule.\"\"\"\n    numerator = p_alarm_given_rain * prior_rain\n    denominator = numerator + p_alarm_given_no_rain * (1 - prior_rain)\n    return numerator / denominator\n\n\ndef simple_bayes_demo():\n    prior_rain = 0.30\n    # p_alarm_given_rain = 0.80\n    p_alarm_given_rain = 0.90\n    # p_alarm_given_no_rain = 0.15\n    p_alarm_given_no_rain = 0.35\n    posterior = bayes_rule(prior_rain, p_alarm_given_rain, p_alarm_given_no_rain)\n    print(\"P(Rain) =\", prior_rain)\n    print(\"P(Alarm | Rain) =\", p_alarm_given_rain)\n    print(\"P(Alarm | NotRain) =\", p_alarm_given_no_rain)\n    print(\"P(Rain | Alarm) =\", round(posterior, 3))\n\n\n# A tiny Bayesian network:\n# Rain -> WetRoad -> SlipRisk\n# Rain -> LowVisibility -> Delay\n# SlipRisk and Delay influence SafeRoute\nP_RAIN = {True: 0.55, False: 0.45}\n",
+    "note": "Two rain priors live in this file: <code>prior_rain = 0.30</code> on line 24 belongs to the Bayes demo, and <code>P_RAIN</code> on line 40 belongs to the network. Editing one does not edit the other, which is the first thing the sheet's code block runs into."
+  },
   "week6.s1": {
     "kind": "professor",
     "file": "ai_week6_decision_mdp_rl_project.py",
