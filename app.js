@@ -35,6 +35,8 @@
     examStart: {},
     codeOff: false,
     codeW: 500,
+    codeSize: 13,
+    wrap: false,
   };
 
   const PAPERS = {
@@ -67,6 +69,8 @@
 
   const CODE_KEY = "ai-trainer.code";
   const WIDTH_KEY = "ai-trainer.codew";
+  const SIZE_KEY = "ai-trainer.codesize";
+  const WRAP_KEY = "ai-trainer.wrap";
   const CODE_MIN = 300;
   const RAIL_W = 248;
   const LESSON_MIN = 360;
@@ -85,6 +89,9 @@
       state.codeOff = localStorage.getItem(CODE_KEY) === "off";
       const w = parseInt(localStorage.getItem(WIDTH_KEY) || "", 10);
       if (w) state.codeW = w;
+      const size = parseFloat(localStorage.getItem(SIZE_KEY) || "");
+      if (size) state.codeSize = size;
+      state.wrap = localStorage.getItem(WRAP_KEY) === "on";
     } catch (err) {
       state.answers = {};
     }
@@ -200,6 +207,17 @@
         : editorHTML(entry.src, entry.from || 1, "python");
 
     return `
+      <div class="codetools">
+        <button class="ct-btn" data-code-size="-1" title="Smaller code" aria-label="Smaller code">A−</button>
+        <button class="ct-btn" data-code-size="1" title="Larger code" aria-label="Larger code">A+</button>
+        <button class="ct-btn ct-wrap" data-code-wrap title="Wrap long lines"
+          aria-label="Wrap long lines" aria-pressed="${state.wrap ? "true" : "false"}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16"/><path d="M4 12h12a3 3 0 0 1 0 6h-4"/><path d="M9 15l-3 3 3 3"/>
+          </svg>
+        </button>
+      </div>
       <div class="codepanel ${entry.kind}">
         <div class="codepanel-head">
           <span class="tab">${esc(title)}</span>
@@ -972,6 +990,35 @@
     document.documentElement.style.setProperty("--codew", w + "px");
   }
 
+  function applyCodePrefs() {
+    document.documentElement.style.setProperty("--code-size", state.codeSize + "px");
+    document.documentElement.dataset.wrap = state.wrap ? "on" : "off";
+    document.querySelectorAll("[data-code-wrap]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", state.wrap ? "true" : "false");
+    });
+  }
+
+  function adjustCodeSize(dir) {
+    const next = Math.round(state.codeSize + dir);
+    state.codeSize = Math.min(20, Math.max(10, next));
+    applyCodePrefs();
+    try {
+      localStorage.setItem(SIZE_KEY, String(state.codeSize));
+    } catch (err) {
+      /* private mode: the size simply does not persist */
+    }
+  }
+
+  function toggleWrap() {
+    state.wrap = !state.wrap;
+    applyCodePrefs();
+    try {
+      localStorage.setItem(WRAP_KEY, state.wrap ? "on" : "off");
+    } catch (err) {
+      /* private mode: the choice simply does not persist */
+    }
+  }
+
   /* ---------------- theme ---------------- */
 
   function syncThemeButton() {
@@ -1055,6 +1102,17 @@
         /* private mode: the choice simply does not persist */
       }
       applyCodeVisibility();
+      return;
+    }
+
+    const sizeBtn = e.target.closest("[data-code-size]");
+    if (sizeBtn) {
+      adjustCodeSize(Number(sizeBtn.dataset.codeSize));
+      return;
+    }
+
+    if (e.target.closest("[data-code-wrap]")) {
+      toggleWrap();
       return;
     }
 
@@ -1176,6 +1234,7 @@
   load();
   syncThemeButton();
   applyCodeWidth(state.codeW);
+  applyCodePrefs();
   const boot = routeFromHash();
   render(boot.page, boot.step);
 })();

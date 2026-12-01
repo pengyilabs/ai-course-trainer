@@ -1711,3 +1711,61 @@ body.resizing { cursor: col-resize; }
 body.resizing * { user-select: none; }
 
 .app.no-code .splitter { display: none; }
+
+/* ---------- code text size and wrapping ---------- */
+
+:root { --code-size: 12.5px; }
+
+.codetools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.ct-btn {
+  height: 22px;
+  min-width: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ct-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ct-btn svg { width: 13px; height: 13px; }
+.ct-wrap { width: 24px; padding: 0; }
+.ct-wrap[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.editor { font-size: var(--code-size); }
+.codecard pre { font-size: var(--code-size); }
+.q-code pre { font-size: var(--code-size); }
+.codepanel .term { font-size: var(--code-size); }
+
+html[data-wrap="on"] .editor { grid-template-columns: minmax(0, 1fr); }
+html[data-wrap="on"] .editor .gutter { display: none; }
+html[data-wrap="on"] .editor .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+html[data-wrap="on"] .codecard pre,
+html[data-wrap="on"] .q-code pre,
+html[data-wrap="on"] .codepanel .term {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-theme="dark"] .ct-btn { background: #252526; border-color: #3c3c3c; color: #cccccc; }
+[data-theme="dark"] .ct-btn:hover { border-color: #4d6bfe; color: #8ba4ff; }
+[data-theme="dark"] .ct-wrap[aria-pressed="true"] { background: #4d6bfe; border-color: #4d6bfe; color: #fff; }
+
+.codecard pre code,
+.q-code pre code { font-size: inherit; }
