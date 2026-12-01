@@ -56,6 +56,9 @@
   const CODEREF = window.CODEREF || {};
   const CODEVIEW = window.CODEVIEW || {};
   const FILES = window.FILES || {};
+  /* Captured runs: the whole weekly script, and the V6 mission. */
+  const FILEOUT = window.FILEOUT || {};
+  const V6OUT = window.V6OUT || "";
 
   (function attachSources() {
     Object.keys(SOURCES).forEach((page) => {
@@ -230,6 +233,33 @@
       : editorHTML(entry.src, entry.from || 1, "python");
 
     const file = FILES[page];
+    const fileOut = FILEOUT[page];
+
+    /* Each panel carries the run that belongs to it: this step's lines, the
+       whole script, or the prototype. They are not interchangeable. */
+    const runBlock = (badge, meta, text, note) =>
+      text
+        ? `
+      <div class="codepanel run">
+        <div class="codepanel-head">
+          <span class="tab">Program output</span>
+          <span class="badge output">${badge}</span>
+        </div>
+        <div class="codepanel-meta">${meta}</div>
+        <pre class="term">${esc(text)}</pre>
+        ${note ? `<p class="codepanel-note">${note}</p>` : ""}
+      </div>`
+        : "";
+
+    const stepRun =
+      out && entry && entry.kind !== "output"
+        ? runBlock(
+            "This step's run",
+            esc(out.cmd || "copied from a real run"),
+            out.src,
+            out.note
+          )
+        : "";
 
     const protoHTML = proto
       ? `
@@ -241,7 +271,8 @@
         <div class="codepanel-meta">lines ${proto.from}–${proto.to}</div>
         ${editorHTML(proto.src, proto.from, "python")}
         <p class="codepanel-note">${proto.note}</p>
-      </div>`
+      </div>
+      ${runBlock("CampusAI V6 run", "the mission module, run end to end", V6OUT, "")}`
       : "";
 
     const fileHTML = file
@@ -253,7 +284,13 @@
         </div>
         <div class="codepanel-meta">${file.src.replace(/\s+$/, "").split("\n").length} lines · every line reference in the lesson lands here</div>
         ${editorHTML(file.src, 1, "python", true)}
-      </div>`
+      </div>
+      ${runBlock(
+        "Whole file run",
+        `python3 ${esc(file.file)} · ${String(fileOut || "").trim() ? String(fileOut).trim().split("\n").length + " lines of output" : "not captured"}`,
+        fileOut,
+        ""
+      )}`
       : "";
 
     const tabs = [];
@@ -280,18 +317,8 @@
         ? `<div class="codetab-panel" data-panel="${id}"${id === active ? "" : " hidden"}>${html}</div>`
         : "";
 
-    const outHTML = out
-      ? `
-      <div class="codepanel-heading">What the program prints</div>
-      <div class="codepanel run">
-        <div class="codepanel-head">
-          <span class="tab">${esc(out.cmd || "run output")}</span>
-          <span class="badge output">Run output</span>
-        </div>
-        <div class="codepanel-meta">copied from a real run</div>
-        <pre class="term">${esc(out.src)}</pre>
-        <p class="codepanel-note">${out.note || ""}</p>
-      </div>`
+    const outHTML = !entry && out
+      ? runBlock("Run output", esc(out.cmd || "copied from a real run"), out.src, out.note)
       : "";
 
     const mainHTML = entry
@@ -304,7 +331,8 @@
         <div class="codepanel-meta">${esc(meta)}</div>
         ${body}
         <p class="codepanel-note">${entry.note || ""}</p>
-      </div>`
+      </div>
+      ${stepRun}`
       : "";
 
     return `
