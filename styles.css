@@ -125,7 +125,9 @@ code { font-family: var(--mono); font-size: .88em; }
 }
 .rail-item:hover { background: #efe9dd; color: var(--ink); }
 .rail-item .n {
-  flex: 0 0 23px;
+  flex: 0 0 auto;
+  min-width: 23px;
+  white-space: nowrap;
   font-family: var(--mono);
   font-size: 8.5px;
   letter-spacing: .04em;
@@ -561,6 +563,46 @@ h1 {
 }
 .numeric-row.ok input { border-color: #2ea121; }
 .numeric-row.no input { border-color: #b42318; }
+
+/* where the answer comes from */
+
+.q-source {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.source-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.source-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.source-list a {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.45;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.source-list a:hover { border-bottom-color: currentColor; }
+.q-source .codecard { margin: 6px 0 6px; }
+.q-source .source-note {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  max-width: none;
+}
 
 .steps {
   margin: 12px 0 0;
