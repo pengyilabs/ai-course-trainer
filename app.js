@@ -459,8 +459,9 @@
      answers and grading are untouched. */
   const OPT_ORDER = {};
 
-  function orderOptions(q) {
+  function orderOptions(q, fixed) {
     const key = q.id || "";
+    if (fixed) return q.options.map((_, i) => i);
     if (OPT_ORDER[key]) return OPT_ORDER[key];
     const idx = q.options.map((_, i) => i);
     let seed = 2166136261;
@@ -510,7 +511,7 @@
         </div>`;
     } else {
       const letters = ["A", "B", "C", "D", "E"];
-      body += `<div class="options">${orderOptions(q)
+      body += `<div class="options">${orderOptions(q, opts && opts.fixed)
         .map((i, pos) => {
           const o = q.options[i];
           const cls = optionClass(q, i, ans);
@@ -788,6 +789,9 @@
 
   function examPageHTML(page) {
     const ex = PAPERS[page];
+    /* Paper C is quoted from the professor's paper, so its option order is the
+       paper's own order and is never shuffled. The trainer's sample paper is. */
+    const qopts = page === "paperc" ? { fixed: true } : undefined;
     const sections = ex.sections
       .map((sec) => {
         const n = sec.questions.length;
@@ -799,7 +803,7 @@
             </div>
             <p>${sec.blurb || ""}</p>
             <div class="parts">
-              ${sec.questions.map((q) => questionHTML(q)).join("")}
+              ${sec.questions.map((q) => questionHTML(q, qopts)).join("")}
             </div>
           </section>`;
       })
@@ -1469,7 +1473,10 @@
       const ok = !!q.options[i].correct;
       record(q, i, ok);
       const card = opt.closest(".q");
-      card.outerHTML = questionHTML(q);
+      card.outerHTML = questionHTML(
+        q,
+        PAPERS[state.page] && state.page === "paperc" ? { fixed: true } : undefined
+      );
       if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
@@ -1489,7 +1496,10 @@
       const ok = Math.abs(val - q.answer) <= (q.tol != null ? q.tol : 0.01);
       record(q, val, ok);
       const card = input.closest(".q");
-      card.outerHTML = questionHTML(q);
+      card.outerHTML = questionHTML(
+        q,
+        PAPERS[state.page] && state.page === "paperc" ? { fixed: true } : undefined
+      );
       if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
