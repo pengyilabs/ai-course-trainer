@@ -410,6 +410,10 @@ def dfs(start, goal):
       id: "s5",
       num: "05",
       title: "Heuristics and A*",
+      video: {
+        url: "https://www.youtube.com/watch?v=6TsL96NAZCo",
+        label: "Video explainer · A* and heuristics",
+      },
       goal:
         "Rank nodes by f(n) = g(n) + h(n) with an admissible h, and see why greedy's h alone is not enough.",
       exam: "Paper C · I.4 + II.2 + III.2 — meaning of g; h = 0 turns A* into UCS; compute f (10 marks)",
