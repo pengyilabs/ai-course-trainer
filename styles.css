@@ -1861,6 +1861,9 @@ html[data-wrap="on"] .codepanel .term {
     gap: 0;
   }
   .app.rail-collapsed .rail-item .ic svg { width: 17px; height: 17px; }
+
+  .app.rail-collapsed .prose-toggle { padding: 7px 0; justify-content: center; }
+  .app.rail-collapsed .prose-toggle .pt-label { display: none; }
 }
 
 [hidden] { display: none !important; }
@@ -2089,4 +2092,144 @@ body.locked { overflow: hidden; }
 @keyframes clflash {
   0% { background: var(--accent-2); color: #fff; }
   100% { background: var(--accent-wash); color: inherit; }
+}
+
+/* ---------- slides first: prose is opt-in ---------- */
+
+html[data-prose="off"] .prose { display: none; }
+
+.prose-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.prose-toggle:hover { background: var(--accent-wash); border-color: var(--accent-2); color: var(--accent); }
+.prose-toggle[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent-2);
+  color: var(--accent);
+}
+.prose-toggle svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.prose-toggle .pt-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-theme="dark"] .prose-toggle { background: #232323; border-color: #33363c; color: #b0b6c0; }
+[data-theme="dark"] .prose-toggle:hover,
+[data-theme="dark"] .prose-toggle[aria-pressed="true"] {
+  background: #1f2f46;
+  border-color: #3d5d8d;
+  color: #8fb7ff;
+}
+
+/* captions carry a link straight into the code column */
+
+.fc-cap { display: block; min-width: 0; }
+
+.slide-code {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  cursor: pointer;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--mono);
+}
+.slide-code:hover { text-decoration: underline; }
+.blog-figure .slide-code { margin-left: auto; font-size: 10.5px; }
+.slides figure .slide-code { display: inline-block; margin-top: 5px; font-size: 10px; }
+
+/* the list of code each step's slides are talking about */
+
+.slidecode {
+  max-width: 780px;
+  margin: 4px 0 26px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--paper-2);
+}
+.slidecode-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 7px;
+}
+.slidecode-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.slidecode-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.slidecode-item:hover { background: var(--accent-wash); }
+.slidecode-item .sc-name {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+.slidecode-item .sc-why {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.slidecode-item .sc-meta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .slidecode-item { grid-template-columns: minmax(0, 1fr); }
+  .slidecode-item .sc-meta { grid-column: 1; grid-row: auto; text-align: left; white-space: normal; }
+}
+.codetab-panel.flash-panel { animation: panelflash .9s ease; border-radius: 10px; }
+@keyframes panelflash {
+  0% { box-shadow: 0 0 0 2px var(--accent-2); }
+  100% { box-shadow: 0 0 0 2px transparent; }
 }

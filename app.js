@@ -40,6 +40,7 @@
     codeSize: 13,
     wrap: false,
     railOff: false,
+    prose: false,
     codeTab: "excerpt",
   };
 
@@ -78,6 +79,7 @@
   const WRAP_KEY = "ai-trainer.wrap";
   const RAIL_KEY = "ai-trainer.rail";
   const TAB_KEY = "ai-trainer.codetab";
+  const PROSE_KEY = "ai-trainer.prose";
   const CODE_MIN = 300;
   const RAIL_W = 248;
   const RAIL_COLLAPSED_W = 56;
@@ -101,6 +103,7 @@
       if (size) state.codeSize = size;
       state.wrap = localStorage.getItem(WRAP_KEY) === "on";
       state.railOff = localStorage.getItem(RAIL_KEY) === "off";
+      state.prose = localStorage.getItem(PROSE_KEY) === "on";
       const tab = localStorage.getItem(TAB_KEY);
       if (tab) state.codeTab = tab;
     } catch (err) {
@@ -363,6 +366,22 @@
     setTimeout(() => first.classList.remove("flash"), 900);
   }
 
+  /* A step whose code is not part of the professor's file still has a panel. */
+  function showCodePanel(id) {
+    const col = $("#codecol");
+    if (!col) return;
+    const panelId = id || "excerpt";
+    const panel = col.querySelector(`.codetab-panel[data-panel="${panelId}"]`);
+    const tab = col.querySelector(`[data-codetab="${panelId}"]`);
+    if (panel && tab) setCodeTab(panelId);
+    col.scrollTo({ top: 0, behavior: "smooth" });
+    if (!panel) return;
+    panel.classList.remove("flash-panel");
+    void panel.offsetWidth;
+    panel.classList.add("flash-panel");
+    setTimeout(() => panel.classList.remove("flash-panel"), 900);
+  }
+
   function linkLineRefs(html, page) {
     const file = FILES[page];
     if (!file) return html;
@@ -590,24 +609,169 @@
     return data.sections.length;
   }
 
-  function slideFigureHTML(deckIdx, s, cls) {
+  /* Prose is the part of a step that expands on a slide. Formulas, lists,
+     tables and the like stay visible: they are reference, not prose. */
+  function proseHTML(block, page) {
+    const s = String(block || "").trim();
+    if (/^<(p\s+class=|ul|ol|div|table|figure|blockquote)/i.test(s)) {
+      return linkLineRefs(s, page);
+    }
+    const body = s.replace(/^<p>\s*/i, "").replace(/<\/p>$/i, "");
+    return linkLineRefs(`<p class="prose">${body}</p>`, page);
+  }
+
+  /* The excerpt a step's slides are talking about, if the step has one. */
+  function codeTarget(page, sec) {
+    const entry = CODEVIEW[page + "." + sec.id];
+    if (!entry || entry.kind === "output") return null;
+    if (entry.from) return { from: entry.from, to: entry.to || entry.from };
+    return { panel: "excerpt" };
+  }
+
+  function slideFigureHTML(deckIdx, s, cls, target) {
+    const cap = esc(s.cap || "");
+    const jump = target
+      ? target.panel
+        ? ` data-codepanel="${target.panel}"`
+        : ` data-codeline="${target.from}"${
+            target.to !== target.from ? ` data-codeend="${target.to}"` : ""
+          }`
+      : "";
     return `
-      <figure class="${cls || "blog-figure"}" data-slide="${s.n}" data-cap="${esc(s.cap || "")}">
+      <figure class="${cls || "blog-figure"}" data-slide="${s.n}" data-cap="${cap}">
         <img src="slides/c${deckIdx}/s${String(s.n).padStart(2, "0")}.jpg"
-             alt="${esc(s.cap || "Lecture image")}" loading="lazy" />
-        <figcaption>${esc(s.cap || "")}</figcaption>
+             alt="${cap || "Lecture image"}" loading="lazy" />
+        <figcaption>
+          <span class="fc-cap">${cap}</span>
+          ${target ? `<button class="slide-code"${jump}>In code →</button>` : ""}
+        </figcaption>
       </figure>`;
   }
 
-  function flowHTML(sec, deckIdx, page) {
+  function flowHTML(sec, deckIdx, page, target) {
     return sec.flow
       .map((b) => {
-        if (b.slide != null) return slideFigureHTML(deckIdx, { n: b.slide, cap: b.cap });
-        const p = b.p || "";
-        const html = p.trim().startsWith("<") ? p : `<p>${p}</p>`;
-        return linkLineRefs(html, page);
+        if (b.slide != null) {
+          return slideFigureHTML(deckIdx, { n: b.slide, cap: b.cap }, "blog-figure", target);
+        }
+        return proseHTML(b.p, page);
       })
       .join("");
+  }
+
+  function defName(src) {
+    const m = String(src || "").match(/^\s*def\s+([A-Za-z_]\w*)/m);
+    return m ? m[1] : "";
+  }
+
+  /* Which function a line sits in, so a bare "line 201" can say what it is. */
+  function funcAt(page, line) {
+    const file = FILES[page];
+    if (!file) return "";
+    const lines = file.src.split("\n");
+    const start = Math.min(Number(line) || 0, lines.length) - 1;
+    for (let i = start; i >= 0; i--) {
+      const m = lines[i].match(/^\s*def\s+([A-Za-z_]\w*)/);
+      if (m) return m[1];
+    }
+    return "";
+  }
+
+  function gist(text) {
+    const plain = String(text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (plain.length <= 120) return plain;
+    return plain.slice(0, 120).replace(/\s+\S*$/, "") + "…";
+  }
+
+  /* What the slides of this step are talking about, as a list of code links. */
+  function slideCodeHTML(sec, page) {
+    const file = FILES[page];
+    const entry = CODEVIEW[page + "." + sec.id];
+    const proto = (window.PROTO || {})[page + "." + sec.id];
+    if (!file && !entry && !proto) return "";
+    const rows = [];
+    const seen = new Set();
+    const add = (from, to, name, meta, why) => {
+      const key = from + ":" + to;
+      if (seen.has(key) || rows.length >= 5) return;
+      seen.add(key);
+      rows.push({ from, to, name, meta, why });
+    };
+
+    if (entry && entry.kind !== "output") {
+      if (entry.from) {
+        const fn = defName(entry.src);
+        add(
+          entry.from,
+          entry.to || entry.from,
+          fn ? fn + "()" : "This step's code",
+          `${file ? file.file : entry.file || "script"} · lines ${entry.from}–${entry.to || entry.from}`,
+          gist(entry.note)
+        );
+      } else {
+        rows.push({
+          panel: "excerpt",
+          name: entry.title || "This step's code",
+          meta: "written for this trainer",
+          why: gist(entry.note),
+        });
+      }
+    }
+    if (proto && proto.from) {
+      const fn = defName(proto.src);
+      add(
+        proto.from,
+        proto.to || proto.from,
+        fn ? fn + "()" : "CampusAI V6 edition",
+        `${proto.file} · lines ${proto.from}–${proto.to || proto.from}`,
+        gist(proto.note)
+      );
+    }
+
+    const text = [
+      ...(sec.body || []),
+      ...(sec.flow || []).map((b) => b.p || ""),
+      ...(sec.keypoints || []),
+    ].join(" ");
+    const total = file ? file.src.split("\n").length : 0;
+    const re = /\blines? (\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?/g;
+    let m;
+    while (total && (m = re.exec(text)) !== null) {
+      const from = Number(m[1]);
+      const to = Number(m[2] || m[1]);
+      if (from > total || to > total) continue;
+      const fn = funcAt(page, from);
+      add(
+        from,
+        to,
+        fn ? "inside " + fn + "()" : "Referenced lines",
+        `${file.file} · line${to > from ? "s" : ""} ${from}${to > from ? "–" + to : ""}`,
+        "named in this step"
+      );
+    }
+
+    if (!rows.length) return "";
+    return `
+      <div class="slidecode">
+        <div class="slidecode-label">Code behind these slides</div>
+        <ul class="slidecode-list">
+          ${rows
+            .map((r) => {
+              const jump = r.panel
+                ? ` data-codepanel="${r.panel}"`
+                : ` data-codeline="${r.from}"${r.to !== r.from ? ` data-codeend="${r.to}"` : ""}`;
+              return `
+            <li>
+              <button class="slidecode-item"${jump}>
+                <span class="sc-name">${esc(r.name)}</span>
+                ${r.why ? `<span class="sc-why">${esc(r.why)}</span>` : ""}
+                <span class="sc-meta">${esc(r.meta)}</span>
+              </button>
+            </li>`;
+            })
+            .join("")}
+        </ul>
+      </div>`;
   }
 
   function youtubeId(url) {
@@ -666,16 +830,19 @@
 
   function sectionHTML(sec, deckIdx, page) {
     const hasFlow = Array.isArray(sec.flow) && sec.flow.length > 0;
+    const target = codeTarget(page, sec);
     const paras = hasFlow
       ? ""
-      : (sec.body || []).map((p) => (p.trim().startsWith("<") ? p : `<p>${p}</p>`)).join("");
+      : (sec.body || []).map((p) => proseHTML(p, page)).join("");
 
     const slides =
       hasFlow || !(sec.slides || []).length
         ? ""
         : `<div class="slides">${sec.slides
-            .map((s) => slideFigureHTML(deckIdx, s, "strip-figure"))
+            .map((s) => slideFigureHTML(deckIdx, s, "strip-figure", target))
             .join("")}</div>`;
+
+    const slideCode = slideCodeHTML(sec, page);
 
     const keypoints = sec.keypoints
       ? `<div class="keypoints"><h4>Keep these</h4><ul>${sec.keypoints
@@ -712,7 +879,8 @@
           </div>
         </div>
         ${videoHTML(sec)}
-        ${hasFlow ? flowHTML(sec, deckIdx, page) : paras + slides}
+        ${hasFlow ? flowHTML(sec, deckIdx, page, target) : paras + slides}
+        ${slideCode}
         ${keypoints}
         ${pointer}
         ${questions}
@@ -1283,6 +1451,30 @@
     applyRail();
   }
 
+  /* ---------------- written explanations on/off ---------------- */
+
+  function applyProse() {
+    document.documentElement.dataset.prose = state.prose ? "on" : "off";
+    const btn = $("#proseToggle");
+    if (!btn) return;
+    const label = state.prose ? "Hide explanations" : "Show explanations";
+    btn.setAttribute("aria-pressed", state.prose ? "true" : "false");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", state.prose ? "Hide the written explanations" : "Show the written explanations");
+    const span = btn.querySelector(".pt-label");
+    if (span) span.textContent = label;
+  }
+
+  function setProse(on) {
+    state.prose = on;
+    try {
+      localStorage.setItem(PROSE_KEY, on ? "on" : "off");
+    } catch (err) {
+      /* private mode: the choice simply does not persist */
+    }
+    applyProse();
+  }
+
   function applyCodeVisibility() {
     const codeCol = $("#codecol");
     if (!codeCol) return;
@@ -1411,6 +1603,16 @@
   /* ---------------- events ---------------- */
 
   document.addEventListener("click", (e) => {
+    const codeJump = e.target.closest("[data-codeline], [data-codepanel]");
+    if (codeJump) {
+      if (codeJump.dataset.codeline) {
+        jumpToLine(codeJump.dataset.codeline, codeJump.dataset.codeend);
+      } else {
+        showCodePanel(codeJump.dataset.codepanel);
+      }
+      return;
+    }
+
     const lineRef = e.target.closest(".lineref");
     if (lineRef) {
       jumpToLine(lineRef.dataset.line, lineRef.dataset.end);
@@ -1435,6 +1637,11 @@
 
     if (e.target.closest("#videoClose") || e.target.id === "videoBox") {
       closeVideo();
+      return;
+    }
+
+    if (e.target.closest("#proseToggle")) {
+      setProse(!state.prose);
       return;
     }
 
@@ -1595,6 +1802,7 @@
   syncThemeButton();
   applyCodeWidth(state.codeW);
   applyCodePrefs();
+  applyProse();
   const boot = routeFromHash();
   render(boot.page, boot.step);
 })();
