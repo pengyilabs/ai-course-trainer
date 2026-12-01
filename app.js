@@ -304,7 +304,7 @@
       : "";
 
     return `
-      <div class="codebar">
+      <div class="codebar${tabs.length > 1 ? "" : " solo"}">
         ${tabBar}
         <div class="codetools">
           <button class="ct-btn" data-code-size="-1" title="Smaller code" aria-label="Smaller code">A−</button>
