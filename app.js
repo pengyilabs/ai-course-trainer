@@ -44,6 +44,7 @@
      which excerpt of that week's project implements it. */
   const SOURCES = window.SOURCES || {};
   const CODEREF = window.CODEREF || {};
+  const CODEVIEW = window.CODEVIEW || {};
 
   (function attachSources() {
     Object.keys(SOURCES).forEach((page) => {
@@ -143,6 +144,58 @@
           <span class="lines">${esc(code.lines || "")}</span>
         </div>
         <pre><code>${highlight(code.src, lang)}</code></pre>
+      </div>`;
+  }
+
+  /* ---------------- code column ---------------- */
+
+  function editorHTML(src, start, lang) {
+    const lines = String(src).replace(/\s+$/, "").split("\n");
+    const nums = lines.map((_, i) => start + i).join("\n");
+    const code = lines.map((line) => highlight(line, lang || "python")).join("\n");
+    return `
+      <div class="editor">
+        <pre class="gutter" aria-hidden="true">${nums}</pre>
+        <pre class="code"><code>${code}</code></pre>
+      </div>`;
+  }
+
+  function codeColumnHTML(page) {
+    const data = weekData(page);
+    if (!data) return "";
+    const sec = data.sections[state.step];
+    const entry = CODEVIEW[page + "." + sec.id];
+    if (!entry) {
+      return `<div class="codepanel empty"><p>No code is attached to this step.</p></div>`;
+    }
+    const label =
+      entry.kind === "professor"
+        ? "Professor's script"
+        : entry.kind === "output"
+        ? "Program output"
+        : "Illustrative example";
+    const title =
+      entry.kind === "illustrative" ? entry.title : entry.file || "terminal";
+    const meta =
+      entry.kind === "professor"
+        ? `lines ${entry.from}–${entry.to}`
+        : entry.kind === "output"
+        ? "run output"
+        : "written for this trainer";
+    const body =
+      entry.kind === "output"
+        ? `<pre class="term">${esc(entry.src)}</pre>`
+        : editorHTML(entry.src, entry.from || 1, "python");
+
+    return `
+      <div class="codepanel ${entry.kind}">
+        <div class="codepanel-head">
+          <span class="tab">${esc(title)}</span>
+          <span class="badge ${entry.kind}">${label}</span>
+        </div>
+        <div class="codepanel-meta">${esc(meta)}</div>
+        ${body}
+        <p class="codepanel-note">${entry.note || ""}</p>
       </div>`;
   }
 
@@ -347,8 +400,6 @@
         </div>
         ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
         ${keypoints}
-        ${sec.code ? codeBlock(sec.code) : ""}
-        ${sec.code && sec.code.note ? `<p>${sec.code.note}</p>` : ""}
         ${questions}
       </section>`;
   }
@@ -809,6 +860,14 @@
       view.innerHTML = weekPageHTML(week, data, stepIdx);
     } else if (week) {
       view.innerHTML = placeholderHTML(week);
+    }
+
+    const codeCol = $("#codecol");
+    if (codeCol) {
+      const show = !!(week && data);
+      codeCol.hidden = !show;
+      codeCol.innerHTML = show ? codeColumnHTML(page) : "";
+      document.querySelector(".app").classList.toggle("no-code", !show);
     }
 
     buildRail();
