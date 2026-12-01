@@ -1,7 +1,9 @@
 (function () {
   "use strict";
 
-  const STORE_KEY = "ai-trainer.v1";
+  /* v2: numeric questions became pick-one, so a stored typed number can no
+     longer be read as an option index. Old answers are dropped once. */
+  const STORE_KEY = "ai-trainer.v2";
 
   /* The eight modules come from the Week 1 deck, slide 2 ("Main Course Line").
      Week 0 is optional preparation; Week 9 is the capstone that runs all eight. */
@@ -387,10 +389,44 @@
     return !!state.answers[q.id];
   }
 
+  /* Numeric questions are answered by picking, not typing: the exact value plus
+     three plausible near-misses derived from it. Paper C is exempt — its
+     calculation questions are the paper's own. */
+  const CHOICE_CACHE = {};
+
+  function numericChoices(q) {
+    if (CHOICE_CACHE[q.id]) return CHOICE_CACHE[q.id];
+    const a = Number(q.answer);
+    const decimals = (String(a).split(".")[1] || "").length;
+    const fmt = (v) => v.toFixed(decimals);
+    const out = [{ text: fmt(a), correct: true }];
+    const cands = Number.isInteger(a)
+      ? [a + 1, a - 1, a + 2, a * 2, a - 2, a + 3]
+      : [a * 1.15, a * 0.85, a * 1.3, a * 0.7, 1 - a, a + 1];
+    for (const v of cands) {
+      if (out.length === 4) break;
+      if (!Number.isFinite(v)) continue;
+      if (a >= 0 && v < 0) continue;
+      if (Math.abs(v - a) < 1e-9) continue;
+      const t = fmt(v);
+      if (out.some((o) => o.text === t)) continue;
+      out.push({ text: t, correct: false });
+    }
+    CHOICE_CACHE[q.id] = out;
+    return out;
+  }
+
+  function choicesFor(q) {
+    if (q.options) return q.options;
+    if (q.type === "numeric" && state.page !== "paperc") return numericChoices(q);
+    return null;
+  }
+
   function optionClass(q, i, ans) {
-    if (!ans || q.type === "numeric") return "";
+    const list = choicesFor(q);
+    if (!ans || !list) return "";
     if (ans.v !== i) return "";
-    return q.options[i].correct ? "right" : "picked-wrong";
+    return list[i].correct ? "right" : "picked-wrong";
   }
 
   function workingHTML(q) {
@@ -501,7 +537,8 @@
       body += `<div class="q-code"><pre><code>${highlight(snippet, "python")}</code></pre></div>`;
     }
 
-    if (q.type === "numeric") {
+    const list = choicesFor(q);
+    if (!list) {
       body += `
         <div class="numeric-row ${ans ? (ans.ok ? "ok" : "no") : ""}">
           <input type="text" inputmode="decimal" data-num="${q.id}"
@@ -513,14 +550,14 @@
         </div>`;
     } else {
       const letters = ["A", "B", "C", "D", "E"];
-      body += `<div class="options">${orderOptions(q, opts && opts.fixed)
+      body += `<div class="options">${orderOptions({ id: q.id, options: list }, opts && opts.fixed)
         .map((i, pos) => {
-          const o = q.options[i];
+          const o = list[i];
           const cls = optionClass(q, i, ans);
           return `
             <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}">
               <span class="letter">${letters[pos]}</span>
-              <span class="txt">${o.text}</span>
+              <span class="txt">${o.text}${q.unit ? ` <span class="unit">${esc(q.unit)}</span>` : ""}</span>
             </button>`;
         })
         .join("")}</div>`;
@@ -1472,7 +1509,7 @@
       const q = allQuestions(state.page).find((x) => x.id === qid);
       const i = Number(opt.dataset.i);
       if (!q) return;
-      const ok = !!q.options[i].correct;
+      const ok = !!choicesFor(q)[i].correct;
       record(q, i, ok);
       const card = opt.closest(".q");
       card.outerHTML = questionHTML(
