@@ -75,6 +75,7 @@
   const RAIL_KEY = "ai-trainer.rail";
   const CODE_MIN = 300;
   const RAIL_W = 248;
+  const RAIL_COLLAPSED_W = 56;
   const LESSON_MIN = 360;
   const SPLIT_W = 6;
 
@@ -974,14 +975,17 @@
     const app = document.querySelector(".app");
     if (!app) return;
     app.classList.toggle("rail-collapsed", state.railOff);
-    const expand = $("#railExpand");
-    if (expand) expand.hidden = !state.railOff;
     const collapse = $("#railCollapse");
-    if (collapse) collapse.setAttribute("aria-expanded", state.railOff ? "false" : "true");
+    if (collapse) {
+      collapse.setAttribute("aria-expanded", state.railOff ? "false" : "true");
+      const label = state.railOff ? "Expand the sidebar" : "Collapse the sidebar";
+      collapse.setAttribute("aria-label", label);
+      collapse.setAttribute("title", label);
+    }
     const tools = $("#mainTools");
     const week = WEEKS.find((w) => w.id === state.page);
     const isWeek = !!(week && weekData(state.page));
-    if (tools) tools.hidden = !isWeek && !state.railOff;
+    if (tools) tools.hidden = !isWeek;
   }
 
   function setRail(off) {
@@ -1010,7 +1014,7 @@
   }
 
   function clampWidth(w) {
-    const railW = state.railOff ? 0 : RAIL_W;
+    const railW = state.railOff ? RAIL_COLLAPSED_W : RAIL_W;
     const maxByWindow = window.innerWidth - railW - LESSON_MIN - SPLIT_W;
     return Math.max(CODE_MIN, Math.min(w, Math.min(900, maxByWindow)));
   }
@@ -1135,12 +1139,7 @@
     }
 
     if (e.target.closest("#railCollapse")) {
-      setRail(true);
-      return;
-    }
-
-    if (e.target.closest("#railExpand")) {
-      setRail(false);
+      setRail(!state.railOff);
       return;
     }
 
