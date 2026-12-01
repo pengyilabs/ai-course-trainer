@@ -301,6 +301,10 @@ def dfs(start, goal):
       id: "s4",
       num: "04",
       title: "UCS: when steps cost different amounts",
+      video: {
+        url: "https://www.youtube.com/watch?v=dRMvK76xQJI",
+        label: "Video explainer · uniform-cost search",
+      },
       goal:
         "Compute g(n) and expand the smallest accumulated cost first, as UCS must when roads cost different amounts.",
       exam: "Paper C · I.3 + III.1 — smallest g; three route costs and the UCS winner (9 marks)",
