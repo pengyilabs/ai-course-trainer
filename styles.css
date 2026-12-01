@@ -2002,3 +2002,52 @@ body.locked { overflow: hidden; }
   line-height: 1.4;
 }
 [data-theme="dark"] .hw-pointer { background: var(--paper-2); }
+
+/* ---- code column: tabs across excerpt / whole file / prototype ---- */
+.codetabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 10px;
+}
+.codetab {
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .01em;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.codetab:hover { color: var(--text); border-color: var(--accent-2); }
+.codetab.active {
+  color: var(--text);
+  border-color: var(--accent-2);
+  background: var(--accent-wash);
+}
+
+/* ---- a sentence that says "line 62" can show line 62 ---- */
+.lineref {
+  font: inherit;
+  font-size: inherit;
+  color: var(--accent-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.lineref:hover { text-decoration-style: solid; color: var(--accent); }
+.cl.marked {
+  background: var(--accent-wash);
+  box-shadow: -2px 0 0 var(--accent-2);
+}
+.cl.flash { animation: clflash .9s ease; }
+@keyframes clflash {
+  0% { background: var(--accent-2); color: #fff; }
+  100% { background: var(--accent-wash); color: inherit; }
+}

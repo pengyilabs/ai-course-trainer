@@ -38,6 +38,7 @@
     codeSize: 13,
     wrap: false,
     railOff: false,
+    codeTab: "excerpt",
   };
 
   const PAPERS = {
@@ -50,6 +51,7 @@
   const SOURCES = window.SOURCES || {};
   const CODEREF = window.CODEREF || {};
   const CODEVIEW = window.CODEVIEW || {};
+  const FILES = window.FILES || {};
 
   (function attachSources() {
     Object.keys(SOURCES).forEach((page) => {
@@ -73,6 +75,7 @@
   const SIZE_KEY = "ai-trainer.codesize";
   const WRAP_KEY = "ai-trainer.wrap";
   const RAIL_KEY = "ai-trainer.rail";
+  const TAB_KEY = "ai-trainer.codetab";
   const CODE_MIN = 300;
   const RAIL_W = 248;
   const RAIL_COLLAPSED_W = 56;
@@ -96,6 +99,8 @@
       if (size) state.codeSize = size;
       state.wrap = localStorage.getItem(WRAP_KEY) === "on";
       state.railOff = localStorage.getItem(RAIL_KEY) === "off";
+      const tab = localStorage.getItem(TAB_KEY);
+      if (tab) state.codeTab = tab;
     } catch (err) {
       state.answers = {};
     }
@@ -172,10 +177,15 @@
 
   /* ---------------- code column ---------------- */
 
-  function editorHTML(src, start, lang) {
+  function editorHTML(src, start, lang, anchored) {
     const lines = String(src).replace(/\s+$/, "").split("\n");
     const nums = lines.map((_, i) => start + i).join("\n");
-    const code = lines.map((line) => highlight(line, lang || "python")).join("\n");
+    const code = lines
+      .map((line, i) => {
+        const html = highlight(line, lang || "python");
+        return anchored ? `<span class="cl" data-n="${start + i}">${html}</span>` : html;
+      })
+      .join("\n");
     return `
       <div class="editor">
         <pre class="gutter" aria-hidden="true">${nums}</pre>
@@ -213,9 +223,10 @@
       ? `<pre class="term">${esc(entry.src)}</pre>`
       : editorHTML(entry.src, entry.from || 1, "python");
 
+    const file = FILES[page];
+
     const protoHTML = proto
       ? `
-      <div class="codepanel-heading">The same idea in the CampusAI V6 prototype</div>
       <div class="codepanel proto">
         <div class="codepanel-head">
           <span class="tab">${esc(proto.file)}</span>
@@ -226,6 +237,42 @@
         <p class="codepanel-note">${proto.note}</p>
       </div>`
       : "";
+
+    const fileHTML = file
+      ? `
+      <div class="codepanel file">
+        <div class="codepanel-head">
+          <span class="tab">${esc(file.file)}</span>
+          <span class="badge professor">Whole file</span>
+        </div>
+        <div class="codepanel-meta">${file.src.replace(/\s+$/, "").split("\n").length} lines · every line reference in the lesson lands here</div>
+        ${editorHTML(file.src, 1, "python", true)}
+      </div>`
+      : "";
+
+    const tabs = [];
+    if (entry) tabs.push({ id: "excerpt", label: "This step's lines" });
+    if (file) tabs.push({ id: "file", label: "Whole file" });
+    if (proto) tabs.push({ id: "v6", label: "CampusAI V6" });
+    const active = tabs.some((t) => t.id === state.codeTab)
+      ? state.codeTab
+      : (tabs[0] || {}).id;
+
+    const tabBar =
+      tabs.length > 1
+        ? `<div class="codetabs" role="tablist">${tabs
+            .map(
+              (t) =>
+                `<button class="codetab${t.id === active ? " active" : ""}" role="tab"
+                  aria-selected="${t.id === active}" data-codetab="${t.id}">${esc(t.label)}</button>`
+            )
+            .join("")}</div>`
+        : "";
+
+    const panel = (id, html) =>
+      html
+        ? `<div class="codetab-panel" data-panel="${id}"${id === active ? "" : " hidden"}>${html}</div>`
+        : "";
 
     const outHTML = out
       ? `
@@ -266,9 +313,60 @@
           </svg>
         </button>
       </div>
-      ${mainHTML}
-      ${outHTML}
-      ${protoHTML}`;
+      ${tabBar}
+      ${panel("excerpt", mainHTML)}
+      ${panel("file", fileHTML)}
+      ${panel("v6", protoHTML)}
+      ${outHTML}`;
+  }
+
+  function setCodeTab(id) {
+    state.codeTab = id;
+    try {
+      localStorage.setItem(TAB_KEY, id);
+    } catch (err) {
+      /* private mode: the choice simply does not persist */
+    }
+    document.querySelectorAll(".codetab").forEach((b) => {
+      const on = b.dataset.codetab === id;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".codetab-panel").forEach((p) => {
+      p.hidden = p.dataset.panel !== id;
+    });
+  }
+
+  /* A sentence that says "line 62" should be able to show line 62. */
+  function jumpToLine(line, end) {
+    const from = Number(line);
+    const to = Number(end || line);
+    if (!from) return;
+    const col = $("#codecol");
+    if (!col || !col.querySelector('[data-panel="file"]')) return;
+    setCodeTab("file");
+    col.querySelectorAll(".cl.marked").forEach((el) => el.classList.remove("marked"));
+    let first = null;
+    for (let n = from; n <= to; n++) {
+      const el = col.querySelector(`.cl[data-n="${n}"]`);
+      if (!el) continue;
+      el.classList.add("marked");
+      if (!first) first = el;
+    }
+    if (!first) return;
+    first.scrollIntoView({ block: "center", behavior: "smooth" });
+    first.classList.add("flash");
+    setTimeout(() => first.classList.remove("flash"), 900);
+  }
+
+  function linkLineRefs(html, page) {
+    const file = FILES[page];
+    if (!file) return html;
+    const total = file.src.split("\n").length;
+    return html.replace(/\blines? (\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?/g, (m, a, b) => {
+      if (Number(a) > total || (b && Number(b) > total)) return m;
+      return `<button class="lineref" data-line="${a}"${b ? ` data-end="${b}"` : ""}>${m}</button>`;
+    });
   }
 
   /* ---------------- question engine ---------------- */
@@ -425,12 +523,13 @@
       </figure>`;
   }
 
-  function flowHTML(sec, deckIdx) {
+  function flowHTML(sec, deckIdx, page) {
     return sec.flow
       .map((b) => {
         if (b.slide != null) return slideFigureHTML(deckIdx, { n: b.slide, cap: b.cap });
         const p = b.p || "";
-        return p.trim().startsWith("<") ? p : `<p>${p}</p>`;
+        const html = p.trim().startsWith("<") ? p : `<p>${p}</p>`;
+        return linkLineRefs(html, page);
       })
       .join("");
   }
@@ -504,7 +603,7 @@
 
     const keypoints = sec.keypoints
       ? `<div class="keypoints"><h4>Keep these</h4><ul>${sec.keypoints
-          .map((k) => `<li>${k}</li>`)
+          .map((k) => `<li>${linkLineRefs(k, page)}</li>`)
           .join("")}</ul></div>`
       : "";
 
@@ -537,7 +636,7 @@
           </div>
         </div>
         ${videoHTML(sec)}
-        ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
+        ${hasFlow ? flowHTML(sec, deckIdx, page) : paras + slides}
         ${keypoints}
         ${pointer}
         ${questions}
@@ -1233,6 +1332,18 @@
   /* ---------------- events ---------------- */
 
   document.addEventListener("click", (e) => {
+    const lineRef = e.target.closest(".lineref");
+    if (lineRef) {
+      jumpToLine(lineRef.dataset.line, lineRef.dataset.end);
+      return;
+    }
+
+    const codeTab = e.target.closest("[data-codetab]");
+    if (codeTab) {
+      setCodeTab(codeTab.dataset.codetab);
+      return;
+    }
+
     const videoBtn = e.target.closest("[data-video]");
     if (videoBtn) {
       openVideo(
