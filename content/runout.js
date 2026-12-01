@@ -11,4 +11,4 @@ window.FILEOUT = {
   "week8": "1. Natural language command\nTask(intent='deliver', item='textbook', pickup='Library', dropoff='Engineering Building', room='202')\n\n2. Robot selection\nchosen robot: R1 cost: 2.6\n\n3. Multi-robot assignment\nassignment: (1, 0, 2) total cost: 13\n\n4. Safety and ethics audit\n{'pedestrian_safety': True, 'privacy': True, 'fairness': True, 'human_oversight': True, 'approved': True}\n\n5. Final action\nR1 starts delivery: textbook -> Engineering Building, room=202"
 };
 
-window.V6OUT = "success: True steps: 16 replans: 1\nCSP: {'dropoff': ('D', 1), 'pickup': ('D', 0), 'escort': ('S', 0)} Minimax priority: D\ntrace: /Users/robmoya/Desktop/AI_course/Chapter 9/CampusAI_V6/trace_v6.json";
+window.V6OUT = "success: True steps: 16 replans: 1\nCSP: {'dropoff': ('D', 1), 'pickup': ('D', 0), 'escort': ('S', 0)} Minimax priority: D\ntrace: trace_v6.json";
