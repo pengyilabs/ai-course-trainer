@@ -10,7 +10,7 @@ window.EXAM = {
   durationMin: 120,
   total: 100,
   intro:
-    "This paper follows the real Paper C blueprint exactly: ten multiple-choice items, five true/false items that need a written reason, five calculation questions, three code-reading questions and two integrated questions. Answer in the boxes, then press “Grade my paper” to see how many you got right. Click any option to read its reasoning.",
+    "This paper was written for this trainer, from the course slides and the weekly projects — it is a lookalike of Paper C, not a paper the professor issued. It follows the real blueprint exactly: ten multiple-choice items, five true/false items that need a written reason, five calculation questions, three code-reading questions and two integrated questions. Every number was recomputed from the course code. Answer in the boxes, then press “Grade my paper” to see how many you got right. Click any option to read its reasoning.",
   sections: [
     {
       roman: "I",
