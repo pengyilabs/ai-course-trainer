@@ -28,18 +28,18 @@ window.CODEVIEW = {
   "week1.s1": {
     "kind": "professor",
     "file": "ai_week1_agent_project.py",
-    "from": 77,
-    "to": 98,
-    "src": "def run_episode(max_steps=20):\n    env = CampusEnvironment()\n    state = env.start\n    path = [state]\n\n    for step in range(max_steps):\n        percept = env.percept(state)\n        action = simple_goal_agent(percept, env)\n        next_state = env.transition(state, action)\n        print(f\"step={step:02d}, state={state}, action={action}, next={next_state}\")\n        if next_state == state:\n            print(\"The agent is stuck. A smarter search algorithm is needed.\")\n            break\n        state = next_state\n        path.append(state)\n        if state == env.goal:\n            print(\"Goal reached!\")\n            break\n\n    print(\"Path:\", path)\n\n",
+    "from": 71,
+    "to": 90,
+    "src": "def run_episode(max_steps=20):\n    env = CampusEnvironment()\n    state = env.start\n    path = [state]\n\n    for step in range(max_steps):\n        percept = env.percept(state)\n        action = simple_goal_agent(percept, env)\n        next_state = env.transition(state, action)\n        print(f\"step={step:02d}, state={state}, action={action}, next={next_state}\")\n        if next_state == state:\n            print(\"The agent is stuck. A smarter search algorithm is needed.\")\n            break\n        state = next_state\n        path.append(state)\n        if state == env.goal:\n            print(\"Goal reached!\")\n            break\n\n    print(\"Path:\", path)\n",
     "note": "The project's whole loop: percept in, action out, environment moves, stop when stuck."
   },
   "week1.s2": {
     "kind": "professor",
     "file": "ai_week1_agent_project.py",
-    "from": 24,
-    "to": 52,
-    "src": "class CampusEnvironment:\n    def __init__(self):\n        self.rows = 5\n        self.cols = 5\n        self.start = State(0, 0)\n        self.goal = State(4, 4)\n        # self.obstacles = {State(1, 1), State(2, 1), State(3, 3)}\n        self.obstacles = {State(0, 1), State(2, 1), State(2, 2), State(3,3), State(2,4), State(0,3), State(1,3)}\n\n\n    def valid(self, state):\n        inside = 0 <= state.row < self.rows and 0 <= state.col < self.cols\n        return inside and state not in self.obstacles\n\n    def transition(self, state, action):\n        dr, dc = ACTIONS[action]\n        next_state = State(state.row + dr, state.col + dc)\n        if self.valid(next_state):\n            return next_state\n        return state\n\n    def percept(self, state):\n        return {\n            \"position\": state,\n            \"goal\": self.goal,\n            \"obstacles\": self.obstacles,\n        }\n\n",
-    "note": "The environment class is where percept, transition and goals actually live."
+    "from": 23,
+    "to": 48,
+    "src": "class CampusEnvironment:\n    def __init__(self):\n        self.rows = 5\n        self.cols = 5\n        self.start = State(0, 0)\n        self.goal = State(4, 4)\n        self.obstacles = {State(1, 1), State(2, 1)}\n\n\n    def valid(self, state):\n        inside = 0 <= state.row < self.rows and 0 <= state.col < self.cols\n        return inside and state not in self.obstacles\n\n    def transition(self, state, action):\n        dr, dc = ACTIONS[action]\n        next_state = State(state.row + dr, state.col + dc)\n        if self.valid(next_state):\n            return next_state\n        return state\n\n    def percept(self, state):\n        return {\n            \"position\": state,\n            \"goal\": self.goal,\n            \"obstacles\": self.obstacles,\n        }\n",
+    "note": "The environment class is where percept, transition and goals actually live — one 5×5 grid, one start, one goal, two walls."
   },
   "week1.s3": {
     "kind": "illustrative",
@@ -62,18 +62,18 @@ window.CODEVIEW = {
   "week1.s6": {
     "kind": "professor",
     "file": "ai_week1_agent_project.py",
-    "from": 10,
-    "to": 14,
-    "src": "class State:\n    row: int\n    col: int\n\n",
-    "note": "The project's State is the problem representation: position, carrying, battery."
+    "from": 9,
+    "to": 12,
+    "src": "@dataclass(frozen=True)\nclass State:\n    row: int\n    col: int\n",
+    "note": "The project's State is the problem representation: two integers that together name a cell."
   },
   "week1.s7": {
     "kind": "professor",
     "file": "ai_week1_agent_project.py",
-    "from": 57,
-    "to": 76,
-    "src": "def simple_goal_agent(percept, env):\n    \"\"\"Choose the action that seems to get closer to the goal.\"\"\"\n    state = percept[\"position\"]\n    goal = percept[\"goal\"]\n    # best_action = None\n    best_action = \"Wait\"\n    # best_score = 10**9\n    best_score = manhattan(state, goal)\n\n    for action in ACTIONS:\n        if action == \"wait\":\n            continue\n        next_state = env.transition(state, action)\n        score = manhattan(next_state, goal)\n        if score < best_score:\n            best_score = score\n            best_action = action\n    return best_action\n\n",
-    "note": "The greedy agent in full: one if/elif, no memory, and the dead end that motivates search."
+    "from": 55,
+    "to": 68,
+    "src": "def simple_goal_agent(percept, env):\n    \"\"\"Choose the action that seems to get closer to the goal.\"\"\"\n    state = percept[\"position\"]\n    goal = percept[\"goal\"]\n    best_action = None\n    best_score = 10**9\n\n    for action in ACTIONS:\n        next_state = env.transition(state, action)\n        score = manhattan(next_state, goal)\n        if score < best_score:\n            best_score = score\n            best_action = action\n    return best_action\n",
+    "note": "The greedy agent in full: a 10⁹ sentinel, four candidates, no memory, and the dead end that motivates search."
   },
   "week2.s1": {
     "kind": "professor",
