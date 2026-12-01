@@ -33,6 +33,7 @@
     step: 0,
     answers: {},
     examStart: {},
+    codeOff: false,
   };
 
   const PAPERS = {
@@ -63,6 +64,8 @@
 
   /* ---------------- storage ---------------- */
 
+  const CODE_KEY = "ai-trainer.code";
+
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -73,6 +76,7 @@
           : raw.examStart
           ? { exam: raw.examStart }
           : {};
+      state.codeOff = localStorage.getItem(CODE_KEY) === "off";
     } catch (err) {
       state.answers = {};
     }
@@ -862,13 +866,7 @@
       view.innerHTML = placeholderHTML(week);
     }
 
-    const codeCol = $("#codecol");
-    if (codeCol) {
-      const show = !!(week && data);
-      codeCol.hidden = !show;
-      codeCol.innerHTML = show ? codeColumnHTML(page) : "";
-      document.querySelector(".app").classList.toggle("no-code", !show);
-    }
+    applyCodeVisibility();
 
     buildRail();
     updateRailProgress();
@@ -930,6 +928,30 @@
     },
   };
 
+  /* ---------------- code column visibility ---------------- */
+
+  function syncCodeButton() {
+    const btn = $("#codeToggle");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", state.codeOff ? "false" : "true");
+    btn.setAttribute("title", state.codeOff ? "Show the code column" : "Hide the code column");
+    btn.setAttribute(
+      "aria-label",
+      state.codeOff ? "Show the code column" : "Hide the code column"
+    );
+  }
+
+  function applyCodeVisibility() {
+    const codeCol = $("#codecol");
+    if (!codeCol) return;
+    const week = WEEKS.find((w) => w.id === state.page);
+    const show = !!(week && weekData(state.page)) && !state.codeOff;
+    codeCol.hidden = !show;
+    codeCol.innerHTML = show ? codeColumnHTML(state.page) : "";
+    document.querySelector(".app").classList.toggle("no-code", !show);
+    syncCodeButton();
+  }
+
   /* ---------------- theme ---------------- */
 
   function syncThemeButton() {
@@ -955,6 +977,17 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("#themeToggle")) {
       setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      return;
+    }
+
+    if (e.target.closest("#codeToggle")) {
+      state.codeOff = !state.codeOff;
+      try {
+        localStorage.setItem(CODE_KEY, state.codeOff ? "off" : "on");
+      } catch (err) {
+        /* private mode: the choice simply does not persist */
+      }
+      applyCodeVisibility();
       return;
     }
 
