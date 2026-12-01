@@ -15,6 +15,13 @@
     document.documentElement.dataset.theme =
       localStorage.getItem("ai-trainer.theme.v2") || "dark";
   } catch (e) {}
+  /* Slides first: the written explanations start hidden unless asked for. */
+  try {
+    document.documentElement.dataset.prose =
+      localStorage.getItem("ai-trainer.prose") === "on" ? "on" : "off";
+  } catch (e) {
+    document.documentElement.dataset.prose = "off";
+  }
 </script>
 </head>
 <body>
@@ -35,6 +42,15 @@
         <svg class="tw-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
       </button>
     </div>
+
+    <button class="prose-toggle" id="proseToggle" aria-pressed="false"
+      title="Show the written explanations" aria-label="Show the written explanations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 11h16M4 16h10"/>
+      </svg>
+      <span class="pt-label">Show explanations</span>
+    </button>
 
     <nav class="rail-nav" id="railNav" aria-label="Course weeks"></nav>
   </aside>
