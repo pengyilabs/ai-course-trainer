@@ -516,7 +516,7 @@ ACTIONS = {
       flow: [
         { p: `The file builds the week's vocabulary directly. Lines 9–12 define a frozen <code>State</code>; lines 15–21 the <code>ACTIONS</code> deltas.` },
         { slide: 25, cap: "Python: states and actions as data" },
-        { p: `Lines 24–31 define the <code>CampusEnvironment</code>, which owns the 5×5 size, <code>start = State(0, 0)</code>, <code>goal = State(4, 4)</code> and an obstacle set. Line 31 is the live obstacle list — <code>{(0,1), (2,1), (2,2), (3,3), (2,4), (0,3), (1,3)}</code>, seven cells, leaving 18 of the 25 cells passable. Line 30 is the commented-out three-obstacle version; the two lines are meant to be swapped while you experiment.` },
+        { p: `Lines 24–31 define the <code>CampusEnvironment</code>, which owns the 5×5 size, <code>start = State(0, 0)</code>, <code>goal = State(4, 4)</code> and an obstacle set. Lines 30–31 hold two versions of that set — a three-obstacle one (<code>{(1,1), (2,1), (3,3)}</code>) and a seven-obstacle one (<code>{(0,1), (2,1), (2,2), (3,3), (2,4), (0,3), (1,3)}</code>) — with the <code>#</code> in front of whichever one you are not using. Swapping that <code>#</code> is the first experiment the class asks for, and it changes how much of the 5×5 grid stays passable.` },
         { slide: 26, cap: "Python: the environment class" },
         { p: `<code>valid</code> (34–36) checks inside-the-grid and not-an-obstacle, <code>transition</code> (38–43) applies a delta and refuses illegal moves, and <code>percept</code> (45–50) returns position, goal and obstacles.` },
         { slide: 27, cap: "Python: percepts and transitions" },
@@ -524,7 +524,7 @@ ACTIONS = {
         { slide: 28, cap: "Python: a minimal goal-based agent" },
         { p: `With the shipped obstacle layout the run succeeds. It prints <code>step=00</code> to <code>step=07</code>, moving down four times from (0,0) to (4,0) and then right four times to the goal (4,4), and stops with “Goal reached!”. Eight moves, nine states in the path list. The order comes from the dictionary: <code>up, down, left, wait, right</code>, and from the strict <code>score &lt; best_score</code> comparison, so ties go to the action that appears first and an equal-scoring move is never taken.` },
         { slide: 29, cap: "Python: run one task" },
-        { p: `The failure appears as soon as the map forces a detour. <b>Manhattan distance ignores obstacles</b>: it counts rows and columns, not walls. Put the robot in a cell where the only way to the goal starts by moving <i>away</i> from it — say a 5×5 grid with the goal at (0,4) and obstacles at (0,1) and (1,1) — and every legal neighbour is at the same or greater distance. No candidate satisfies <code>score &lt; best_score</code>, <code>best_action</code> keeps its initial value, and the function returns <code>"Wait"</code>. The main loop then calls <code>env.transition(state, "Wait")</code>, line 39 evaluates <code>ACTIONS["Wait"]</code>, and Python raises <code>KeyError: 'Wait'</code>. Verified by running the file's own functions on that map: the first agent call returns <code>'Wait'</code> and the transition raises immediately.` },
+        { p: `<b>The failure does not happen on the shipped map.</b> Running <code>python ai_week1_agent_project.py</code> unchanged prints eight <code>step=</code> lines and ends with “Goal reached!” — the robot walks down four cells and right four, exactly the Manhattan distance. So the lecture's claim about a crash has to be <i>reproduced</i>, not observed, and the after-class exercise is where you do it. Two edits are enough: set <code>self.goal = State(0, 4)</code> on line 29 and <code>self.obstacles = {State(0, 1), State(1, 1)}</code> on line 30. Now the goal sits in the top-right corner with walls to its left and below it, and from the start cell <code>(0,0)</code> every legal neighbour is at the same or greater distance: <code>up</code> is outside the grid, <code>right</code> is a wall, <code>down</code> increases the distance from 4 to 5, and <code>left</code> leaves the grid. <code>best_score</code> starts at 4, no candidate satisfies <code>score &lt; best_score</code>, so the initial value survives and the function returns the string <code>"Wait"</code>. The loop then calls <code>env.transition(state, "Wait")</code> on line 85, <code>ACTIONS["Wait"]</code> on line 39 finds no such key, and the program stops with <code>KeyError: 'Wait'</code> — before printing a single step, because the crash happens on the first iteration.` },
         { p: `The vocabulary is then checked with four multiple-choice questions, on the agent concept, the P of PEAS, <code>Result(s,a)</code> and the reflex agent's weakness.` },
         { slide: 31, cap: "In-class QR quiz" },
         { p: `The after-class exercise is to run <code>ai_week1_agent_project.py</code>, watch each step's state, action and <code>next_state</code>, then change one small part.` },
@@ -538,7 +538,8 @@ ACTIONS = {
       ],
       keypoints: [
         `<b>Worked agent vs file:</b> the file seeds <code>best_action = "Wait"</code>, seeds the score with the current distance, and skips <code>wait</code> in the loop.`,
-        `<b>A chosen action always changes the cell</b> (strictly smaller Manhattan distance), so line 87's stuck message is effectively dead code; the real failure is <code>KeyError: 'Wait'</code> at line 39.`,
+        `<b>The shipped map never fails</b> — it reaches the goal in eight moves, so the crash has to be reproduced with a map that has a local minimum.`,
+        `<b>A chosen action always changes the cell</b> (strictly smaller Manhattan distance), so line 87's stuck message is effectively dead code; the real failure is <code>KeyError: 'Wait'</code> — raised on line 39, called from line 85.`,
         `<b>Local minimum:</b> no neighbour is strictly closer, because Manhattan distance counts cells, not walls.`,
         `<b>Greedy has no memory and no look-ahead</b> — the reflex-agent criticism, seen in code.`,
         `<b>Week 2's answer</b>: expand the state space systematically instead of scoring one step.`,
@@ -630,7 +631,7 @@ ACTIONS = {
               why: `Manhattan distance is never negative, and the function has no notion of direction or history. It only compares four scores.`,
             },
           ],
-          explain: `This is the exact failure: greedy descent has no move that improves, so it falls back to a value that is not an action. The program stops with a <code>KeyError</code> rather than exploring.`,
+          explain: `This is the exact failure: greedy descent has no move that improves, so it falls back to a value that is not an action. The program stops with a <code>KeyError</code> rather than exploring. To see it, edit two lines first — <code>goal = State(0, 4)</code> and <code>obstacles = {State(0, 1), State(1, 1)}</code>; on the shipped map the agent always finds an improving move, so the bug stays hidden.`,
         },
         {
           id: "w1.q12",
