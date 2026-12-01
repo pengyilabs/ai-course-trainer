@@ -229,7 +229,7 @@
     const body = !entry
       ? ""
       : entry.kind === "output"
-      ? `<pre class="term">${esc(entry.src)}</pre>`
+      ? editorHTML(entry.src, 1, "text")
       : editorHTML(entry.src, entry.from || 1, "python");
 
     const file = FILES[page];
@@ -246,7 +246,7 @@
           <span class="badge output">${badge}</span>
         </div>
         <div class="codepanel-meta">${meta}</div>
-        <pre class="term">${esc(text)}</pre>
+        ${editorHTML(text, 1, "text")}
         ${note ? `<p class="codepanel-note">${note}</p>` : ""}
       </div>`
         : "";

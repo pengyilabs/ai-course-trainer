@@ -1780,6 +1780,11 @@ html[data-wrap="on"] .codepanel .term {
   word-break: break-word;
 }
 
+/* a run keeps its line numbers even when wrapping: a long path wraps under
+   its own number instead of looking like a new line of output */
+html[data-wrap="on"] .codepanel.run .editor { grid-template-columns: auto minmax(0, 1fr); }
+html[data-wrap="on"] .codepanel.run .editor .gutter { display: block; }
+
 [data-theme="dark"] .ct-btn { background: #252526; border-color: #3c3c3c; color: #cccccc; }
 [data-theme="dark"] .ct-btn:hover { border-color: #4d6bfe; color: #8ba4ff; }
 [data-theme="dark"] .ct-wrap[aria-pressed="true"] { background: #4d6bfe; border-color: #4d6bfe; color: #fff; }
