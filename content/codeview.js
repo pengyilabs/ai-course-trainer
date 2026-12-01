@@ -397,6 +397,14 @@ window.CODEVIEW = {
     "src": "import random\n\ndef epsilon_greedy(Q, state, actions, epsilon=0.1):\n    if random.random() < epsilon:\n        return random.choice(actions)                  # explore\n    return max(actions, key=lambda a: Q.get((state, a), 0.0))   # exploit",
     "note": "The demo uses this rule inside its episode loop; pulled out here so you can see the trade-off."
   },
+  "week6.s9": {
+    "kind": "professor",
+    "file": "ai_week6_decision_mdp_rl_project.py",
+    "from": 15,
+    "to": 40,
+    "src": "def route_decision_demo():\n    # states: success, delay, failure\n    # U = [10, 3, -20]\n    U = [10, 3, -50]\n    # Raising the failure cost to −50 lowers all three EUs, widens the gap, Safe C is still best\n    routes = {\n        \"Fast A\":     [0.68, 0.20, 0.12],\n        \"Balanced B\": [0.78, 0.15, 0.07],\n        \"Safe C\":     [0.84, 0.12, 0.04],\n    }\n    print(\"Expected utility of route options:\")\n    for name, probs in routes.items():\n        eu = expected_utility(probs, U)\n        print(f\"{name:10s}: EU = {eu:.2f}\")\n\n\nclass GridMDP:\n    def __init__(self, rows=5, cols=5, gamma=0.9):\n        self.rows = rows\n        self.cols = cols\n        self.gamma = gamma\n        self.start = (4, 0)\n        self.goal = (0, 4)\n        # self.obstacles = {(2, 1), (2, 2), (3, 1)}\n        self.obstacles = {(1, 2), (2, 2), (3, 2)} #added obstacles\n        self.actions = [(-1,0), (1,0), (0,-1), (0,1)]\n",
+    "note": "Both sheet-2 knobs live here: the failure utility on line 18 and the obstacle set on lines 38-39, where the old set is still sitting in a comment. Note that line 18 is already −50 — the file ships with sheet 2's first edit applied, and its comment says so."
+  },
   "week7.s1": {
     "kind": "professor",
     "file": "ai_week7_neural_networks.py",

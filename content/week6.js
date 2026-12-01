@@ -9,7 +9,7 @@ window.WEEK6 = {
   date: "Class of 14 October",
   tagline:
     "Week 5 gave the robot a probability. This week it has to turn that probability into an action — and then learn the right actions from experience.",
-  chips: ["35 professor slides", "8 steps", "20 checks", "1 Python project"],
+  chips: ["35 professor slides", "9 steps", "28 checks", "1 Python project"],
   // The outcomes are stated up front ("Turn risk probabilities into decisions / Learn utility,
   // expected utility, and MDPs / Learn policies with value iteration and Q-learning"), restated under
   // "Remember these 6 ideas", and summarised as probability → decision → learning.
@@ -113,6 +113,12 @@ window.WEEK6 = {
         `<b>Utilities are a design choice, not a fact.</b> A hospital delivery and a pizza delivery may price failure very differently.`,
         `<b>Changing U changes the decision;</b> changing nothing but the probability model usually changes it too — both are inputs.`,
       ],
+      pointer: {
+        step: 8,
+        tag: "Homework",
+        title: "Chapter 6, bullets 1 and 2 start here",
+        text: "The run prints 1.40 / 4.75 / 6.76 against a utility vector that is already −50, not −20.",
+      },
       code: {
         file: "ai_week6_decision_mdp_rl_project.py",
         lines: "lines 10–28",
@@ -547,6 +553,12 @@ def route_decision_demo():
         `<b>Policy extraction is one extra line:</b> <code>argmax</code> over the action scores instead of <code>max</code> over them.`,
         `<b>Read a policy grid cell by cell:</b> every arrow is one action, <code>G</code> is the goal, <code>#</code> is an obstacle.`,
       ],
+      pointer: {
+        step: 8,
+        tag: "Homework",
+        title: "Chapter 6, bullet 3 reads this grid",
+        text: "21 arrows, three obstacles and one goal — and only four arrows move when the obstacles do.",
+      },
       code: {
         file: "ai_week6_decision_mdp_rl_project.py",
         lines: "lines 79–89",
@@ -659,6 +671,12 @@ def route_decision_demo():
         `<b>Model-free:</b> you do not know them, so you learn from interaction (Q-learning).`,
         `<b>Q-update method marks: target → error → new value.</b> α multiplies the whole bracket, never just the reward.`,
       ],
+      pointer: {
+        step: 8,
+        tag: "Homework",
+        title: "Chapter 6, bullet 4 watches this curve",
+        text: "140 episodes per run: early ones average about −10, the last twenty about +8, best 8.60.",
+      },
       code: {
         file: "ai_week6_decision_mdp_rl_project.py",
         lines: "lines 107–137",
@@ -841,6 +859,261 @@ def route_decision_demo():
             },
           ],
           explain: `Exploration is how the agent discovers; exploitation is how it cashes in. ε-decay is the standard schedule for doing the first, then the second.`,
+        },
+      ],
+    },
+
+    {
+      id: "s9",
+      num: "09",
+      title: "Chapter 6 homework — utilities, policies and the reward curve",
+      goal:
+        "Do the Chapter 6 homework the way the sheets ask: run the project, compare the three routes' expected utility, read the value-iteration policy and the Q-learning curve — then change the failure utility, the discount and the obstacles, and say which of the three actually moves a decision.",
+      exam: "Lab report · the same three edits are the exam's favourite \"what would change the policy\" question",
+      slides: [],
+      flow: [
+        { p: `Chapter 6 is one project file and two short sheets. <b>Sheet 1</b> asks you to run <code>ai_week6_decision_mdp_rl_project.py</code>, compare the expected utility of the three routes, view the value-iteration policy, and view the Q-learning reward curve. <b>Sheet 2</b> gives three edits — failure utility −20 → −50, discount γ 0.9 → 0.5, move the obstacles — and one question: does the policy change?` },
+        { p: `Run it before anything else, and read line 18 while you are there: the file ships with <code>U = [10, 3, -50]</code>. The professor's starting point of −20 is sitting one line above it as a comment, so <b>half of sheet 2 is already applied</b>. The run prints 1.40 / 4.75 / 6.76, which is the −50 answer; with −20 the same lines would read 5.00 / 6.85 / 7.96. Same winner, different margins.` },
+        { p: `That is the first observation to write down: raising the failure cost from −20 to −50 takes 3.6 points off Fast A and 1.2 off Safe C, so the gap widens from 0.96 to 2.01 while the choice stays <b>Safe C</b>. Expected utility punishes failure in proportion to how much failure probability each route carries — 0.12, 0.07, 0.04 — and that proportion is what a bigger penalty amplifies.` },
+        { p: `The policy grid is a 5×5 picture with 21 arrows, three <code>#</code> cells in column 2 and one <code>G</code>. Read it from the start at the bottom-left: the obstacle column splits the board, so the robot walks right along the bottom row before turning up. Every arrow is an <code>argmax</code> over four one-step look-aheads with <code>r + γV(s′)</code>, which is exactly the same score value iteration maximised one step earlier.` },
+        { p: `The Q-learning curve is the only part the program does not print — it calls <code>plt.show()</code>. To quote it, capture the <code>rewards</code> list and seed <code>np.random</code>: over 140 episodes the first twenty average about <b>−10</b> (step costs and −5 obstacle bumps), the last twenty about <b>+7.6</b>, and the best episode reaches <b>8.60</b> against a theoretical 10. Without a seed every run draws a different curve, which is itself worth a sentence in the report.` },
+        { p: `Now sheet 2's three edits, all measured. <b>Failure utility</b> −20: numbers change, winner does not. <b>Discount</b> 0.5 instead of 0.9: <b>not one arrow changes</b> — 0 of 21 cells — because the shortest way around the obstacle column is also the cheapest under a myopic discount; note too that <code>q_learning_demo</code> already runs at γ = 0.5 while value iteration runs at 0.9. <b>Obstacles</b> moved to the commented original set <code>{(2,1),(2,2),(3,1)}</code>: <b>4 of 21 arrows change</b>.` },
+        { p: `So the answer to “does the policy change?” is a ranking, not a yes: obstacles change it, discount does not, and utility changes the numbers it is computed from. Obstacles alter the transition structure, which is what a policy is a function of; the discount only reweights the future, and on this grid no cell's best action flips because of it.` },
+      ],
+      keypoints: [
+        `<b>The file ships at −50, not −20:</b> 1.40 / 4.75 / 6.76 is already sheet 2's first edit applied.`,
+        `<b>Safe C wins under both utility vectors</b>; the margin widens from 0.96 to 2.01.`,
+        `<b>21 arrows</b> in the policy grid: 25 cells minus 3 obstacles minus the goal.`,
+        `<b>γ 0.9 → 0.5 changes 0 of 21 arrows</b> on this map, and Q-learning already uses 0.5.`,
+        `<b>Moving the obstacles changes 4 of 21 arrows</b> — transitions beat discount.`,
+        `<b>The reward curve is plotted, not printed:</b> capture it and seed the RNG before quoting numbers.`,
+      ],
+      questions: [
+        {
+          id: "w6.h1",
+          tag: "Sheet 1 · run",
+          type: "numeric",
+          marks: 2,
+          prompt: `Bullet 1: run the file unchanged. What expected utility does it print for <b>Safe C</b>?`,
+          answer: 6.76,
+          tol: 0.02,
+          unit: "EU",
+          steps: [
+            "Safe C = [0.84, 0.12, 0.04] with U = [10, 3, -50].",
+            "0.84 × 10 = 8.40; 0.12 × 3 = 0.36; 0.04 × (−50) = −2.00.",
+            "8.40 + 0.36 − 2.00 = 6.76.",
+          ],
+          explain: `If you computed 7.96 you used −20 for failure — that is the professor's starting vector, still visible as a comment on line 17. Check which line is live before you check your arithmetic.`,
+        },
+        {
+          id: "w6.h2",
+          tag: "Sheet 1 · compare",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 2: compare the expected utility of the three routes. Which comparison is correct for the run you just did?`,
+          options: [
+            {
+              text: `Safe C 6.76 > Balanced B 4.75 > Fast A 1.40, a margin of 2.01 over B and 5.36 over A.`,
+              correct: true,
+              why: `Correct, and the ordering follows both the success and the failure probabilities: C is best on both, so it wins under any utility with a negative failure term.`,
+            },
+            {
+              text: `Safe C 7.96 > Balanced B 6.85 > Fast A 5.00.`,
+              correct: false,
+              why: `Those are the −20 numbers. The live line is −50, so every route loses more points the more failure probability it carries.`,
+            },
+            {
+              text: `Fast A wins, because it is the fastest option.`,
+              correct: false,
+              why: `Speed is not in the utility vector at all. Only success, delay and failure outcomes are scored.`,
+            },
+            {
+              text: `Balanced B is a tie with Safe C at 4.75.`,
+              correct: false,
+              why: `4.75 is B's value alone; C is 6.76. There is no tie anywhere in the table.`,
+            },
+          ],
+          explain: `In the report, give the ordering and the margin. The margin is what makes the next bullet visible: a bigger failure penalty does not change the winner here, it just separates the routes further.`,
+        },
+        {
+          id: "w6.h3",
+          tag: "Sheet 1 · compare",
+          type: "mcq",
+          marks: 2,
+          prompt: `Why does raising the failure utility from −20 to −50 widen the gap between the routes instead of closing it?`,
+          options: [
+            {
+              text: `Each route carries a different failure probability (0.12, 0.07, 0.04), so a bigger penalty subtracts more from the riskiest route — 3.6 from A, 2.1 from B, 1.2 from C.`,
+              correct: true,
+              why: `Correct. Expected utility is a weighted sum, so the penalty is multiplied by each route's own failure mass. The same change is not the same loss.`,
+            },
+            {
+              text: `Because the utilities are normalised, and a larger penalty rescales all three.`,
+              correct: false,
+              why: `Nothing normalises the utility vector; the components keep their own magnitudes.`,
+            },
+            {
+              text: `Because the probabilities also change when the utility changes.`,
+              correct: false,
+              why: `The probability rows are literals in the <code>routes</code> dictionary and are untouched. Utility and probability are separate inputs.`,
+            },
+            {
+              text: `Because −50 makes failure impossible, so it stops contributing.`,
+              correct: false,
+              why: `A larger penalty contributes <i>more</i> negative value, not less: 0.12 × −50 is −6.0 against 0.12 × −20 = −2.4.`,
+            },
+          ],
+          explain: `This is the exam sentence: “the penalty is weighted by each option's own failure probability, so a uniform increase in the failure cost is not a uniform change in EU.” It generalises to every decision-network question in the paper.`,
+        },
+        {
+          id: "w6.h4",
+          tag: "Sheet 1 · policy",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 3: view the value-iteration policy. From the start cell (4, 0) — bottom-left — what does the grid say, and why?`,
+          options: [
+            {
+              text: `The arrow is <b>right</b>: the obstacle column at c = 2 blocks the direct route up, so the robot walks along the bottom row, then turns up on the far side.`,
+              correct: true,
+              why: `Correct. The bottom row reads → → → →, and the only cell in it with a choice is (4, 2), which points right because going up is impossible.`,
+            },
+            {
+              text: `The arrow is <b>up</b>, because up reduces the row index towards the goal at (0, 4).`,
+              correct: false,
+              why: `Up is blocked one cell later at (3, 2)… and the value of bumping into an obstacle (−5) makes the right-hand detour cheaper.`,
+            },
+            {
+              text: `There is no arrow at (4, 0), because the start cell has no action.`,
+              correct: false,
+              why: `Only the goal and the obstacles are excluded from the policy. The start is an ordinary state with four scored actions.`,
+            },
+            {
+              text: `The arrow is <b>left</b>, because the wall pushes the robot away.`,
+              correct: false,
+              why: `(4, −1) is off the grid; the clamp in <code>move()</code> would keep the robot in place at cost −0.2. That is never optimal here.`,
+            },
+          ],
+          explain: `The policy is a picture of the grid's topology, not of the goal direction: obstacles reshape which move is best. Keep that in mind for sheet 2, where moving the obstacles changes four arrows precisely because it changes the topology.`,
+        },
+        {
+          id: "w6.h5",
+          tag: "Sheet 1 · curve",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 4: view the Q-learning reward curve (140 episodes, α = 0.1, γ = 0.5, ε from 0.4 decaying). What shape does it have?`,
+          options: [
+            {
+              text: `It starts negative — early episodes average about −10 — then climbs and flattens near +8, with the best episodes at 8.60 rather than 10.`,
+              correct: true,
+              why: `Correct. Seeding the RNG gives first-20 means of −9.8 to −10.8 and last-20 means of 7.6 to 8.6 across seeds; without a seed the curve changes shape every run.`,
+            },
+            {
+              text: `It starts near 10 and decreases as ε decays.`,
+              correct: false,
+              why: `A reward curve that starts optimal and degrades would mean the agent is forgetting, not learning. Early episodes are unskilled: random moves, step costs and obstacle bumps.`,
+            },
+            {
+              text: `It is a straight line, because α is constant.`,
+              correct: false,
+              why: `α constant does not make learning linear; Q values start at zero and the policy changes as ε decays. The curve is noisy and rises.`,
+            },
+            {
+              text: `It reaches exactly 10 in every episode, because the goal gives +10.`,
+              correct: false,
+              why: `The +10 is a one-off terminal reward, and it is reduced by every −0.2 step on the way. Best observed total is 8.60, not 10.`,
+            },
+          ],
+          explain: `In the report, note that the program plots this rather than printing it. Capturing <code>rewards</code> and seeding <code>np.random</code> is the only way to quote numbers that a reader can reproduce.`,
+        },
+        {
+          id: "w6.h6",
+          tag: "Sheet 2 · utility",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, edit 1: failure utility −20 → −50. You change line 18 to −20 and run. What happens?`,
+          options: [
+            {
+              text: `The three EUs become 5.00 / 6.85 / 7.96 and Safe C still wins; the policy grid is unchanged, because the grid comes from the MDP, not from the route utilities.`,
+              correct: true,
+              why: `Correct on both counts: the route utilities feed only <code>route_decision_demo</code>, while the policy is built from the grid's rewards of +10, −5 and −0.2.`,
+            },
+            {
+              text: `The EUs become 5.00 / 6.85 / 7.96 and Fast A becomes optimal.`,
+              correct: false,
+              why: `A rises the most in absolute terms, but from the lowest base: 5.00 is still below C's 7.96.`,
+            },
+            {
+              text: `Nothing changes, because the shipped file already uses −50.`,
+              correct: false,
+              why: `Changing it <i>to</i> −20 does change the printed EUs; what is already true is the reverse direction — the file already contains the −50 version of the edit.`,
+            },
+            {
+              text: `The policy grid changes in four cells, matching the new utility.`,
+              correct: false,
+              why: `The grid MDP never reads <code>U</code>. Its rewards are hard-coded in <code>move()</code>.`,
+            },
+          ],
+          explain: `The clean way to say it: the two halves of the file are independent, and the route utilities are a three-outcome decision, not a grid reward. Editing them moves three printed lines and nothing else.`,
+        },
+        {
+          id: "w6.h7",
+          tag: "Sheet 2 · discount",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, edit 2: discount γ 0.9 → 0.5. You set <code>GridMDP(gamma=0.5)</code> and rerun value iteration. What does the policy look like?`,
+          options: [
+            {
+              text: `Identical — 0 of 21 arrows change. A myopic agent still routes around the obstacle column, because that detour is also the shortest way to the goal.`,
+              correct: true,
+              why: `Correct, and worth pairing with the detail that <code>q_learning_demo</code> already uses γ = 0.5, so the learning half of the file has been running myopically all along.`,
+            },
+            {
+              text: `Every arrow reverses, because a smaller γ reduces the value of the goal.`,
+              correct: false,
+              why: `A smaller γ reduces distant values in absolute terms, but the ranking of actions in each cell is unchanged on this grid.`,
+            },
+            {
+              text: `Four arrows change — the same four that move when the obstacles move.`,
+              correct: false,
+              why: `Those four come from the obstacle set. The discount produced no change at all.`,
+            },
+            {
+              text: `The policy becomes empty, because γ = 0.5 breaks convergence.`,
+              correct: false,
+              why: `Value iteration converges for any γ < 1; 0.5 converges faster than 0.9, if anything.`,
+            },
+          ],
+          explain: `The honest answer to “does the policy change?” is “not for this edit”. Saying so — with the count of changed cells — is stronger than a vague claim that γ matters, and it is exactly the kind of measured answer the report marks.`,
+        },
+        {
+          id: "w6.h8",
+          tag: "Sheet 2 · obstacles",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, edit 3: move the obstacles. You swap line 39 for the commented set <code>{(2, 1), (2, 2), (3, 1)}</code> and rerun. What is the result?`,
+          options: [
+            {
+              text: `4 of the 21 arrows change: the bottom row loses its forced detour, the obstacle mass moves off the c = 2 column, and the cells beside the new block re-aim.`,
+              correct: true,
+              why: `Correct, and it makes the ranking of sheet 2 clear: obstacles change the transition structure, which is what a policy is a function of, so they change arrows where a discount change does not.`,
+            },
+            {
+              text: `Nothing changes, because the obstacles are still three cells.`,
+              correct: false,
+              why: `The count is irrelevant; the positions decide which moves are blocked. Four arrows move.`,
+            },
+            {
+              text: `All 21 arrows change, because the whole grid is re-solved.`,
+              correct: false,
+              why: `The grid is re-solved, but most cells keep the same best action — the change is local to the cells near the new block.`,
+            },
+            {
+              text: `The program crashes, because the obstacle set must be a frozenset.`,
+              correct: false,
+              why: `A plain set works for membership tests; <code>self.obstacles</code> is only read with <code>in</code>.`,
+            },
+          ],
+          explain: `Combine the three edits in one sentence for the report: “utility changes the numbers, discount changes nothing, obstacles change four of twenty-one arrows” — and add that γ = 0.5 plus moved obstacles still equals the moved-obstacle grid, so the two effects do not interact here.`,
         },
       ],
     },
