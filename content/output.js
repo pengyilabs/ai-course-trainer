@@ -418,4 +418,93 @@ Safe C    : EU = 7.96        # still Safe C
     note:
       `Two edits, two different answers. The failure utility changes the <i>numbers</i> but not the choice; the discount changes neither the numbers printed nor a single arrow; moving the obstacles changes four arrows. That ranking — obstacles beat discount — is the observation sheet 2 is asking for.`,
   },
+  "week7.s2": {
+    cmd: "python3 ai_week7_neural_networks.py  ·  the shipped default is model = \"linear\"",
+    src:
+`epoch=   0, loss=0.3760, acc=0.623
+epoch= 300, loss=0.1888, acc=0.682
+epoch= 600, loss=0.1888, acc=0.682
+epoch= 900, loss=0.1888, acc=0.682
+epoch=1200, loss=0.1888, acc=0.682`,
+    note:
+      `This is the whole output of a plain run: <b>the file ships with <code>model = "linear"</code></b>, so the network is never trained until you change line 182. The loss here is mean squared error on a 0/1 target, which is why 0.1888 cannot be compared with the cross-entropy numbers on the next steps. Accuracy stops moving at 0.682 — a straight line has run out of things to learn.`,
+  },
+
+  "week7.s4": {
+    cmd: "python3 ai_week7_neural_networks.py with model = \"logistic\"",
+    src:
+`epoch=   0, loss=0.6894, acc=0.577
+epoch= 300, loss=0.5577, acc=0.682
+epoch= 600, loss=0.5576, acc=0.682
+epoch= 900, loss=0.5576, acc=0.682
+epoch=1200, loss=0.5576, acc=0.682`,
+    note:
+      `Same 0.682 accuracy as the linear model, different loss scale — 0.5576 of cross-entropy against 0.1888 of squared error. The two are not comparable numbers; what matches is the ceiling. A sigmoid still draws one straight boundary, so it can only match the linear model's accuracy, not beat it.`,
+  },
+
+  "week7.s5": {
+    cmd: "python3 ai_week7_neural_networks.py with model = \"mlp\"",
+    src:
+`epoch=   0, loss=0.6592, acc=0.586
+epoch= 300, loss=0.5092, acc=0.768
+epoch= 600, loss=0.4404, acc=0.823
+epoch= 900, loss=0.4062, acc=0.845
+epoch=1200, loss=0.3906, acc=0.855
+
+final loss=0.3829, accuracy=0.850`,
+    note:
+      `Eight hidden units, and accuracy climbs past the straight-line ceiling: 0.682 → 0.850. The last line is not printed by the file — it is the final loss and accuracy after all 1500 epochs, since the loop only prints every 300th one. Compare this 0.3829 with the logistic 0.5576: <i>those</i> two are on the same scale, and the gap is the hidden layer.`,
+  },
+
+  "week7.s8": {
+    cmd: "the same file, one edit at a time",
+    src:
+`# 1. shipped default: model = "linear"
+epoch=   0, loss=0.3760, acc=0.623
+epoch= 300, loss=0.1888, acc=0.682
+...
+# final: loss=0.1888, accuracy=0.682
+
+# 2. model = "logistic"
+epoch=   0, loss=0.6894, acc=0.577
+epoch= 300, loss=0.5577, acc=0.682
+...
+# final: loss=0.5576, accuracy=0.682
+
+# 3. model = "mlp"
+epoch=   0, loss=0.6592, acc=0.586
+epoch= 300, loss=0.5092, acc=0.768
+epoch= 600, loss=0.4404, acc=0.823
+epoch= 900, loss=0.4062, acc=0.845
+epoch=1200, loss=0.3906, acc=0.855
+# final: loss=0.3829, accuracy=0.850
+
+# 4. mlp, hidden=8  -> unchanged (8 is already the default)
+# 5. mlp, lr=0.06
+epoch= 300, loss=0.5308, acc=0.755
+epoch=1200, loss=0.4062, acc=0.845
+# final: loss=0.3934, accuracy=0.850
+
+# 6. mlp, epochs=1200
+epoch=   0, loss=0.6592, acc=0.586
+epoch= 300, loss=0.5092, acc=0.768
+epoch= 600, loss=0.4404, acc=0.823
+epoch= 900, loss=0.4062, acc=0.845
+# no epoch=1200 line: the loop stops at 1199
+# final: loss=0.3907, accuracy=0.855
+
+# 7. mlp, seed=7
+epoch=   0, loss=0.5699, acc=0.750
+epoch= 300, loss=0.4293, acc=0.795
+epoch= 600, loss=0.4122, acc=0.827
+epoch= 900, loss=0.4033, acc=0.850
+epoch=1200, loss=0.3974, acc=0.855
+# final: loss=0.3930, accuracy=0.864
+
+# 8. mlp, hidden=4 and hidden=16
+hidden=4   final accuracy=0.855, loss=0.3941
+hidden=16  final accuracy=0.855, loss=0.3759`,
+    note:
+      `Three models, one string apart. <b>Accuracy</b> separates them (0.682, 0.682, 0.850); <b>loss</b> does not, because the linear model reports squared error and the other two report cross-entropy. And on sheet 2's four suggestions, only two do anything: <code>hidden = 8</code> is already the default, and <code>epochs = 1200</code> simply removes the last printed line.`,
+  },
 };
