@@ -397,6 +397,60 @@
       .join("");
   }
 
+  function youtubeId(url) {
+    const m = String(url || "").match(
+      /(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/
+    );
+    return m ? m[1] : "";
+  }
+
+  function videoHTML(sec) {
+    const list = sec.videos || (sec.video ? [sec.video] : []);
+    return list
+      .map((v) => {
+        const id = youtubeId(v.url);
+        if (!id) return "";
+        const vertical = /\/shorts\//.test(v.url) ? "1" : "0";
+        const label = v.label || "Video explainer";
+        return `
+          <button class="video-card" data-video="${id}" data-vertical="${vertical}"
+            data-video-title="${esc(label)}">
+            <span class="vc-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </span>
+            <span class="vc-text">
+              <b>${esc(label)}</b>
+              <span>External video · opens over the lesson</span>
+            </span>
+          </button>`;
+      })
+      .join("");
+  }
+
+  function openVideo(id, vertical, label) {
+    const box = $("#videoBox");
+    const frame = $("#videoFrame");
+    if (!box || !frame) return;
+    frame.className = "vb-frame " + (vertical ? "vertical" : "horizontal");
+    frame.innerHTML = `<iframe
+      src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1"
+      title="${esc(label || "Video")}"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen></iframe>`;
+    $("#videoTitle").textContent = label || "";
+    box.hidden = false;
+    document.body.classList.add("locked");
+  }
+
+  function closeVideo() {
+    const box = $("#videoBox");
+    if (!box || box.hidden) return;
+    box.hidden = true;
+    $("#videoFrame").innerHTML = "";
+    document.body.classList.remove("locked");
+  }
+
   function sectionHTML(sec, deckIdx) {
     const hasFlow = Array.isArray(sec.flow) && sec.flow.length > 0;
     const paras = hasFlow
@@ -432,6 +486,7 @@
             ${sec.exam ? `<span class="exam-ref">${sec.exam}</span>` : ""}
           </div>
         </div>
+        ${videoHTML(sec)}
         ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
         ${keypoints}
         ${questions}
@@ -879,6 +934,7 @@
 
   function render(page, step) {
     clearInterval(window.__examTick);
+    closeVideo();
     state.page = page;
     const week = WEEKS.find((w) => w.id === page);
     const data = weekData(page);
@@ -1111,6 +1167,10 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeVideo();
+  });
+
+  document.addEventListener("keydown", (e) => {
     if (!e.target.closest("#splitter")) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
@@ -1122,6 +1182,21 @@
   /* ---------------- events ---------------- */
 
   document.addEventListener("click", (e) => {
+    const videoBtn = e.target.closest("[data-video]");
+    if (videoBtn) {
+      openVideo(
+        videoBtn.dataset.video,
+        videoBtn.dataset.vertical === "1",
+        videoBtn.dataset.videoTitle
+      );
+      return;
+    }
+
+    if (e.target.closest("#videoClose") || e.target.id === "videoBox") {
+      closeVideo();
+      return;
+    }
+
     if (e.target.closest("#themeToggle")) {
       setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
       return;

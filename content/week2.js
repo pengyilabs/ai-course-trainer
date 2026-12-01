@@ -576,6 +576,10 @@ def dfs(start, goal):
       id: "s7",
       num: "07",
       title: "CSP: variables, domains, constraints",
+      video: {
+        url: "https://www.youtube.com/watch?v=_e64FiDWvqs",
+        label: "Video explainer · constraint satisfaction",
+      },
       goal:
         "Model time windows, capacity and conflicts as a CSP and trace backtracking with MRV to a schedule.",
       slides: [
