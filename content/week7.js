@@ -10,7 +10,7 @@ window.WEEK7 = {
   date: "",
   tagline:
     "Weeks 1–6 wrote the rules by hand. This week the rules come out of the delivery records: predict, measure the loss, and let the gradient move the parameters.",
-  chips: ["36 professor slides", "7 steps", "14 checks", "1 Python project"],
+  chips: ["36 professor slides", "8 steps", "22 checks", "1 Python project"],
   objectives: [
     "Predict delivery time and risk from historical data.",
     "Understand parameter updates in supervised learning.",
@@ -196,6 +196,12 @@ window.WEEK7 = {
           explain: `The third record dominates: one large miss (0.9160) is twenty-five times the smallest square (0.0036). Over all 220 records the same epoch gives 0.3760, which is the number the program prints.`,
         },
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Chapter 7, bullets 1 and 2 start here",
+        text: "The file ships with model = \"linear\": loss 0.1888 of squared error, accuracy 0.682.",
+      },
     },
 
     {
@@ -430,6 +436,12 @@ if epoch % 300 == 0:
           explain: `Recall counts the high-risk cases you actually detected. A model that labels every route safe is 100% accurate on a mostly-safe dataset and detects nothing, which is why precision, recall and the confusion matrix are introduced.`,
         },
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Chapter 7, bullet 3 compares this model with the network",
+        text: "Logistic regression prints acc=0.682 — the same ceiling as the linear model, and 17 points below the MLP.",
+      },
     },
 
     {
@@ -537,6 +549,12 @@ y_hat = sigmoid(z2)`,
           explain: `Matrix shapes flow left to right: (220×2)(2×8) = (220×8), then (220×8)(8×1) = (220×1). relu and sigmoid are element-wise, so they never change a shape.`,
         },
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Chapter 7, bullet 4 changes hidden, lr and epochs",
+        text: "hidden=8 is already the default; lr=0.06 and epochs=1200 change the curve and the last printed line.",
+      },
     },
 
     {
@@ -750,6 +768,260 @@ y_hat = sigmoid(z2)`,
             },
           ],
           explain: `The identical 0.682 is the tell. When two very different models land on the same number, the limit is the data geometry, not the optimiser — and the network's jump to 0.850 shows that the missing ingredient was nonlinearity, not training time.`,
+        },
+      ],
+    },
+
+    {
+      id: "s8",
+      num: "08",
+      title: "Chapter 7 homework — three models, one parameter at a time",
+      goal:
+        "Do the Chapter 7 homework the way the sheets ask: run the file, switch it to the logistic and the network model, compare their losses honestly and their accuracies directly, then change hidden, lr and epochs one at a time.",
+      exam: "Lab report · the same model-comparison and hyper-parameter questions come back in Paper C",
+      slides: [],
+      flow: [
+        { p: `Chapter 7 is a single file with three models inside it, selected by one string: <code>model = "linear"  # "linear" | "logistic" | "mlp"</code> on line 182. <b>Sheet 1</b> asks you to run it, observe the loss for linear, logistic and neural-network models — which means editing that string twice — then compare logistic-regression accuracy with network accuracy, then change hidden, lr and epochs. <b>Sheet 2</b> is the rule for that last part: <i>change one parameter at a time</i>, trying <code>hidden = 8</code>, <code>lr = 0.06</code>, <code>epochs = 1200</code> and <code>seed = 7</code>.` },
+        { p: `The first thing to notice is that a plain run trains <b>no network at all</b>. The file ships as <code>"linear"</code>, so it prints five epoch lines with <code>loss=0.1888, acc=0.682</code> and draws a straight decision boundary. The sheet's parenthetical is the actual instruction: you have to change the model to see the other two.` },
+        { p: `The second thing is a trap worth writing down. The three printed losses are <b>not the same quantity</b>. The linear model reports mean squared error against a 0/1 target — 0.1888 — while logistic and the network report binary cross-entropy, 0.5576 and 0.3829. You cannot compare 0.1888 with 0.5576; the label on the y-axis switches on line 193 for exactly this reason. Only logistic-to-network is a fair loss comparison, and it is a 0.5576 → 0.3829 drop.` },
+        { p: `Accuracy <i>is</i> comparable, and it is where the sheet's real question lives: linear <b>0.682</b>, logistic <b>0.682</b>, network <b>0.850</b>. Both single-layer models hit the same ceiling, which is the signature of a geometric limit rather than a training problem — the labels form a disc plus a corner patch, and no straight line separates a disc from its surroundings. The hidden layer is what bends the boundary, and that is worth 17 accuracy points here.` },
+        { p: `Sheet 2 then asks for a controlled experiment, and the first suggestion turns out to be a no-op: <code>train_mlp</code> already defaults to <code>hidden=8</code>, so “try hidden = 8” changes nothing at all. That is not a wasted instruction — it is the experiment working correctly, because a controlled experiment has to include the case where the answer is “no change”.` },
+        { p: `The other three do something visible. <code>lr = 0.06</code> learns more slowly and ends in the same place: epoch 300 shows 0.5308 against 0.5092, and the final accuracy is 0.850 either way. <code>epochs = 1200</code> removes the <code>epoch=1200</code> line entirely, because <code>range(1200)</code> stops at 1199 — the printout now ends at epoch 900 with <code>acc=0.845</code>, even though the final model is slightly better than the printed line suggests. <code>seed = 7</code> changes the weight initialisation, so the whole curve moves (epoch-0 loss 0.5699 against 0.6592) and the final accuracy lands at 0.864.` },
+        { p: `Hidden width, by contrast, barely matters here: <code>hidden=4</code> and <code>hidden=16</code> both finish at 0.855. On 220 points with a two-feature geometry, eight units are already enough; more capacity does not buy accuracy, it only buys risk of overfitting.` },
+      ],
+      keypoints: [
+        `<b>A plain run trains no network:</b> the file ships as <code>model = "linear"</code>.`,
+        `<b>Losses are not comparable across models</b> — MSE 0.1888 versus cross-entropy 0.5576 / 0.3829; check the y-axis label on line 193.`,
+        `<b>Accuracy is comparable:</b> 0.682 linear, 0.682 logistic, 0.850 network.`,
+        `<b><code>hidden = 8</code> is already the default</b> — the first suggested change is a no-op.`,
+        `<b><code>epochs = 1200</code> deletes the last printed line,</b> because the loop stops at 1199.`,
+        `<b>The seed moves the whole curve</b> (epoch-0 loss 0.5699 vs 0.6592) without changing the data.`,
+      ],
+      questions: [
+        {
+          id: "w7.h1",
+          tag: "Sheet 1 · run",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 1: run the file as shipped. Which model trains, and what does the loss column report?`,
+          options: [
+            {
+              text: `The <b>linear</b> model, because line 182 says <code>model = "linear"</code>; the loss is mean squared error, 0.1888 at the end.`,
+              correct: true,
+              why: `Correct. The network is in the file but never reached — the <code>if/elif/else</code> picks one branch, and "linear" is the branch that is true.`,
+            },
+            {
+              text: `All three models train one after another and print three tables.`,
+              correct: false,
+              why: `The three <code>train_*</code> calls are alternatives in one <code>if</code> chain, not a loop. Exactly one runs.`,
+            },
+            {
+              text: `The network trains, because it is the most advanced model in the file.`,
+              correct: false,
+              why: `Which model runs is decided by a string literal, not by which one is best.`,
+            },
+            {
+              text: `The logistic model trains, and the loss is cross-entropy.`,
+              correct: false,
+              why: `Cross-entropy appears only after you change the string to "logistic" or "mlp".`,
+            },
+          ],
+          explain: `Write the line number in the report. “Run the program” is not the same as “train the network”, and the sheet's parenthesis tells you it knows that.`,
+        },
+        {
+          id: "w7.h2",
+          tag: "Sheet 1 · loss",
+          type: "mcq",
+          marks: 3,
+          prompt: `Bullet 2: observe the loss for the linear, logistic and neural-network models. Which statement about the numbers is correct?`,
+          options: [
+            {
+              text: `Only logistic and network losses can be compared: 0.5576 → 0.3829 of cross-entropy. The linear 0.1888 is mean squared error, a different scale entirely.`,
+              correct: true,
+              why: `Correct. The axis label switches from “mean squared error” to “binary cross-entropy” at line 193 precisely because the two are not interchangeable.`,
+            },
+            {
+              text: `The linear model has the lowest loss, so it is the best model.`,
+              correct: false,
+              why: `0.1888 of squared error and 0.5576 of cross-entropy are not on the same ruler; the comparison is meaningless. The accuracy column says the linear model is the worst of the three.`,
+            },
+            {
+              text: `All three losses are comparable, because they are all averages over 220 records.`,
+              correct: false,
+              why: `Averaging is not the issue — the <i>function</i> being averaged differs. Squared error and cross-entropy have different ranges and different curvatures.`,
+            },
+            {
+              text: `The network's loss is lower because it trains for more epochs.`,
+              correct: false,
+              why: `All three train for 1500 epochs at <code>lr = 0.08</code>. The difference is the hidden layer, not the budget.`,
+            },
+          ],
+          explain: `This is the sharpest “explain the code” point of the week: a loss number is only meaningful next to its definition. In the report, give the model, the loss name and the value together — never the value alone.`,
+        },
+        {
+          id: "w7.h3",
+          tag: "Sheet 1 · compare",
+          type: "numeric",
+          marks: 2,
+          prompt: `Bullet 3 compares accuracies. Logistic regression and the linear model both print <code>acc=0.682</code>. What accuracy does the network print at <b>epoch 1200</b>?`,
+          answer: 0.855,
+          tol: 0.002,
+          unit: "accuracy",
+          steps: [
+            "The MLP printout steps 0.586 → 0.768 → 0.823 → 0.845 → 0.855.",
+            "At epoch 1200 it prints acc=0.855; after all 1500 epochs the final value is 0.850.",
+          ],
+          explain: `The gain over the single-layer models is 17 accuracy points — 0.682 to 0.855 — and it comes entirely from the ReLU hidden layer bending the boundary around a disc that no straight line can isolate.`,
+        },
+        {
+          id: "w7.h4",
+          tag: "Sheet 1 · compare",
+          type: "mcq",
+          marks: 2,
+          prompt: `Why do the linear and logistic models stop at exactly the same accuracy, 0.682?`,
+          options: [
+            {
+              text: `Because both draw a single straight boundary, and the labels (a disc plus a corner patch) cannot be separated by any straight line — the ceiling is geometric, not a training failure.`,
+              correct: true,
+              why: `Correct. The sigmoid changes the output into a probability but not the shape of the boundary; the decision surface is still <code>w·x + b = 0</code>.`,
+            },
+            {
+              text: `Because logistic regression uses a worse loss function.`,
+              correct: false,
+              why: `Cross-entropy is the right loss for a probability output. The loss is not why the ceiling is 0.682.`,
+            },
+            {
+              text: `Because they both ran out of epochs at 1500.`,
+              correct: false,
+              why: `The loss is flat long before epoch 1500 — by epoch 300 it is pinned at 0.5576. More epochs would not move it.`,
+            },
+            {
+              text: `Because the data is not standardised for the linear model.`,
+              correct: false,
+              why: `Both models receive the same standardised <code>X</code> from <code>main()</code>.`,
+            },
+          ],
+          explain: `The honest comparison in the report: identical accuracy means the limit is the model class, not the optimiser — and the network's jump to 0.850 proves the missing ingredient was nonlinearity.`,
+        },
+        {
+          id: "w7.h5",
+          tag: "Sheet 2 · hidden",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, first suggestion: <code>hidden = 8</code>. You set it and rerun the network. What changes?`,
+          options: [
+            {
+              text: `Nothing — 8 is already the default in <code>train_mlp(hidden=8, ...)</code>, so the run is identical to the one you already have.`,
+              correct: true,
+              why: `Correct, and the no-op is a real result: a controlled experiment must include the case where changing a knob changes nothing, otherwise you cannot attribute the changes you do see.`,
+            },
+            {
+              text: `Accuracy rises, because more hidden units always help.`,
+              correct: false,
+              why: `No units were added. The value was already 8.`,
+            },
+            {
+              text: `Accuracy falls, because 8 units overfit 220 records.`,
+              correct: false,
+              why: `Nothing changed. And <code>hidden=16</code> later gives the same 0.855, so overfitting is not visible at this scale.`,
+            },
+            {
+              text: `The program raises a TypeError, because hidden must be a tuple.`,
+              correct: false,
+              why: `<code>hidden</code> is a plain integer used as <code>size=(d, hidden)</code>.`,
+            },
+          ],
+          explain: `Compare with <code>hidden=4</code> and <code>hidden=16</code>: both finish at 0.855 as well. On this dataset width is not the constraint — nonlinearity is.`,
+        },
+        {
+          id: "w7.h6",
+          tag: "Sheet 2 · lr",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, <code>lr = 0.06</code> instead of 0.08. What is the visible effect?`,
+          options: [
+            {
+              text: `Slower early progress — epoch 300 loss 0.5308 instead of 0.5092 — and the same final accuracy, 0.850.`,
+              correct: true,
+              why: `Correct. A smaller step takes smaller steps; with 1500 epochs it still gets there. The curve is shifted, not reshaped.`,
+            },
+            {
+              text: `It converges faster, because a smaller step is more precise.`,
+              correct: false,
+              why: `Precision of the step and speed of convergence are different things. A smaller η converges more slowly when the number of epochs is fixed.`,
+            },
+            {
+              text: `It diverges, because 0.06 is below the stability threshold.`,
+              correct: false,
+              why: `Smaller learning rates are safer, not less stable. Divergence would need a much larger η.`,
+            },
+            {
+              text: `Nothing changes at all, because lr is not used in <code>train_mlp</code>.`,
+              correct: false,
+              why: `<code>lr</code> multiplies every gradient update — lines 67-70. It is used four times per epoch.`,
+            },
+          ],
+          explain: `Read the two curves side by side and the lesson is visible: η is a step size, so it changes <i>when</i> the model arrives, not <i>where</i>. The final 0.850 is identical in both runs.`,
+        },
+        {
+          id: "w7.h7",
+          tag: "Sheet 2 · epochs",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, <code>epochs = 1200</code>. What is different in the printed output?`,
+          options: [
+            {
+              text: `The <code>epoch=1200</code> line disappears: <code>range(1200)</code> stops at 1199, so the printout ends at epoch 900 with <code>acc=0.845</code>.`,
+              correct: true,
+              why: `Correct. The model still trains and the final accuracy is 0.855, but the last line you can <i>see</i> is two steps behind it.`,
+            },
+            {
+              text: `The last line becomes <code>epoch=1200</code> with a worse loss.`,
+              correct: false,
+              why: `There is no epoch 1200 at all: the loop runs 0 to 1199.`,
+            },
+            {
+              text: `Training stops early because the loss converges.`,
+              correct: false,
+              why: `Nothing in the code tests for convergence; the loop is a fixed <code>range(epochs)</code>.`,
+            },
+            {
+              text: `Accuracy drops to 0.845, because the model is undertrained.`,
+              correct: false,
+              why: `0.845 is the last <i>printed</i> value, at epoch 900. The model keeps training to 1199 and finishes at 0.855.`,
+            },
+          ],
+          explain: `A small but examinable detail: the printout samples every 300th epoch, so the number of visible lines is <code>ceil(epochs/300)</code>, and the final model state is never printed. Quote the final accuracy from the returned losses, not from the last visible line.`,
+        },
+        {
+          id: "w7.h8",
+          tag: "Sheet 2 · seed",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, <code>seed = 7</code>. What changes, and what does not?`,
+          options: [
+            {
+              text: `The initial weights change, so the whole curve moves (epoch-0 loss 0.5699 instead of 0.6592) and the final accuracy is 0.864 instead of 0.850 — but the data is identical, because <code>make_route_data</code> keeps its own seed.`,
+              correct: true,
+              why: `Correct on both counts. Two seeds, one dataset: <code>seed</code> in <code>train_mlp</code> controls <code>rng.normal</code> for the weights only.`,
+            },
+            {
+              text: `The dataset is regenerated with a different seed, so the labels change.`,
+              correct: false,
+              why: `<code>main()</code> calls <code>make_route_data()</code> with no arguments, so it always uses seed 7 internally. Only the weights are reseeded.`,
+            },
+            {
+              text: `Nothing changes: the seed makes the run reproducible, not different.`,
+              correct: false,
+              why: `It makes the run reproducible <i>with that seed</i>; a different seed gives a different initialisation and a different curve.`,
+            },
+            {
+              text: `Accuracy becomes exactly 1.0 with the right seed.`,
+              correct: false,
+              why: `The 18 deliberately flipped labels put a ceiling well below 1.0; the best observed here is 0.864.`,
+            },
+          ],
+          explain: `This closes the sheet: the seed is the one parameter that changes the <i>starting point</i> rather than the budget or the capacity. Same data, same architecture, different draw of initial weights — and the difference in final accuracy (0.850 vs 0.864) is run-to-run noise, not a better model.`,
         },
       ],
     },

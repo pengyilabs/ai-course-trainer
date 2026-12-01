@@ -461,6 +461,14 @@ window.CODEVIEW = {
     "src": "def main():\n    X, y = make_route_data()\n    X = (X - X.mean(axis=0)) / X.std(axis=0)\n\n    model = \"linear\"  # \"linear\" (slide 10) | \"logistic\" (slide 14) | \"mlp\"\n    if model == \"linear\":\n        params, losses = train_linear(X, y)\n    elif model == \"logistic\":\n        params, losses = train_logistic(X, y)\n    else:\n        params, losses = train_mlp(X, y)\n\n    plt.figure(figsize=(7, 4))\n    plt.plot(losses)\n    plt.xlabel(\"epoch\")\n    plt.ylabel(\"mean squared error\" if model == \"linear\" else \"binary cross-entropy\")\n    plt.title(\"Training loss\")\n    plt.tight_layout()\n    plt.show()\n\n    plot_decision_boundary(X, y, params)\n\n",
     "note": "The demo that prints both models' accuracy, which is where overfitting shows up."
   },
+  "week7.s8": {
+    "kind": "professor",
+    "file": "ai_week7_neural_networks.py",
+    "from": 178,
+    "to": 198,
+    "src": "def main():\n    X, y = make_route_data()\n    X = (X - X.mean(axis=0)) / X.std(axis=0)\n\n    model = \"linear\"  # \"linear\" (slide 10) | \"logistic\" (slide 14) | \"mlp\"\n    if model == \"linear\":\n        params, losses = train_linear(X, y)\n    elif model == \"logistic\":\n        params, losses = train_logistic(X, y)\n    else:\n        params, losses = train_mlp(X, y)\n\n    plt.figure(figsize=(7, 4))\n    plt.plot(losses)\n    plt.xlabel(\"epoch\")\n    plt.ylabel(\"mean squared error\" if model == \"linear\" else \"binary cross-entropy\")\n    plt.title(\"Training loss\")\n    plt.tight_layout()\n    plt.show()\n\n    plot_decision_boundary(X, y, params)\n",
+    "note": "One string on line 182 decides which of the three models runs, and line 193 decides whether the loss is labelled mean squared error or cross-entropy. The file ships with \"linear\", so a plain run never touches the network at all."
+  },
   "week8.s1": {
     "kind": "illustrative",
     "title": "NLP pipeline",
