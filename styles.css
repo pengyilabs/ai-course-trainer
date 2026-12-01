@@ -179,6 +179,9 @@ code { font-family: var(--mono); font-size: .88em; }
 }
 .theme-toggle:hover { background: var(--accent-wash); color: var(--accent); }
 .theme-toggle svg { width: 14px; height: 14px; }
+.code-toggle { margin-left: 0; }
+.brand-text { min-width: 0; }
+.brand-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .theme-toggle .tw-sun { display: none; }
 [data-theme="dark"] .theme-toggle .tw-moon { display: none; }
 [data-theme="dark"] .theme-toggle .tw-sun { display: block; }
@@ -1195,7 +1198,7 @@ body {
 
 .app {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 420px;
+  grid-template-columns: 248px minmax(0, 1fr) 500px;
   align-items: start;
 }
 .app.no-code { grid-template-columns: 248px minmax(0, 1fr); }
@@ -1308,7 +1311,7 @@ body {
   white-space: pre-wrap;
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1279px) {
   .app,
   .app.no-code { grid-template-columns: 248px minmax(0, 1fr); }
   .codecol {
@@ -1328,8 +1331,8 @@ body {
   .codecol { grid-column: 1; padding: 16px 22px 100px; }
 }
 
-@media (min-width: 1200px) {
-  .stepnav { right: 420px; }
+@media (min-width: 1280px) {
+  .stepnav { right: 500px; }
 }
 
 /* ---------- IDE dark ---------- */
@@ -1654,3 +1657,11 @@ body {
 [data-theme="dark"] .btn { background: #4d6bfe; border-color: #4d6bfe; color: #fff; }
 [data-theme="dark"] .btn:hover { background: #3f5ae6; border-color: #3f5ae6; }
 [data-theme="dark"] .lightbox { background: rgba(10, 10, 10, .94); }
+
+/* brand controls */
+.brand { gap: 8px; }
+.code-toggle[aria-pressed="false"] { opacity: .5; }
+
+@media (min-width: 1280px) {
+  .app.no-code .stepnav { right: 0; }
+}
