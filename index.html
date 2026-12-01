@@ -10,11 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 <script>
-  /* Set the theme before first paint so a dark-mode reload does not flash white. */
+  /* The IDE theme is the default; a stored choice wins. Set before first paint. */
   try {
-    var saved = localStorage.getItem("ai-trainer.theme");
-    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    document.documentElement.dataset.theme =
+      localStorage.getItem("ai-trainer.theme") || "dark";
   } catch (e) {}
 </script>
 </head>
@@ -41,6 +40,8 @@
     <button class="rail-toggle" id="railToggle" aria-label="Open course menu">☰</button>
     <div id="view"></div>
   </main>
+
+  <aside class="codecol" id="codecol" aria-label="Code for this step" hidden></aside>
 </div>
 
 <div class="lightbox" id="lightbox" hidden>
@@ -64,6 +65,7 @@
 <script src="content/exam.js"></script>
 <script src="content/paperc.js"></script>
 <script src="content/sources.js"></script>
+<script src="content/codeview.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
