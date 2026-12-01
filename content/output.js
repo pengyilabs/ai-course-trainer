@@ -167,4 +167,105 @@ forward_plan(...) -> None      # demo_planning then raises TypeError`,
     note:
       `Every block is a real run. The pattern to notice: the <b>action</b> changes when the board takes away the move the robot wanted (blocking (3, 0) deletes UP) or when the guard stands somewhere that makes another move better; the <b>value</b> changes with depth even when the move does not. In the planning half, the sequence changes exactly where the new precondition puts the new action.`,
   },
+  "week4.s3": {
+    cmd: "python3 ai_week4_logic_reasoning_project.py  ·  section 1",
+    src:
+`Rain Wet Slippery | Rain->Wet  Wet->Slippery  Safe
+False False False    | True      True           True
+False False True     | True      True           False
+False True  False    | True      False          True
+False True  True     | True      True           False
+True  False False    | False     True           True
+True  False True     | False     True           False
+True  True  False    | True      False          True
+True  True  True     | True      True           False`,
+    note:
+      `Eight rows, because three booleans give 2³ worlds. <code>Rain→Wet</code> is false in exactly two rows — the two where it rains and nothing gets wet — and true everywhere else, which is why implication is written <code>¬Rain ∨ Wet</code> on line 11. <code>Safe</code> is <code>not slippery</code>, so it is true in the same four rows where <code>Wet→Slippery</code> is false or vacuous.`,
+  },
+
+  "week4.s5": {
+    cmd: "python3 ai_week4_logic_reasoning_project.py  ·  section 2",
+    src:
+`2) Forward chaining for campus delivery
+derived: CanMove(Robot, Library)   because ['At(Robot, Dorm)', 'Clear(Dorm, Library)', 'Connected(Dorm, Library)']
+derived: Reachable(Library)   because ['BatteryOK(Robot)', 'CanMove(Robot, Library)']
+derived: Reachable(Cafe)   because ['Clear(Library, Cafe)', 'Connected(Library, Cafe)', 'Reachable(Library)']
+derived: Reachable(Lab)   because ['Clear(Cafe, Lab)', 'Connected(Cafe, Lab)', 'Reachable(Cafe)']
+derived: CanDeliver(Robot, Lab)   because ['PackageOnRobot(Robot)', 'Reachable(Lab)']
+goal reached? True`,
+    note:
+      `Five derivations, one pass each, and every line names the premises it used. The chain runs <b>Dorm → Library → Cafe → Lab</b> and stops the moment <code>CanDeliver(Robot, Lab)</code> appears, because line 36 returns early when the goal is derived. That short-circuit is why the order of the rule list matters: a rule placed after the goal's rule may never fire.`,
+  },
+
+  "week4.s6": {
+    cmd: "python3 ai_week4_logic_reasoning_project.py  ·  section 3",
+    src:
+`3) Backward chaining: prove a goal
+try prove: SafeRoute
+use rule: ['IndoorPath', 'Protected'] -> SafeRoute
+  try prove: IndoorPath
+  fact found: IndoorPath
+  try prove: Protected
+  use rule: ['Rain', 'Umbrella'] -> Protected
+    try prove: Rain
+    fact found: Rain
+    try prove: Umbrella
+    fact found: Umbrella
+  proved: Protected
+proved: SafeRoute
+SafeRoute? True`,
+    note:
+      `The indentation <i>is</i> the proof tree: each level is one <code>premise</code> of a rule whose conclusion matches the goal. <code>IndoorPath</code> and <code>Protected</code> are proved left to right, and only then does the parent print <code>proved</code>. One missing fact anywhere in the tree turns every line above it into <code>failed</code>.`,
+  },
+
+  "week4.s9": {
+    cmd: "the same file, run with one edit at a time",
+    src:
+`# 1. unchanged — section 2
+derived: CanMove(Robot, Library) ... 5 derivations in total
+goal reached? True
+
+# 2. + Blocked(Dorm, Library) and rule {Blocked(Dorm, Library)} -> Unsafe(Dorm, Library),
+#    placed FIRST in the rule list
+derived: Unsafe(Dorm, Library)   because ['Blocked(Dorm, Library)']
+derived: CanMove(Robot, Library)   because ['At(Robot, Dorm)', 'Clear(Dorm, Library)', 'Connected(Dorm, Library)']
+derived: Reachable(Library)   ...
+derived: Reachable(Cafe)   ...
+derived: Reachable(Lab)   ...
+derived: CanDeliver(Robot, Lab)   ...
+goal reached? True
+
+# 3. same edit, but the unsafe rule placed LAST
+derived: CanMove(Robot, Library) ...
+goal reached? True          # the goal short-circuits before the unsafe rule is ever tried
+Unsafe(Dorm, Library) derived? False
+
+# 4. Clear(Dorm, Library) removed from the facts
+goal reached? False         # no "derived:" line is printed at all
+
+# 5. new route Dorm -> Cafe -> Lab (2 facts + 2 rules, new rules first)
+derived: CanMove(Robot, Cafe)   because ['At(Robot, Dorm)', 'Clear(Dorm, Cafe)', 'Connected(Dorm, Cafe)']
+derived: Reachable(Cafe)   because ['BatteryOK(Robot)', 'CanMove(Robot, Cafe)']
+derived: CanMove(Robot, Library)   ...
+derived: Reachable(Library)   ...
+derived: Reachable(Lab)   because ['Clear(Cafe, Lab)', 'Connected(Cafe, Lab)', 'Reachable(Cafe)']
+derived: CanDeliver(Robot, Lab)   ...
+goal reached? True
+
+# 6. backward proof of the campus goal, using the section-2 facts and rules
+try prove: CanDeliver(Robot, Lab)
+use rule: ['PackageOnRobot(Robot)', 'Reachable(Lab)'] -> CanDeliver(Robot, Lab)
+  try prove: Reachable(Lab)
+  ... four levels down to 'fact found: At(Robot, Dorm)'
+proved: CanDeliver(Robot, Lab)
+
+# 7. backward proof when a leaf fact is missing (Umbrella removed)
+    try prove: Umbrella
+    failed: Umbrella
+  failed: Protected
+failed: SafeRoute
+SafeRoute? False`,
+    note:
+      `Every block is a real run. Two lessons repeat: forward chaining only ever <b>adds</b> facts, so deriving <code>Unsafe(Dorm, Library)</code> cannot take <code>CanMove(Robot, Library)</code> away; and the rule list's order decides what is derived before the goal short-circuits. Removing a needed fact is the only thing that actually blocks the chain.`,
+  },
 };

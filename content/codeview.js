@@ -267,6 +267,14 @@ window.CODEVIEW = {
     "src": "2) Forward chaining for campus delivery\nderived: CanMove(Robot, Library)   because ['At(Robot, Dorm)', 'Clear(Dorm, Library)', 'Connected(Dorm, Library)']\nderived: Reachable(Library)   because ['BatteryOK(Robot)', 'CanMove(Robot, Library)']\nderived: Reachable(Cafe)   because ['Clear(Library, Cafe)', 'Connected(Library, Cafe)', 'Reachable(Library)']\nderived: Reachable(Lab)   because ['Clear(Cafe, Lab)', 'Connected(Cafe, Lab)', 'Reachable(Cafe)']\nderived: CanDeliver(Robot, Lab)   because ['PackageOnRobot(Robot)', 'Reachable(Lab)']\ngoal reached? True\n\n3) Backward chaining: prove a goal\ntry prove: SafeRoute\nuse rule: ['IndoorPath', 'Protected'] -> SafeRoute\n  try prove: IndoorPath\n  fact found: IndoorPath\n  try prove: Protected\n  use rule: ['Rain', 'Umbrella'] -> Protected\n    try prove: Umbrella\n    fact found: Umbrella\n    try prove: Rain\n    fact found: Rain\n  proved: Protected\nproved: SafeRoute\nSafeRoute? True",
     "note": "The script's own run, including the chaining trace."
   },
+  "week4.s9": {
+    "kind": "professor",
+    "file": "ai_week4_logic_reasoning_project.py",
+    "from": 41,
+    "to": 63,
+    "src": "def campus_robot_forward_chain():\n    print(\"\\n2) Forward chaining for campus delivery\")\n    facts = {\n        \"At(Robot, Dorm)\",\n        \"Connected(Dorm, Library)\",\n        \"Connected(Library, Cafe)\",\n        \"Connected(Cafe, Lab)\",\n        \"Clear(Dorm, Library)\",\n        \"Clear(Library, Cafe)\",\n        \"Clear(Cafe, Lab)\",\n        \"BatteryOK(Robot)\",\n        \"PackageOnRobot(Robot)\",\n    }\n    rules = [\n        ({\"At(Robot, Dorm)\", \"Connected(Dorm, Library)\", \"Clear(Dorm, Library)\"}, \"CanMove(Robot, Library)\"),\n        ({\"CanMove(Robot, Library)\", \"BatteryOK(Robot)\"}, \"Reachable(Library)\"),\n        ({\"Reachable(Library)\", \"Connected(Library, Cafe)\", \"Clear(Library, Cafe)\"}, \"Reachable(Cafe)\"),\n        ({\"Reachable(Cafe)\", \"Connected(Cafe, Lab)\", \"Clear(Cafe, Lab)\"}, \"Reachable(Lab)\"),\n        ({\"Reachable(Lab)\", \"PackageOnRobot(Robot)\"}, \"CanDeliver(Robot, Lab)\"),\n    ]\n    ok, all_facts = forward_chain(facts, rules, goal=\"CanDeliver(Robot, Lab)\")\n    print(\"goal reached?\", ok)\n    return all_facts\n",
+    "note": "The whole homework lives in these lines: the fact set on 43-53, the rule list on 54-60. A rule is a pair (premises, conclusion) and a fact is a ground string, which is why the new route is added as two facts plus two rules rather than by editing an existing one."
+  },
   "week5.s1": {
     "kind": "professor",
     "file": "ai_week5_probability_bayes_project.py",
