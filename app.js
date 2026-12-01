@@ -189,7 +189,8 @@
     const sec = data.sections[state.step];
     const entry = CODEVIEW[page + "." + sec.id];
     const proto = (window.PROTO || {})[page + "." + sec.id];
-    if (!entry && !proto) {
+    const out = (window.OUTPUT || {})[page + "." + sec.id];
+    if (!entry && !proto && !out) {
       return `<div class="codepanel empty"><p>No code is attached to this step.</p></div>`;
     }
     const label =
@@ -226,6 +227,20 @@
       </div>`
       : "";
 
+    const outHTML = out
+      ? `
+      <div class="codepanel-heading">What the program prints</div>
+      <div class="codepanel run">
+        <div class="codepanel-head">
+          <span class="tab">${esc(out.cmd || "run output")}</span>
+          <span class="badge output">Run output</span>
+        </div>
+        <div class="codepanel-meta">copied from a real run</div>
+        <pre class="term">${esc(out.src)}</pre>
+        <p class="codepanel-note">${out.note || ""}</p>
+      </div>`
+      : "";
+
     const mainHTML = entry
       ? `
       <div class="codepanel ${entry.kind}">
@@ -252,6 +267,7 @@
         </button>
       </div>
       ${mainHTML}
+      ${outHTML}
       ${protoHTML}`;
   }
 
@@ -473,7 +489,7 @@
     document.body.classList.remove("locked");
   }
 
-  function sectionHTML(sec, deckIdx) {
+  function sectionHTML(sec, deckIdx, page) {
     const hasFlow = Array.isArray(sec.flow) && sec.flow.length > 0;
     const paras = hasFlow
       ? ""
@@ -490,6 +506,18 @@
       ? `<div class="keypoints"><h4>Keep these</h4><ul>${sec.keypoints
           .map((k) => `<li>${k}</li>`)
           .join("")}</ul></div>`
+      : "";
+
+    const pointer = sec.pointer
+      ? `
+        <a class="hw-pointer" href="#/${page}/${sec.pointer.step}">
+          <span class="hwp-tag">${esc(sec.pointer.tag || "Homework")}</span>
+          <span class="hwp-body">
+            <b>${sec.pointer.title || "The professor's homework task"}</b>
+            <span>${sec.pointer.text || ""}</span>
+          </span>
+          <span class="hwp-go" aria-hidden="true">→</span>
+        </a>`
       : "";
 
     const questions = (sec.questions || []).length
@@ -511,6 +539,7 @@
         ${videoHTML(sec)}
         ${hasFlow ? flowHTML(sec, deckIdx) : paras + slides}
         ${keypoints}
+        ${pointer}
         ${questions}
       </section>`;
   }
@@ -564,7 +593,7 @@
       <div class="view-inner">
         <p class="eyebrow">${crumb} · step ${stepIdx + 1} of ${total}</p>
 
-        ${sectionHTML(sec, week.n)}
+        ${sectionHTML(sec, week.n, week.id)}
 
         ${reference}
 
