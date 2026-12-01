@@ -32,7 +32,7 @@ window.PAPERC = {
             { text: "Reinforcement learning", correct: false, why: "Reinforcement learning learns from rewards after acting. Here the rule is already written." },
             { text: "Clustering", correct: false, why: "Clustering groups unlabelled examples by similarity. No grouping happens here." },
           ],
-          explain: `The key fact is the phrase “predefined if … then … rule”: that is rule-based inference, the forward-chaining idea from Module 4.`,
+          explain: `The key fact is the phrase “predefined if … then … rule”: that is rule-based inference — facts matched against stored rules, with nothing learned — which is the idea Module 4 opens with, and Module 4 step 5 runs it as forward chaining.`,
         },
         {
           id: "pc2",
