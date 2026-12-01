@@ -1212,6 +1212,8 @@ body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  /* reaching the end of the column must not scroll the lesson behind it */
+  overscroll-behavior-y: contain;
   padding: 0 0 44px;
   border-left: 1px solid var(--line);
   background: var(--paper);
@@ -1228,6 +1230,8 @@ body {
   overflow: hidden;
   background: var(--paper-2);
 }
+/* a panel's own run sits directly under its code */
+.codetab-panel > .codepanel + .codepanel { margin-top: 14px; }
 .codepanel-head {
   display: flex;
   align-items: center;
