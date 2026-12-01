@@ -1204,17 +1204,22 @@ body {
 .app.no-code { grid-template-columns: var(--railw, 248px) minmax(0, 1fr); }
 .main { grid-column: 2; padding: 34px 44px 120px; }
 
+/* No horizontal or top padding here: the tab strip has to reach the column
+   edges, so the inset lives on the children instead of on the scroll box. */
 .codecol {
   --cc-pad-x: 16px;
-  --cc-pad-y: 22px;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  padding: var(--cc-pad-y) var(--cc-pad-x) 44px;
+  padding: 0 0 44px;
   border-left: 1px solid var(--line);
   background: var(--paper);
   scrollbar-width: thin;
+}
+.codecol > * {
+  margin-left: var(--cc-pad-x);
+  margin-right: var(--cc-pad-x);
 }
 
 .codepanel {
@@ -1319,13 +1324,12 @@ body {
   .splitter { display: none; }
   .codecol {
     --cc-pad-x: 44px;
-    --cc-pad-y: 20px;
     grid-column: 2;
     position: static;
     height: auto;
     border-left: 0;
     border-top: 1px solid var(--line);
-    padding: var(--cc-pad-y) var(--cc-pad-x) 90px;
+    padding: 0 0 90px;
   }
   .codebar { position: static; }
 }
@@ -1336,9 +1340,8 @@ body {
   .main { grid-column: 1; }
   .codecol {
     --cc-pad-x: 22px;
-    --cc-pad-y: 16px;
     grid-column: 1;
-    padding: var(--cc-pad-y) var(--cc-pad-x) 100px;
+    padding: 0 0 100px;
   }
 }
 
@@ -2014,17 +2017,19 @@ body.locked { overflow: hidden; }
 [data-theme="dark"] .hw-pointer { background: var(--paper-2); }
 
 /* ---- code column: tab strip across the top, controls beneath ---- */
-/* The bar cancels the column's own padding so the tabs sit flush with the
-   column edges at every breakpoint. */
+/* The column has no top or side padding, so the strip is already flush with
+   its edges; only the panels below carry the inset. */
+.codecol > .codebar {
+  margin: 0 0 12px;
+}
 .codebar {
   position: sticky;
   top: 0;
   z-index: 6;
-  margin: calc(-1 * var(--cc-pad-y, 22px)) calc(-1 * var(--cc-pad-x, 16px)) 12px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
-.codebar.solo { margin-top: 0; border-bottom: 0; }
+.codebar.solo { margin-top: 10px; border-bottom: 0; }
 .codetabs {
   display: flex;
   gap: 0;
