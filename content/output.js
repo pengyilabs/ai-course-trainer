@@ -65,4 +65,106 @@ CSP schedule: {'lab': '09:00', 'office': '10:00', 'library': '11:00', 'cafeteria
     note:
       `Four runs, one edit each. Watch two things: the search lines change every time the map or the cost table changes, and the schedule line only changes when <code>TASKS</code> or <code>DOMAINS</code> changes — the CSP never reads the grid. Blocking (2, 4) moves every route into the right-hand column but leaves the cost at 13; blocking (1, 4) instead severs the map and every search prints <code>path=None</code>.`,
   },
+  "week3.s2": {
+    cmd: "python3 ai_week3_game_planning_project.py  ·  the two game lines",
+    src:
+`Minimax: -26 UP
+Alpha-beta: -26 UP`,
+    note:
+      `Two lines, one answer. The root value is <b>−26</b> and the move is <b>UP</b> — not because UP scores best in isolation, but because it stays best after the guard's reply. Two of the three legal root moves (UP, RIGHT, STAY) tie at −26, and the strict <code>&gt;</code> on line 75 keeps the first one, so UP is printed.`,
+  },
+
+  "week3.s3": {
+    cmd: "python3 ai_week3_game_planning_project.py, plus an instrumented count of utility() calls",
+    src:
+`Minimax: -26 UP
+Alpha-beta: -26 UP
+
+# instrumented at depth 4
+utility() calls  minimax: 231
+utility() calls  alpha-beta: 54`,
+    note:
+      `The first two lines are the program's own output; the counts come from wrapping <code>utility()</code> in a counter — the file does not print them. 231 − 54 = <b>177 leaf evaluations removed</b>, and the value and action are identical, which is the whole claim of pruning.`,
+  },
+
+  "week3.s4": {
+    cmd: "instrumented: minimax(state, depth=d) on the demo state, d = 1 to 6",
+    src:
+`depth 1: -27 UP
+depth 2: -29 UP
+depth 3: -26 UP
+depth 4: -26 UP
+depth 5: -21 UP
+depth 6: -23 UP`,
+    note:
+      `The depth limit is a budget, so the value moves as the budget grows — and on <i>this</i> board the action never does. −27 at depth 1 is the one-step estimate; −26 at depth 3 and 4 is what the file prints. Section 04's lesson in one column: a deeper search changes the number, not necessarily the move.`,
+  },
+
+  "week3.s7": {
+    cmd: "python3 ai_week3_game_planning_project.py  ·  the planning half",
+    src:
+`Plan:
+1 move_home_to_lab
+2 pick_package
+3 move_lab_to_library
+4 deliver_package`,
+    note:
+      `Four actions, in the only order the preconditions allow: <code>pick_package</code> needs <code>at_lab</code>, which only the first move produces; <code>deliver_package</code> needs <code>at_library</code> and <code>has_package</code>, which the third and second steps produce. <code>forward_plan</code> pops from the front, so this is also the <i>fewest-action</i> plan.`,
+  },
+
+  "week3.s8": {
+    cmd: "the same file, run with one edit at a time",
+    src:
+`# 1. unchanged
+Minimax: -26 UP
+Alpha-beta: -26 UP
+Plan:
+1 move_home_to_lab
+2 pick_package
+3 move_lab_to_library
+4 deliver_package
+
+# 2. guard starts at (3, 0) instead of (2, 3)
+Minimax: -28 RIGHT
+
+# 3. one more obstacle at (3, 0): the cell directly above the robot
+Minimax: -26 RIGHT
+legal moves from (4, 0): RIGHT, STAY
+
+# 4. obstacle at (4, 1) instead: the cell to the right of the robot
+Minimax: -26 UP
+legal moves from (4, 0): UP, STAY
+
+# 5. depth 5, guard at (1, 2)
+depth 4: -26 UP
+depth 5: -21 RIGHT
+
+# 6. charge_battery added (needs at_home, adds battery_ok) and nothing requires it
+Plan:
+1 move_home_to_lab
+2 pick_package
+3 move_lab_to_library
+4 deliver_package
+
+# 7. deliver_package now also needs battery_ok
+Plan:
+1 charge_battery
+2 move_home_to_lab
+3 pick_package
+4 move_lab_to_library
+5 deliver_package
+
+# 8. charge_battery needs at_lab instead
+Plan:
+1 move_home_to_lab
+2 charge_battery
+3 pick_package
+4 move_lab_to_library
+5 deliver_package
+
+# 9. battery_ok required, but charge_battery needs a fact nobody ever has
+forward_plan(...) -> None      # demo_planning then raises TypeError`,
+    note:
+      `Every block is a real run. The pattern to notice: the <b>action</b> changes when the board takes away the move the robot wanted (blocking (3, 0) deletes UP) or when the guard stands somewhere that makes another move better; the <b>value</b> changes with depth even when the move does not. In the planning half, the sequence changes exactly where the new precondition puts the new action.`,
+  },
 };

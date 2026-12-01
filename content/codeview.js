@@ -201,6 +201,14 @@ window.CODEVIEW = {
     "src": "def demo_planning():\n    actions = [\n        Action(\"move_home_to_lab\", frozenset({\"at_home\"}), frozenset({\"at_lab\"}), frozenset({\"at_home\"})),\n        Action(\"pick_package\", frozenset({\"at_lab\", \"package_at_lab\"}), frozenset({\"has_package\"}), frozenset({\"package_at_lab\"})),\n        Action(\"move_lab_to_library\", frozenset({\"at_lab\"}), frozenset({\"at_library\"}), frozenset({\"at_lab\"})),\n        Action(\"deliver_package\", frozenset({\"at_library\", \"has_package\"}), frozenset({\"delivered\"}), frozenset({\"has_package\"})),\n    ]\n    initial = {\"at_home\", \"package_at_lab\"}\n    goal = {\"delivered\"}\n    plan = forward_plan(initial, goal, actions)\n    print(\"Plan:\")\n    for step, name in enumerate(plan, 1):\n        print(step, name)\n\n",
     "note": "The planning demo that prints the plan you see on the slides."
   },
+  "week3.s8": {
+    "kind": "professor",
+    "file": "ai_week3_game_planning_project.py",
+    "from": 146,
+    "to": 171,
+    "src": "def demo_game_search():\n    state = GameState(\n        robot=(4, 0),\n        guard=(2, 3),\n        goal=(0, 4),\n        obstacles=frozenset({(2, 1), (3, 2)})\n    )\n    v1, a1 = minimax(state, depth=4)\n    v2, a2 = alphabeta(state, depth=4)\n    print(\"Minimax:\", v1, a1)\n    print(\"Alpha-beta:\", v2, a2)\n\n\ndef demo_planning():\n    actions = [\n        Action(\"move_home_to_lab\", frozenset({\"at_home\"}), frozenset({\"at_lab\"}), frozenset({\"at_home\"})),\n        Action(\"pick_package\", frozenset({\"at_lab\", \"package_at_lab\"}), frozenset({\"has_package\"}), frozenset({\"package_at_lab\"})),\n        Action(\"move_lab_to_library\", frozenset({\"at_lab\"}), frozenset({\"at_library\"}), frozenset({\"at_lab\"})),\n        Action(\"deliver_package\", frozenset({\"at_library\", \"has_package\"}), frozenset({\"delivered\"}), frozenset({\"has_package\"})),\n    ]\n    initial = {\"at_home\", \"package_at_lab\"}\n    goal = {\"delivered\"}\n    plan = forward_plan(initial, goal, actions)\n    print(\"Plan:\")\n    for step, name in enumerate(plan, 1):\n        print(step, name)\n",
+    "note": "The two demos are where both homework sheets do their editing: the guard, the obstacles and the depth on lines 147-154, the action list on lines 161-165. <code>print(step, name)</code> is also why a missing plan raises instead of printing nothing."
+  },
   "week4.s1": {
     "kind": "illustrative",
     "title": "Knowledge vs maps",
