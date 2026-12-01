@@ -943,7 +943,7 @@
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     try {
-      localStorage.setItem("ai-trainer.theme", theme);
+      localStorage.setItem("ai-trainer.theme.v2", theme);
     } catch (err) {
       /* private mode: the theme simply does not persist */
     }
