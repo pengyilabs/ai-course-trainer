@@ -45,8 +45,8 @@ code { font-family: var(--mono); font-size: .88em; }
 /* ---------- left rail ---------- */
 
 .rail {
-  width: 248px;
-  flex: 0 0 248px;
+  width: var(--railw, 248px);
+  flex: 0 0 var(--railw, 248px);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1822,11 +1822,32 @@ html[data-wrap="on"] .codepanel .term {
 .brand .theme-toggle { margin-left: 0; }
 .rail-collapse { margin-left: auto; }
 .main-tools { justify-content: flex-start; }
-.main-tools .rail-expand { margin-right: 0; }
 
 @media (min-width: 901px) {
-  .app.rail-collapsed { --railw: 0px; }
-  .app.rail-collapsed .rail { display: none; }
+  .app.rail-collapsed { --railw: 56px; }
+  .app.rail-collapsed .rail {
+    padding: 14px 6px 12px;
+    gap: 14px;
+    align-items: center;
+  }
+  .app.rail-collapsed .brand { flex-direction: column; gap: 8px; }
+  .app.rail-collapsed .brand-mark,
+  .app.rail-collapsed .brand-text { display: none; }
+  .app.rail-collapsed .brand .theme-toggle { margin: 0; }
+  .app.rail-collapsed .rail-collapse svg { transform: rotate(180deg); }
+
+  .app.rail-collapsed .rail-group,
+  .app.rail-collapsed .rail-item .t,
+  .app.rail-collapsed .rail-item .chk,
+  .app.rail-collapsed .rail-steps { display: none; }
+
+  .app.rail-collapsed .rail-list { gap: 4px; }
+  .app.rail-collapsed .rail-item {
+    justify-content: center;
+    padding: 9px 0;
+    gap: 0;
+  }
+  .app.rail-collapsed .rail-item .ic svg { width: 17px; height: 17px; }
 }
 
 [hidden] { display: none !important; }
