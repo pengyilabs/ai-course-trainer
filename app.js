@@ -34,6 +34,7 @@
     answers: {},
     examStart: {},
     codeOff: false,
+    codeW: 500,
   };
 
   const PAPERS = {
@@ -65,6 +66,11 @@
   /* ---------------- storage ---------------- */
 
   const CODE_KEY = "ai-trainer.code";
+  const WIDTH_KEY = "ai-trainer.codew";
+  const CODE_MIN = 300;
+  const RAIL_W = 248;
+  const LESSON_MIN = 360;
+  const SPLIT_W = 6;
 
   function load() {
     try {
@@ -77,6 +83,8 @@
           ? { exam: raw.examStart }
           : {};
       state.codeOff = localStorage.getItem(CODE_KEY) === "off";
+      const w = parseInt(localStorage.getItem(WIDTH_KEY) || "", 10);
+      if (w) state.codeW = w;
     } catch (err) {
       state.answers = {};
     }
@@ -945,11 +953,23 @@
     const codeCol = $("#codecol");
     if (!codeCol) return;
     const week = WEEKS.find((w) => w.id === state.page);
-    const show = !!(week && weekData(state.page)) && !state.codeOff;
+    const isWeek = !!(week && weekData(state.page));
+    const show = isWeek && !state.codeOff;
     codeCol.hidden = !show;
     codeCol.innerHTML = show ? codeColumnHTML(state.page) : "";
     document.querySelector(".app").classList.toggle("no-code", !show);
+    const tools = $("#mainTools");
+    if (tools) tools.hidden = !isWeek;
     syncCodeButton();
+  }
+
+  function clampWidth(w) {
+    const maxByWindow = window.innerWidth - RAIL_W - LESSON_MIN - SPLIT_W;
+    return Math.max(CODE_MIN, Math.min(w, Math.min(900, maxByWindow)));
+  }
+
+  function applyCodeWidth(w) {
+    document.documentElement.style.setProperty("--codew", w + "px");
   }
 
   /* ---------------- theme ---------------- */
@@ -971,6 +991,53 @@
     }
     syncThemeButton();
   }
+
+  /* ---------------- column splitter ---------------- */
+
+  function saveWidth(w) {
+    state.codeW = w;
+    applyCodeWidth(w);
+    try {
+      localStorage.setItem(WIDTH_KEY, String(w));
+    } catch (err) {
+      /* private mode: the width simply does not persist */
+    }
+  }
+
+  function startSplit(e) {
+    if (window.innerWidth < 1280 || state.codeOff) return;
+    e.preventDefault();
+    document.body.classList.add("resizing");
+    const move = (ev) => {
+      const w = clampWidth(window.innerWidth - ev.clientX - SPLIT_W);
+      state.codeW = w;
+      applyCodeWidth(w);
+    };
+    const up = () => {
+      document.removeEventListener("pointermove", move);
+      document.body.classList.remove("resizing");
+      saveWidth(state.codeW);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up, { once: true });
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#splitter")) startSplit(e);
+  });
+
+  document.addEventListener("dblclick", (e) => {
+    if (e.target.closest("#splitter")) saveWidth(500);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest("#splitter")) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const step = e.shiftKey ? 60 : 20;
+    const next = e.key === "ArrowLeft" ? state.codeW + step : state.codeW - step;
+    saveWidth(clampWidth(next));
+  });
 
   /* ---------------- events ---------------- */
 
@@ -1108,6 +1175,7 @@
 
   load();
   syncThemeButton();
+  applyCodeWidth(state.codeW);
   const boot = routeFromHash();
   render(boot.page, boot.step);
 })();
