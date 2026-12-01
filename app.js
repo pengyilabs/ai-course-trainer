@@ -72,6 +72,32 @@
     });
   })();
 
+  /* Which paper questions belong to which step. Every paper question already
+     points at the step that teaches it, so the same card can sit in the lesson
+     with its paper badge. The copy gets its own id: answering it in the lesson
+     does not fill in the paper. */
+  const STEP_PAPER = {};
+  (function buildStepPaper() {
+    ["paperc", "exam"].forEach((key) => {
+      const paper = PAPERS[key];
+      if (!paper) return;
+      const flat = allQuestions(key);
+      flat.forEach((q) => {
+        const src = q.source;
+        if (!src || !src.refs || !src.refs.length) return;
+        const ref = src.refs[0];
+        const sec = paper.sections.find((s) => s.questions.indexOf(q) > -1);
+        const stepKey = "week" + ref.m + "." + ref.s;
+        (STEP_PAPER[stepKey] = STEP_PAPER[stepKey] || []).push({
+          paper: key,
+          q,
+          n: flat.indexOf(q) + 1,
+          roman: sec ? sec.roman : "",
+        });
+      });
+    });
+  })();
+
   const $ = (sel, root) => (root || document).querySelector(sel);
   const view = $("#view");
 
@@ -879,6 +905,25 @@
     document.body.classList.remove("locked");
   }
 
+  function paperCardsHTML(page, stepIdx) {
+    const rows = STEP_PAPER[page + "." + stepIdx];
+    if (!rows || !rows.length) return "";
+    return `
+      <div class="practice paper-qs">
+        <div class="practice-label">Asked in the papers</div>
+        ${rows
+          .map((r) => {
+            const who = r.paper === "paperc" ? "Paper C" : "Sample paper";
+            const copy = Object.assign({}, r.q, {
+              id: r.q.id + ".step",
+              tag: `${who} · Q${r.n}`,
+            });
+            return questionHTML(copy);
+          })
+          .join("")}
+      </div>`;
+  }
+
   function sectionHTML(sec, deckIdx, page) {
     const hasFlow = Array.isArray(sec.flow) && sec.flow.length > 0;
     const target = codeTarget(page, sec);
@@ -935,6 +980,7 @@
         ${keypoints}
         ${pointer}
         ${questions}
+        ${paperCardsHTML(page, state.step)}
       </section>`;
   }
 

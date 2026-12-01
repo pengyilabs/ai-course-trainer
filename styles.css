@@ -2383,3 +2383,8 @@ html[data-prose="off"] .prose { display: none; }
 .exam-note { font-size: 12.5px; line-height: 1.55; color: var(--ink-faint); border-top: 1px solid var(--line-soft); padding-top: 12px; }
 .exam-clean { font-size: 14px; color: var(--good); margin: 18px 0; }
 .exam-nav > .en-btn { justify-self: start; }
+
+/* paper questions repeated inside the step that teaches them */
+.paper-qs { border-top-color: var(--accent-2); }
+.paper-qs .practice-label { color: var(--accent-2); }
+.paper-qs .q-tag { color: var(--accent-2); }
