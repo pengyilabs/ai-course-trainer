@@ -1769,3 +1769,50 @@ html[data-wrap="on"] .codepanel .term {
 
 .codecard pre code,
 .q-code pre code { font-size: inherit; }
+
+/* ---------- scrollbars: quiet until you hover ---------- */
+
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  overscroll-behavior-x: contain;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula):hover {
+  scrollbar-color: rgba(31, 35, 41, .3) transparent;
+}
+[data-theme="dark"] :is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula):hover {
+  scrollbar-color: rgba(255, 255, 255, .24) transparent;
+}
+
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar-track {
+  background: transparent;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar-thumb {
+  background: transparent;
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula):hover::-webkit-scrollbar-thumb {
+  background: rgba(31, 35, 41, .3);
+  background-clip: content-box;
+}
+:is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 35, 41, .5);
+  background-clip: content-box;
+}
+[data-theme="dark"] :is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula):hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .24);
+  background-clip: content-box;
+}
+[data-theme="dark"] :is(.codecard pre, .q-code pre, .codepanel .term, .editor .code, .codecol, .section p.formula)::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, .42);
+  background-clip: content-box;
+}
