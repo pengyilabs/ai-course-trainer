@@ -175,6 +175,10 @@ window.WEEK2 = {
           url: "https://www.youtube.com/shorts/8kucL88Ci8E",
           label: "Video explainer · BFS and DFS together",
         },
+        {
+          url: "https://www.youtube.com/shorts/umHJzIKFGIU",
+          label: "Video explainer · queue and processed",
+        },
       ],
       goal:
         "Apply BFS and DFS and say what each frontier rule buys — fewest steps for BFS, memory saving without optimality for DFS.",
