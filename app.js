@@ -1122,7 +1122,6 @@
           <span class="en-timer" id="examTimer">--:--</span>
         </span>
         <span class="en-right">
-          <button class="en-btn en-ghost" id="examFinish">Finish</button>
           <button class="en-btn en-primary" data-exam-move="1">Next ›</button>
         </span>
       </div>`;
@@ -1174,9 +1173,10 @@
     const prev = nav.querySelector('[data-exam-move="-1"]');
     if (prev) prev.disabled = idx <= 0;
     const next = nav.querySelector('[data-exam-move="1"]');
-    if (next) next.disabled = idx >= qs.length;
-    const fin = $("#examFinish");
-    if (fin) fin.hidden = idx >= qs.length;
+    if (next) {
+      next.disabled = idx >= qs.length;
+      next.textContent = idx === qs.length - 1 ? "See result ›" : "Next ›";
+    }
   }
 
   function paintExam(page) {
@@ -1793,12 +1793,6 @@
         state.examIdx[state.page] = next;
         paintExam(state.page);
       }
-      return;
-    }
-
-    if (e.target.closest("#examFinish") && PAPERS[state.page]) {
-      state.examIdx[state.page] = allQuestions(state.page).length;
-      paintExam(state.page);
       return;
     }
 
