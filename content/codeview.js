@@ -137,6 +137,14 @@ window.CODEVIEW = {
     "src": "Campus map:\nS..#..\n.#....\n...#..\n.##...\n...#G.\nstart: (0, 0) goal: (4, 4)\nBFS    : path=[(0, 0), (0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4)], cost=8, expanded=21\nDFS    : path=[(0, 0), (0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (1, 5), (2, 5), (3, 5), (3, 4), (4, 4)], cost=10, expanded=12\nGreedy : path=[(0, 0), (0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4)], cost=8, expanded=9\nUCS    : path=[(0, 0), (0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4)], cost=13, expanded=24\nA*     : path=[(0, 0), (0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4)], cost=13, expanded=22\nCSP schedule: {'lab': '09:00', 'office': '10:00', 'library': '11:00'}",
     "note": "The script as run by the professor, so you can compare your own output."
   },
+  "week2.s9": {
+    "kind": "professor",
+    "file": "ai_week2_search_csp_project.py",
+    "from": 205,
+    "to": 224,
+    "src": "def print_path(name, result):\n    if len(result) == 2:\n        path, expanded = result\n        cost = len(path) - 1 if path else None\n    else:\n        path, cost, expanded = result\n    print(f\"{name:7s}: path={path}, cost={cost}, expanded={expanded}\")\n\n\nif __name__ == \"__main__\":\n    print(\"Campus map:\")\n    for row in GRID:\n        print(row)\n    print(\"start:\", START, \"goal:\", GOAL)\n    print_path(\"BFS\", bfs(START, GOAL))\n    print_path(\"DFS\", dfs(START, GOAL))\n    print_path(\"Greedy\", greedy(START, GOAL))\n    print_path(\"UCS\", ucs(START, GOAL))\n    print_path(\"A*\", astar(START, GOAL))\n    print(\"CSP schedule:\", backtracking_search())\n",
+    "note": "The whole run is these lines: <code>print_path()</code> decides how the <code>cost</code> column is computed, and the last line is the only one that consults <code>TASKS</code> and <code>DOMAINS</code>."
+  },
   "week3.s1": {
     "kind": "professor",
     "file": "ai_week3_game_planning_project.py",
