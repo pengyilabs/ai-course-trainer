@@ -101,7 +101,7 @@ window.WEEK1 = {
         { slide: 5, cap: "AIMA's core view: agents" },
         { p: `Two things students routinely merge have to be separated. A <b>percept</b> is the information the sensors see <i>at this moment</i>; it may be incomplete or noisy, and its example is the current location plus whether the front is blocked. A <b>state</b> is an <i>internal representation used for decision making</i>; it may include history and a model, and its example is (row, col, battery, carrying_package). The summary line is exact: <b>state = useful information for choosing action</b>. So the percept is what arrives; the state is what the agent decides to keep.` },
         { slide: 10, cap: "Percept and state" },
-        { p: `Three constraints apply to actions. An action is not a thought: it must actually change the environment or the agent's own state, it must be executable by the system, and a large action space makes the problem harder. The available set is written <code>A(s)</code> — the actions available <i>in the current state</i> — and the robot's are up, down, left, right, wait, ask_help. Note that <code>wait</code> is a real action here, and it will matter again in section 07.` },
+        { p: `Three constraints apply to actions. An action is not a thought: it must actually change the environment or the agent's own state, it must be executable by the system, and a large action space makes the problem harder. The available set is written <code>A(s)</code> — the actions available <i>in the current state</i> — and in this project it is exactly the four moves in <code>ACTIONS</code>: up, down, left, right.` },
         { slide: 11, cap: "Action: how an agent changes the world" },
         { p: `The line between theory and code is exactly the notation. The <b>agent function</b> is <code>f : percept sequence → action</code>; in theory an action may depend on the entire history of percepts. The <b>agent program</b> is <code>program(percept) → action</code>: a concrete implementation that “compresses history into state variables”. This week's Python file is exactly that — a program that receives one percept dictionary and returns one action string.` },
         { slide: 18, cap: "Agent program" },
@@ -514,59 +514,55 @@ ACTIONS = {
         { n: 35, cap: "Final message" },
       ],
       flow: [
-        { p: `The file builds the week's vocabulary directly. Lines 9–12 define a frozen <code>State</code>; lines 15–21 the <code>ACTIONS</code> deltas.` },
+        { p: `The file builds the week's vocabulary directly. Lines 9–12 define a frozen <code>State</code>; lines 15–20 the four <code>ACTIONS</code> deltas.` },
         { slide: 25, cap: "Python: states and actions as data" },
-        { p: `Lines 24–31 define the <code>CampusEnvironment</code>, which owns the 5×5 size, <code>start = State(0, 0)</code>, <code>goal = State(4, 4)</code> and an obstacle set. Lines 30–31 hold two versions of that set — a three-obstacle one (<code>{(1,1), (2,1), (3,3)}</code>) and a seven-obstacle one (<code>{(0,1), (2,1), (2,2), (3,3), (2,4), (0,3), (1,3)}</code>) — with the <code>#</code> in front of whichever one you are not using. Swapping that <code>#</code> is the first experiment the class asks for, and it changes how much of the 5×5 grid stays passable.` },
+        { p: `Lines 23–29 define the <code>CampusEnvironment</code>, which owns the 5×5 size, <code>start = State(0, 0)</code>, <code>goal = State(4, 4)</code> and one obstacle set on line 29: <code>{State(1, 1), State(2, 1)}</code> — two cells, exactly as on slide 25. There are no commented-out alternatives in the file; what you see on line 29 is what the robot gets.` },
         { slide: 26, cap: "Python: the environment class" },
-        { p: `<code>valid</code> (34–36) checks inside-the-grid and not-an-obstacle, <code>transition</code> (38–43) applies a delta and refuses illegal moves, and <code>percept</code> (45–50) returns position, goal and obstacles.` },
+        { p: `<code>valid</code> (32–34) checks inside-the-grid and not-an-obstacle, <code>transition</code> (36–41) applies a delta and refuses illegal moves, and <code>percept</code> (43–48) returns position, goal and obstacles.` },
         { slide: 27, cap: "Python: percepts and transitions" },
-        { p: `The agent itself is lines 57–74, and it deliberately differs from the minimal version in three places. The minimal version seeds <code>best_action = None</code> and <code>best_score = 10**9</code>; the file seeds <code>best_action = "Wait"</code> (line 62) and <code>best_score = manhattan(state, goal)</code> (line 64), with the other two lines left commented out above them (61, 63). The file also skips the wait action inside the loop (lines 67–68). Two consequences: because <code>best_score</code> starts at the robot's <i>current</i> distance, only a strictly improving move is ever accepted; and because the fallback is the string <code>"Wait"</code> with a capital W, while <code>ACTIONS</code> holds the key <code>"wait"</code> in lower case, the fallback is not an action at all.` },
+        { p: `The agent is lines 55–68, and it is the minimal version from slide 27 word for word: <code>best_action = None</code> on line 59, <code>best_score = 10**9</code> on line 60, then four candidate moves scored by Manhattan distance. There is no special case anywhere — no <code>wait</code>, no tie-break, no memory. The sentinel <code>10**9</code> is what makes the first candidate always win, so the function never returns <code>None</code> on a 5×5 grid: by the time the loop ends, <code>best_action</code> is one of the four keys.` },
         { slide: 28, cap: "Python: a minimal goal-based agent" },
-        { p: `With the shipped obstacle layout the run succeeds. It prints <code>step=00</code> to <code>step=07</code>, moving down four times from (0,0) to (4,0) and then right four times to the goal (4,4), and stops with “Goal reached!”. Eight moves, nine states in the path list. The order comes from the dictionary: <code>up, down, left, wait, right</code>, and from the strict <code>score &lt; best_score</code> comparison, so ties go to the action that appears first and an equal-scoring move is never taken.` },
+        { p: `With the shipped obstacles the run succeeds. It prints <code>step=00</code> to <code>step=07</code>, moving down four times from (0,0) to (4,0) and then right four times to the goal (4,4), and stops with “Goal reached!”. Eight moves, nine states in the path list. The order comes from the dictionary: <code>up, down, left, right</code>, and from the strict <code>score &lt; best_score</code> comparison, so ties go to the action that appears first and an equal-scoring move is never taken.` },
         { slide: 29, cap: "Python: run one task" },
-        { p: `<b>The failure does not happen on the shipped map.</b> Running <code>python ai_week1_agent_project.py</code> unchanged prints eight <code>step=</code> lines and ends with “Goal reached!” — the robot walks down four cells and right four, exactly the Manhattan distance. So the lecture's claim about a crash has to be <i>reproduced</i>, not observed, and the after-class exercise is where you do it. Two edits are enough: set <code>self.goal = State(0, 4)</code> on line 29 and <code>self.obstacles = {State(0, 1), State(1, 1)}</code> on line 30. Now the goal sits in the top-right corner with walls to its left and below it, and from the start cell <code>(0,0)</code> every legal neighbour is at the same or greater distance: <code>up</code> is outside the grid, <code>right</code> is a wall, <code>down</code> increases the distance from 4 to 5, and <code>left</code> leaves the grid. <code>best_score</code> starts at 4, no candidate satisfies <code>score &lt; best_score</code>, so the initial value survives and the function returns the string <code>"Wait"</code>. The loop then calls <code>env.transition(state, "Wait")</code> on line 85, <code>ACTIONS["Wait"]</code> on line 39 finds no such key, and the program stops with <code>KeyError: 'Wait'</code> — before printing a single step, because the crash happens on the first iteration.` },
+        { p: `<b>The failure appears when the map forces a detour.</b> Move the goal to the top-right corner — <code>self.goal = State(0, 4)</code> on line 28 — and put a wall beside the start, <code>self.obstacles = {State(0, 1)}</code> on line 29. Now run it. From <code>(0,0)</code> the four candidates score like this: <code>up</code> is outside the grid, so <code>transition</code> returns the same cell (distance 4); <code>down</code> moves away (distance 5); <code>left</code> is outside the grid (4); <code>right</code> is blocked by the wall (4). <code>best_score</code> starts at 10⁹, so the first candidate — <code>up</code>, distance 4 — wins, and nothing later beats it. The agent chooses <code>up</code>, the robot does not move, and line 81 catches it: the program prints <code>step=00 … action=up, next=State(row=0, col=0)</code>, then “The agent is stuck. A smarter search algorithm is needed.” and stops after one step, with a one-state path. That is the lecture's claim, reproduced exactly.` },
         { p: `The vocabulary is then checked with four multiple-choice questions, on the agent concept, the P of PEAS, <code>Result(s,a)</code> and the reflex agent's weakness.` },
         { slide: 31, cap: "In-class QR quiz" },
         { p: `The after-class exercise is to run <code>ai_week1_agent_project.py</code>, watch each step's state, action and <code>next_state</code>, then change one small part.` },
         { slide: 32, cap: "After-class Python exercise" },
         { p: `The week summary lists six points to remember, ending with “clear representation gives algorithms a place to start”.` },
         { slide: 33, cap: "Week summary" },
-        { p: `Note what does <i>not</i> happen, because the narration is easy to misread. Line 87's check <code>if next_state == state</code> is meant to print “The agent is stuck. A smarter search algorithm is needed.”, but it can only fire when the chosen action leaves the robot in place — and a chosen action always has a strictly smaller score than the current cell, so it always changes cell. In practice the crash on line 39 comes first. And the cause is not missing information: the percept already contains the entire obstacle set. The agent has no memory of where it has been, no look-ahead, and no rule that lets it accept a temporary loss, so a cell where every neighbour is at least as far from the goal as itself is a <b>local minimum</b> it cannot leave. That is precisely why Week 2 takes on the job of expanding the state space systematically (BFS, DFS, UCS, A*, CSP), and why the exercise asks you to move the obstacles and watch the robot get stuck.` },
+        { p: `Read line 81 again, because it is doing real work here: <code>if next_state == state</code> catches the moment the chosen action leaves the robot where it was. On the shipped map that line never fires, because every chosen move changes the cell; on the detour map it fires on the very first step. What it cannot see is the deeper problem: the agent has no memory of where it has been and no look-ahead, so Manhattan distance alone cannot tell a useful detour from a dead end. A wall that forces the robot to move <i>away</i> from the goal before it can move toward it is not an obstacle the agent can negotiate — it is a fact the agent's rule cannot represent. That is why Week 2 expands the state space systematically (BFS, DFS, UCS, A*, CSP) instead of scoring one step at a time.` },
         { slide: 34, cap: "Next week: search and constraint solving" },
         { p: `The class closes with a rule: do not rush to memorize algorithms — first settle “who, where, what it can do, and what it wants to achieve”.` },
         { slide: 35, cap: "Final message" },
       ],
       keypoints: [
-        `<b>Worked agent vs file:</b> the file seeds <code>best_action = "Wait"</code>, seeds the score with the current distance, and skips <code>wait</code> in the loop.`,
-        `<b>The shipped map never fails</b> — it reaches the goal in eight moves, so the crash has to be reproduced with a map that has a local minimum.`,
-        `<b>A chosen action always changes the cell</b> (strictly smaller Manhattan distance), so line 87's stuck message is effectively dead code; the real failure is <code>KeyError: 'Wait'</code> — raised on line 39, called from line 85.`,
-        `<b>Local minimum:</b> no neighbour is strictly closer, because Manhattan distance counts cells, not walls.`,
-        `<b>Greedy has no memory and no look-ahead</b> — the reflex-agent criticism, seen in code.`,
+        `<b>The agent is the minimal version:</b> <code>best_action = None</code> (59), <code>best_score = 10**9</code> (60), four candidates, no special cases.`,
+        `<b><code>10**9</code> is a sentinel, not a distance</b> — it guarantees the first candidate wins, so the function always returns one of the four action names.`,
+        `<b>Shipped map:</b> two obstacles, <code>{(1,1), (2,1)}</code>, and the run reaches the goal in eight moves.`,
+        `<b>The stuck message is reachable:</b> with goal (0,4) and a wall at (0,1), the agent picks <code>up</code>, does not move, and line 81 fires on step 00.`,
+        `<b>Local minimum:</b> no neighbour is closer, because Manhattan distance counts cells, not walls.`,
         `<b>Week 2's answer</b>: expand the state space systematically instead of scoring one step.`,
       ],
       code: {
         file: "ai_week1_agent_project.py",
-        lines: "lines 57–74",
+        lines: "lines 55–68",
         lang: "python",
         src: `def simple_goal_agent(percept, env):
     """Choose the action that seems to get closer to the goal."""
     state = percept["position"]
     goal = percept["goal"]
-    # best_action = None
-    best_action = "Wait"
-    # best_score = 10**9
-    best_score = manhattan(state, goal)
+    best_action = None
+    best_score = 10**9
 
     for action in ACTIONS:
-        if action == "wait":
-            continue
         next_state = env.transition(state, action)
         score = manhattan(next_state, goal)
         if score < best_score:
             best_score = score
             best_action = action
     return best_action`,
-        note: `Two lines to read twice: <code>best_score = manhattan(state, goal)</code> (64) turns the search into a strict descent, and <code>best_action = "Wait"</code> (62) makes the "no improvement" case return a string that <code>ACTIONS</code> does not contain. <code>manhattan</code> itself is lines 53–54.`,
+        note: `Three lines carry the whole idea: <code>best_action = None</code> (59) is the "nothing found yet" marker, <code>best_score = 10**9</code> (60) is an impossible distance that any real score beats, and <code>if score &lt; best_score</code> (65) is the greedy condition. <code>manhattan</code> itself is lines 51–52.`,
       },
       questions: [
         {
@@ -590,19 +586,15 @@ ACTIONS = {
           tag: "Code reading",
           type: "mcq",
           marks: 2,
-          prompt: `In this function, what happens when no legal move is strictly closer to the goal than the current cell?`,
+          prompt: `In this function, what happens when <b>no</b> legal move is strictly closer to the goal than the current cell?`,
           code: `def simple_goal_agent(percept, env):
     """Choose the action that seems to get closer to the goal."""
     state = percept["position"]
     goal = percept["goal"]
-    # best_action = None
-    best_action = "Wait"
-    # best_score = 10**9
-    best_score = manhattan(state, goal)
+    best_action = None
+    best_score = 10**9
 
     for action in ACTIONS:
-        if action == "wait":
-            continue
         next_state = env.transition(state, action)
         score = manhattan(next_state, goal)
         if score < best_score:
@@ -611,34 +603,34 @@ ACTIONS = {
     return best_action`,
           options: [
             {
-              text: `It returns the string <code>"Wait"</code>, and the next <code>env.transition(state, "Wait")</code> raises <code>KeyError: 'Wait'</code> because <code>ACTIONS</code> only has the key <code>"wait"</code>.`,
+              text: `It still returns an action: the first candidate beats the sentinel 10⁹, even when that move does not reduce the distance — at the top edge <code>up</code> leaves the robot in place, and the loop then prints the stuck message.`,
               correct: true,
-              why: `Correct. The loop never overwrites <code>best_action</code>, so the initial value survives; and capital W is not a key of <code>ACTIONS</code>, so line 39 fails.`,
+              why: `Correct. <code>best_score = 10**9</code> is an impossible distance, so the first scored candidate always replaces both variables. The function never returns <code>None</code>.`,
             },
             {
-              text: `It returns <code>"Wait"</code>, the robot waits one step, and the next call finds a better move.`,
+              text: `It returns <code>None</code>, so the loop treats it as “goal reached”.`,
               correct: false,
-              why: `Waiting would require the key <code>"wait"</code>. The loop even skips <code>"wait"</code> on lines 67–68, and no state change means no new information on the next call.`,
+              why: `<code>best_action</code> is initialised to <code>None</code>, but the loop always overwrites it, because the first score is compared against 10⁹ rather than against the current distance.`,
             },
             {
-              text: `It returns <code>None</code>, and the main loop treats <code>None</code> as “goal reached”.`,
+              text: `It returns <code>"wait"</code>, because waiting is one of the actions.`,
               correct: false,
-              why: `<code>None</code> is the minimal version's value, commented out on line 61. The file's initial value is the string <code>"Wait"</code>.`,
+              why: `<code>ACTIONS</code> holds exactly four keys — up, down, left, right. There is no wait action in this project.`,
             },
             {
-              text: `It reverses direction, because the score becomes negative.`,
+              text: `It raises <code>KeyError</code>, because no key matches the chosen action.`,
               correct: false,
-              why: `Manhattan distance is never negative, and the function has no notion of direction or history. It only compares four scores.`,
+              why: `The return value always comes from the loop, so it is always a real key of <code>ACTIONS</code>. Nothing in this function can raise.`,
             },
           ],
-          explain: `This is the exact failure: greedy descent has no move that improves, so it falls back to a value that is not an action. The program stops with a <code>KeyError</code> rather than exploring. To see it, edit two lines first — <code>goal = State(0, 4)</code> and <code>obstacles = {State(0, 1), State(1, 1)}</code>; on the shipped map the agent always finds an improving move, so the bug stays hidden.`,
+          explain: `The sentinel is what turns this into a <i>stuck</i> failure instead of a crash: a non-improving but legal move is still returned, so the robot can wander away from the goal, and an illegal move returns the same cell, which line 81 then reports. Reproduce it with <code>goal = State(0, 4)</code> (line 28) and <code>obstacles = {State(0, 1)}</code> (line 29).`,
         },
         {
           id: "w1.q12",
           tag: "Code reading",
           type: "mcq",
           marks: 2,
-          prompt: `The main loop tries to detect being stuck. Why does that check not catch the greedy agent's real failure?`,
+          prompt: `On the shipped map this check never fires; on the detour map it fires on the very first step. Why?`,
           code: `    for step in range(max_steps):
         percept = env.percept(state)
         action = simple_goal_agent(percept, env)
@@ -649,27 +641,27 @@ ACTIONS = {
             break`,
           options: [
             {
-              text: `Because a chosen action always has a strictly smaller score, so it always lands in a different cell; the failure happens earlier, inside <code>transition</code>.`,
+              text: `Because an illegal move returns the same cell: <code>transition</code> refuses it, yet its score was still accepted against the sentinel, so <code>next_state == state</code> becomes true.`,
               correct: true,
-              why: `Correct. <code>score &lt; best_score</code> with <code>best_score</code> starting at the current distance means the chosen move is strictly closer, hence a different cell.`,
+              why: `Correct. <code>up</code> from (0,0) is rejected by <code>valid</code>, so <code>transition</code> hands back (0,0); its distance of 4 beats 10⁹, and the agent commits to a move it cannot make.`,
             },
             {
-              text: `Because <code>next_state == state</code> compares two dataclasses with <code>==</code>, which is never True.`,
+              text: `Because <code>next_state == state</code> compares two dataclasses with <code>==</code>, which is only true when the values match.`,
               correct: false,
-              why: `<code>State</code> is a dataclass, so <code>==</code> compares field values correctly. The comparison works; it is simply not reached.`,
+              why: `The comparison is correct in both runs — that is why it can fire at all. The question is when the two values are equal.`,
             },
             {
               text: `Because <code>max_steps=20</code> is too small for the 5×5 grid.`,
               correct: false,
-              why: `The shipped run finishes in 8 moves. Step budget is not the issue.`,
+              why: `The shipped run finishes in 8 moves, well inside the budget; the detour run stops at step 00.`,
             },
             {
               text: `Because the loop checks the goal before it checks for being stuck.`,
               correct: false,
-              why: `Order is not the problem: the stuck test sits on line 87, before the goal test on line 92, and both are after the crash point.`,
+              why: `The stuck test on line 81 comes before the goal test on line 86, and on the detour map the robot never reaches the goal anyway.`,
             },
           ],
-          explain: `A blocked move scores exactly the current distance, so it is never selected. The “stuck” branch would only fire if a chosen action left the position unchanged — which the strict inequality prevents.`,
+          explain: `This is the lecture's “it may get stuck by obstacles”, reachable with no special case: all it takes is a start cell where the best-scoring candidate is a move the environment refuses. The agent never learns that its action was rejected — the rejection is invisible to it, because it receives a new percept rather than a result.`,
         },
         {
           id: "w1.q13",
@@ -695,7 +687,7 @@ ACTIONS = {
           prompt: `The class exercise asks for PEAS on a rainy lab-to-library delivery, with at least three items per letter. Which answer meets that standard?`,
           options: [
             {
-              text: `P: on time, no collision, low battery use. E: roads, pedestrians, rain. A: move forward/backward, turn left/right, wait. S: camera, GPS, LiDAR.`,
+              text: `P: on time, no collision, low battery use. E: roads, pedestrians, rain. A: move forward/backward, turn left/right, stop. S: camera, GPS, LiDAR.`,
               correct: true,
               why: `Correct — three measured items, three environmental factors, three executable actions and three sensors, all in the right columns.`,
             },

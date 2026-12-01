@@ -9,10 +9,10 @@
 window.CODEREF = {
   "greedy": {
     "file": "ai_week1_agent_project.py",
-    "lines": "lines 57–74",
+    "lines": "lines 55–68",
     "lang": "python",
-    "src": "def simple_goal_agent(percept, env):\n    \"\"\"Choose the action that seems to get closer to the goal.\"\"\"\n    state = percept[\"position\"]\n    goal = percept[\"goal\"]\n    # best_action = None\n    best_action = \"Wait\"\n    # best_score = 10**9\n    best_score = manhattan(state, goal)\n\n    for action in ACTIONS:\n        if action == \"wait\":\n            continue\n        next_state = env.transition(state, action)\n        score = manhattan(next_state, goal)\n        if score < best_score:\n            best_score = score\n            best_action = action\n    return best_action",
-    "note": "Two lines to read twice: <code>best_score = manhattan(state, goal)</code> (64) turns the search into a strict descent, and <code>best_action = \"Wait\"</code> (62) makes the \"no improvement\" case return a string that <code>ACTIONS</code> does not contain. <code>manhattan</code> itself is lines 53–54."
+    "src": "def simple_goal_agent(percept, env):\n    \"\"\"Choose the action that seems to get closer to the goal.\"\"\"\n    state = percept[\"position\"]\n    goal = percept[\"goal\"]\n    best_action = None\n    best_score = 10**9\n\n    for action in ACTIONS:\n        next_state = env.transition(state, action)\n        score = manhattan(next_state, goal)\n        if score < best_score:\n            best_score = score\n            best_action = action\n    return best_action",
+    "note": "Three lines carry the idea: <code>best_action = None</code> (59) is \"nothing found yet\", <code>best_score = 10**9</code> (60) is an impossible distance that any real score beats, and <code>if score &lt; best_score</code> (65) is the greedy condition. <code>manhattan</code> itself is lines 51–52."
   },
   "bfs": {
     "file": "ai_week2_search_csp_project.py",
