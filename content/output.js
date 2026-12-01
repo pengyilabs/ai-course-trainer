@@ -342,4 +342,80 @@ obs=dry 0.111   obs=wet 0.652   obs=wet 0.852   obs=wet 0.899   obs=dry 0.304   
     note:
       `The surprise of sheet 2 is in block 4: editing <code>P_RAIN</code> changes nothing that the program prints, because every query fixes <code>rain</code> as evidence and a prior cancels under normalisation. The prior only matters when rain is unknown (block 5). And the Bayes demo on sheet 1 never reads <code>P_RAIN</code> at all — its prior is the literal 0.30 on line 24.`,
   },
+  "week6.s2": {
+    cmd: "python3 ai_week6_decision_mdp_rl_project.py  ·  the route comparison",
+    src:
+`Expected utility of route options:
+Fast A    : EU = 1.40
+Balanced B: EU = 4.75
+Safe C    : EU = 6.76`,
+    note:
+      `Three numbers, one decision: Safe C. The surprise is how much the failure utility dominates — with <code>U = [10, 3, -20]</code> the same rows read 5.00, 6.85 and 7.96, so raising the failure cost from −20 to −50 takes 3.6 points off Fast A and 1.2 off Safe C, widening the gap from 0.96 to 2.01. The file ships with −50 already in place (line 18).`,
+  },
+
+  "week6.s6": {
+    cmd: "python3 ai_week6_decision_mdp_rl_project.py  ·  the policy grid",
+    src:
+`Policy from value iteration:
+ →  →  →  →  G 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  →  ↑  ↑ `,
+    note:
+      `Read it from the start at the bottom-left: the column of <code>#</code> splits the board, so the robot walks right along the bottom row to get around it, then turns up. Every arrow is the <code>argmax</code> over four one-step look-aheads, and the goal cell is printed as <code>G</code> because it has no action.`,
+  },
+
+  "week6.s7": {
+    cmd: "python3 ai_week6_decision_mdp_rl_project.py with the reward list captured instead of plotted (seeded)",
+    src:
+`Q-learning reward curve, 140 episodes
+seed 0: first 20 episodes mean −9.78   last 20 mean 7.57   best 8.60
+seed 1: first 20 episodes mean −10.40  last 20 mean 7.57   best 8.60
+seed 7: first 20 episodes mean −10.84  last 20 mean 8.56   best 8.60`,
+    note:
+      `The file plots this curve instead of printing it, so these numbers come from capturing the <code>rewards</code> list and seeding <code>np.random</code>; without a seed every run draws a different curve. The shape is the lesson: early episodes are negative (the −0.2 step cost plus −5 obstacle bumps), and the last twenty average about +8 against a theoretical 10.`,
+  },
+
+  "week6.s9": {
+    cmd: "the same file, run with one edit at a time",
+    src:
+`# 1. unchanged — the file already contains U = [10, 3, -50]
+Expected utility of route options:
+Fast A    : EU = 1.40
+Balanced B: EU = 4.75
+Safe C    : EU = 6.76
+Policy from value iteration:
+ →  →  →  →  G 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  →  ↑  ↑ 
+
+# 2. sheet 2's starting point, U = [10, 3, -20]
+Fast A    : EU = 5.00
+Balanced B: EU = 6.85
+Safe C    : EU = 7.96        # still Safe C
+
+# 3. gamma 0.5 instead of 0.9 (same obstacles)
+ →  →  →  →  G 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  #  ↑  ↑ 
+ ↑  ↑  →  ↑  ↑ 
+# identical to the gamma 0.9 policy: 0 of 21 cells change
+
+# 4. obstacles moved to the commented original set {(2, 1), (2, 2), (3, 1)}
+ →  →  →  →  G 
+ ↑  ↑  ↑  ↑  ↑ 
+ ↑  #  #  ↑  ↑ 
+ ↑  #  →  ↑  ↑ 
+ ↑  →  ↑  ↑  ↑ 
+# 4 of 21 cells change
+
+# 5. gamma 0.5 AND the moved obstacles
+# same grid as block 4 — still 0 cells differ from block 4`,
+    note:
+      `Two edits, two different answers. The failure utility changes the <i>numbers</i> but not the choice; the discount changes neither the numbers printed nor a single arrow; moving the obstacles changes four arrows. That ranking — obstacles beat discount — is the observation sheet 2 is asking for.`,
+  },
 };
