@@ -265,6 +265,10 @@ def route_decision_demo():
       id: "s4",
       num: "04",
       title: "The MDP tuple, the Markov property and reward",
+      video: {
+        url: "https://www.youtube.com/shorts/4uA_qyXU3yc",
+        label: "Video explainer · Markov decision process",
+      },
       goal: "Read an MDP as (S, A, P, R, γ), explain the Markov property, and write the reward and discount that define long-term value.",
       exam: "Paper C · I.10 — what the discount factor γ controls",
       slides: [
