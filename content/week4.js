@@ -40,9 +40,11 @@ window.WEEK4 = {
         { slide: 4, cap: "Why knowledge representation?" },
         { p: `Those sentences pack into one object: <b>KB = Facts ∪ Rules</b>. The facts are the present situation — <code>At(Robot, Dorm)</code>, <code>Connected(Dorm, Library)</code>, <code>Clear(Dorm, Library)</code>, <code>BatteryOK(Robot)</code>. The rules are the general conditionals — <code>Rain(x) ⇒ Wet(x)</code>, <code>Wet(x) ⇒ Slippery(x)</code>, <code>Blocked(x) ⇒ NotSafe(x)</code>, <code>Clear(a, b) ⇒ CanMove(a, b)</code>.` },
         { slide: 5, cap: "Knowledge base: facts and rules" },
+        { p: `That loop has the name the paper uses: <b>rule-based inference</b>. The agent matches the facts it holds against stored <i>if … then …</i> rules and acts on the conclusion — <code>if BatteryLow ∧ CongestionAhead then Recharge</code>. Nothing is learned and nothing is guessed, because the rule was written in advance. Step 05 runs exactly this machinery as forward chaining.` },
         { p: `Notice that the two notations are already mixed here: <code>BatteryOK(Robot)</code> is really a proposition with a name, while <code>Rain(x) ⇒ Wet(x)</code> has a variable. The mixture is deliberate — the course stays at the propositional level until step 07, where variables and objects are what first-order logic adds. Do not let the mixture confuse you in the exam: the shape <i>condition ⇒ conclusion</i> is what matters at this stage.` },
       ],
       keypoints: [
+        `<b>Rule-based inference</b> is the name the paper uses: match facts against stored if–then rules and act on the conclusion. Nothing is learned — the rule was written in advance (Paper C I.1).`,
         `<b>Facts are about now; rules are about always.</b> <code>Clear(Dorm, Library)</code> can change tomorrow; <code>Wet(x) ⇒ Slippery(x)</code> is the general law.`,
         `<b>KB = Facts ∪ Rules.</b> One set of sentences, two kinds of sentence.`,
         `<b>Explainable means traceable.</b> Every derived sentence must point back to the facts and the rule that produced it — “each step is recorded”.`,
