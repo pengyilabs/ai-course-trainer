@@ -663,15 +663,46 @@
     return STEP_SHORT[weekId + "." + sec.id] || sec.title;
   }
 
+  /* One line icon per module, so the rail does not need "M1", "M2" labels. */
+  const ICON = (d, extra) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}${
+      extra || ""
+    }</svg>`;
+
+  const ICONS = {
+    week0: ICON(`<path d="M9 7 4 12l5 5"/><path d="M15 7l5 5-5 5"/>`),
+    week1: ICON(`<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>`),
+    week2: ICON(`<circle cx="11" cy="11" r="6"/><path d="M15.6 15.6 20 20"/>`),
+    week3: ICON(
+      `<circle cx="12" cy="5.5" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M12 7.7 6.8 15.9M12 7.7l5.2 8.2"/>`
+    ),
+    week4: ICON(`<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>`),
+    week5: ICON(`<path d="M3 19c4 0 4.4-13 9-13s5 13 9 13"/>`),
+    week6: ICON(`<path d="M6 20V10a6 6 0 0 1 6-6"/><path d="M18 20V10a6 6 0 0 0-6-6"/>`),
+    week7: ICON(
+      `<circle cx="6" cy="7" r="1.9"/><circle cx="6" cy="17" r="1.9"/><circle cx="18" cy="12" r="1.9"/><path d="M7.7 7.8l8.6 3.4M7.7 16.2l8.6-3.4"/>`
+    ),
+    week8: ICON(
+      `<rect x="4" y="9" width="16" height="9" rx="3"/><path d="M12 9V5.5"/><circle cx="12" cy="4.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="13.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="1" fill="currentColor" stroke="none"/>`
+    ),
+    week9: ICON(`<path d="M12 4 4 8l8 4 8-4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>`),
+    exam: ICON(`<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 16h6"/>`),
+    paperc: ICON(`<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 15l2 2 3-3"/>`),
+  };
+
+  const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"/></svg>`;
+
   function railItemHTML(item, active, children) {
-    const dotClass = item.done ? "done" : "";
     return `
       <li class="rail-week">
-        <button class="rail-item ${active ? "active" : ""} ${item.optional ? "optional" : ""} ${item.soft ? "soft" : ""}"
-          data-page="${item.id}">
-          <span class="n">${item.label}</span>
+        <button class="rail-item ${active ? "active" : ""} ${item.optional ? "optional" : ""} ${
+      item.soft ? "soft" : ""
+    } ${item.done ? "done" : ""}" data-page="${item.id}" title="${item.title}">
+          <span class="ic">${ICONS[item.id] || ""}</span>
           <span class="t">${item.title}</span>
-          <span class="dot ${dotClass}"></span>
+          <span class="chk">${CHECK}</span>
         </button>
         ${children || ""}
       </li>`;
@@ -685,16 +716,13 @@
           <button class="rail-step ${i === state.step ? "current" : ""} ${stepDone(sec) ? "done" : ""}"
             data-step="${i}" title="${sec.title}"
             ${i === state.step ? 'aria-current="step"' : ""}>
-            <span class="rn">${sec.num}</span>
             <span class="rt">${shortTitle(data.id, sec)}</span>
-            <span class="rd"></span>
+            <span class="chk">${CHECK}</span>
           </button>
         </li>`
       )
       .join("");
-    return `
-      <div class="rail-steps-label">${data.sections.filter(stepDone).length} of ${data.sections.length} steps done</div>
-      <ol class="rail-steps">${items}</ol>`;
+    return `<ol class="rail-steps">${items}</ol>`;
   }
 
   function buildRail() {
@@ -704,15 +732,14 @@
       const done = qs.length > 0 && qs.every(isAnswered);
       return {
         id: w.id,
-        label: w.optional ? "OPT" : w.capstone ? "CAP" : "M" + w.module,
         title: w.title,
         done: done,
         optional: !!w.optional,
-        soft: !weekData(w.id),      };
+        soft: !weekData(w.id),
+      };
     });
     items.push({
       id: "exam",
-      label: "EXAM",
       title: "Sample paper · full mock",
       done: allQuestions("exam").every(isAnswered),
       soft: false,
@@ -720,7 +747,6 @@
     });
     items.push({
       id: "paperc",
-      label: "PAPER C",
       title: "Paper C · the real exam",
       done: allQuestions("paperc").every(isAnswered),
       soft: false,
@@ -845,9 +871,34 @@
     },
   };
 
+  /* ---------------- theme ---------------- */
+
+  function syncThemeButton() {
+    const btn = $("#themeToggle");
+    if (!btn) return;
+    const dark = document.documentElement.dataset.theme === "dark";
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    btn.setAttribute("title", dark ? "Light mode" : "Dark mode");
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("ai-trainer.theme", theme);
+    } catch (err) {
+      /* private mode: the theme simply does not persist */
+    }
+    syncThemeButton();
+  }
+
   /* ---------------- events ---------------- */
 
   document.addEventListener("click", (e) => {
+    if (e.target.closest("#themeToggle")) {
+      setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      return;
+    }
+
     const stepBtn = e.target.closest("[data-step]");
     if (stepBtn && !stepBtn.disabled) {
       go(state.page, Number(stepBtn.dataset.step));
@@ -964,6 +1015,7 @@
   /* ---------------- boot ---------------- */
 
   load();
+  syncThemeButton();
   const boot = routeFromHash();
   render(boot.page, boot.step);
 })();
