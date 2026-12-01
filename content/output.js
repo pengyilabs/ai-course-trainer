@@ -268,4 +268,78 @@ SafeRoute? False`,
     note:
       `Every block is a real run. Two lessons repeat: forward chaining only ever <b>adds</b> facts, so deriving <code>Unsafe(Dorm, Library)</code> cannot take <code>CanMove(Robot, Library)</code> away; and the rule list's order decides what is derived before the goal short-circuits. Removing a needed fact is the only thing that actually blocks the chain.`,
   },
+  "week5.s3": {
+    cmd: "python3 ai_week5_probability_bayes_project.py  ·  the Bayes demo",
+    src:
+`P(Rain) = 0.3
+P(Alarm | Rain) = 0.9
+P(Alarm | NotRain) = 0.35
+P(Rain | Alarm) = 0.524`,
+    note:
+      `Read the last line against the second: a detector that fires 90% of the time when it rains ends up believing “rain” only <b>52.4%</b> of the time, because a 30% prior and a 35% false-alarm rate do most of the work. In odds form: prior odds 0.30/0.70 = 0.43, likelihood ratio 0.90/0.35 = 2.57, posterior odds 1.10 → 1.10/2.10 = 0.524.`,
+  },
+
+  "week5.s5": {
+    cmd: "python3 ai_week5_probability_bayes_project.py  ·  the network queries",
+    src:
+`Query 1: evidence = Rain=True
+{True: 0.5107, False: 0.4893}
+
+Query 2: evidence = Rain=True, WetRoad=True
+{True: 0.4489, False: 0.5511}
+
+Query 3: evidence = Rain=True, WetRoad=True, Delay=True
+{True: 0.3125, False: 0.6875}`,
+    note:
+      `Each dictionary is P(SafeRoute = True/False | evidence). Adding evidence makes the route progressively <i>less</i> safe: 0.489 risk with rain alone, 0.551 once the road is wet, 0.688 once the delivery is also delayed. Enumeration sums 64 joint terms for the first query — that is the cost this method pays for exactness.`,
+  },
+
+  "week5.s6": {
+    cmd: "python3 ai_week5_probability_bayes_project.py  ·  the belief filter",
+    src:
+`obs=dry, belief P(WetRoad)=0.111
+obs=wet, belief P(WetRoad)=0.652
+obs=wet, belief P(WetRoad)=0.852
+obs=wet, belief P(WetRoad)=0.899
+obs=dry, belief P(WetRoad)=0.304
+obs=wet, belief P(WetRoad)=0.741`,
+    note:
+      `Predict then update, six times. One dry reading does not clear the belief — it drops it from 0.90 to 0.30, because the transition step pulls the belief toward the midpoint before the observation is applied. That is why a single sensor reading never resets a filter.`,
+  },
+
+  "week5.s8": {
+    cmd: "the same file, run with one edit at a time",
+    src:
+`# 1. unchanged
+P(Rain) = 0.3
+P(Alarm | Rain) = 0.9
+P(Alarm | NotRain) = 0.35
+P(Rain | Alarm) = 0.524
+
+# 2. sheet 2's values: prior 0.35, alarm 0.80, false alarm 0.15
+P(Rain | Alarm) = 0.742      # if prior_rain is also changed to 0.35
+P(Rain | Alarm) = 0.696      # if only 0.80 / 0.15 are changed and the prior stays 0.30
+
+# 3. route risk, unchanged file
+clear               P(risk)=0.232
+rain                P(risk)=0.489
+rain + wet          P(risk)=0.551
+rain + wet + delay  P(risk)=0.688
+
+# 4. P_RAIN = {True: 0.35, False: 0.65}: the three printed queries and the
+#    four risk bars do not change at all, because rain is observed in every one
+Query 1 -> {True: 0.5107, False: 0.4893}
+rain + wet + delay  P(risk)=0.688
+
+# 5. but a query that does NOT observe rain does change
+no evidence, P_RAIN 0.55/0.45 -> P(safe)=0.6263  risk=0.374
+no evidence, P_RAIN 0.35/0.65 -> P(safe)=0.6777  risk=0.322
+wet=True,    P_RAIN 0.55/0.45 -> P(safe)=0.4606  risk=0.539
+wet=True,    P_RAIN 0.35/0.65 -> P(safe)=0.4708  risk=0.529
+
+# 6. belief curve, unchanged file
+obs=dry 0.111   obs=wet 0.652   obs=wet 0.852   obs=wet 0.899   obs=dry 0.304   obs=wet 0.741`,
+    note:
+      `The surprise of sheet 2 is in block 4: editing <code>P_RAIN</code> changes nothing that the program prints, because every query fixes <code>rain</code> as evidence and a prior cancels under normalisation. The prior only matters when rain is unknown (block 5). And the Bayes demo on sheet 1 never reads <code>P_RAIN</code> at all — its prior is the literal 0.30 on line 24.`,
+  },
 };
