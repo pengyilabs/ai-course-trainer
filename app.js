@@ -37,6 +37,7 @@
     codeW: 500,
     codeSize: 13,
     wrap: false,
+    railOff: false,
   };
 
   const PAPERS = {
@@ -71,6 +72,7 @@
   const WIDTH_KEY = "ai-trainer.codew";
   const SIZE_KEY = "ai-trainer.codesize";
   const WRAP_KEY = "ai-trainer.wrap";
+  const RAIL_KEY = "ai-trainer.rail";
   const CODE_MIN = 300;
   const RAIL_W = 248;
   const LESSON_MIN = 360;
@@ -92,6 +94,7 @@
       const size = parseFloat(localStorage.getItem(SIZE_KEY) || "");
       if (size) state.codeSize = size;
       state.wrap = localStorage.getItem(WRAP_KEY) === "on";
+      state.railOff = localStorage.getItem(RAIL_KEY) === "off";
     } catch (err) {
       state.answers = {};
     }
@@ -967,6 +970,30 @@
     );
   }
 
+  function applyRail() {
+    const app = document.querySelector(".app");
+    if (!app) return;
+    app.classList.toggle("rail-collapsed", state.railOff);
+    const expand = $("#railExpand");
+    if (expand) expand.hidden = !state.railOff;
+    const collapse = $("#railCollapse");
+    if (collapse) collapse.setAttribute("aria-expanded", state.railOff ? "false" : "true");
+    const tools = $("#mainTools");
+    const week = WEEKS.find((w) => w.id === state.page);
+    const isWeek = !!(week && weekData(state.page));
+    if (tools) tools.hidden = !isWeek && !state.railOff;
+  }
+
+  function setRail(off) {
+    state.railOff = off;
+    try {
+      localStorage.setItem(RAIL_KEY, off ? "off" : "on");
+    } catch (err) {
+      /* private mode: the choice simply does not persist */
+    }
+    applyRail();
+  }
+
   function applyCodeVisibility() {
     const codeCol = $("#codecol");
     if (!codeCol) return;
@@ -976,13 +1003,15 @@
     codeCol.hidden = !show;
     codeCol.innerHTML = show ? codeColumnHTML(state.page) : "";
     document.querySelector(".app").classList.toggle("no-code", !show);
-    const tools = $("#mainTools");
-    if (tools) tools.hidden = !isWeek;
+    const codeBtn = $("#codeToggle");
+    if (codeBtn) codeBtn.hidden = !isWeek;
+    applyRail();
     syncCodeButton();
   }
 
   function clampWidth(w) {
-    const maxByWindow = window.innerWidth - RAIL_W - LESSON_MIN - SPLIT_W;
+    const railW = state.railOff ? 0 : RAIL_W;
+    const maxByWindow = window.innerWidth - railW - LESSON_MIN - SPLIT_W;
     return Math.max(CODE_MIN, Math.min(w, Math.min(900, maxByWindow)));
   }
 
@@ -1102,6 +1131,16 @@
         /* private mode: the choice simply does not persist */
       }
       applyCodeVisibility();
+      return;
+    }
+
+    if (e.target.closest("#railCollapse")) {
+      setRail(true);
+      return;
+    }
+
+    if (e.target.closest("#railExpand")) {
+      setRail(false);
       return;
     }
 

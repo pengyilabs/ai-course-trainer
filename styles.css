@@ -1198,11 +1198,11 @@ body {
 
 .app {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 6px min(var(--codew, 500px), calc(100vw - 614px));
+  grid-template-columns: var(--railw, 248px) minmax(0, 1fr) 6px min(var(--codew, 500px), calc(100vw - 628px));
   align-items: start;
 }
-.app.no-code { grid-template-columns: 248px minmax(0, 1fr); }
-.main { padding: 34px 44px 120px; }
+.app.no-code { grid-template-columns: var(--railw, 248px) minmax(0, 1fr); }
+.main { grid-column: 2; padding: 34px 44px 120px; }
 
 .codecol {
   position: sticky;
@@ -1313,7 +1313,7 @@ body {
 
 @media (max-width: 1279px) {
   .app,
-  .app.no-code { grid-template-columns: 248px minmax(0, 1fr); }
+  .app.no-code { grid-template-columns: var(--railw, 248px) minmax(0, 1fr); }
   .splitter { display: none; }
   .codecol {
     grid-column: 2;
@@ -1681,7 +1681,7 @@ body {
 }
 .main-tools .code-toggle {
   pointer-events: auto;
-  margin-left: 0;
+  margin-left: auto;
   width: 28px;
   height: 28px;
 }
@@ -1816,3 +1816,17 @@ html[data-wrap="on"] .codepanel .term {
   background: rgba(255, 255, 255, .42);
   background-clip: content-box;
 }
+
+/* ---------- collapsing the sidebar ---------- */
+
+.brand .theme-toggle { margin-left: 0; }
+.rail-collapse { margin-left: auto; }
+.main-tools { justify-content: flex-start; }
+.main-tools .rail-expand { margin-right: 0; }
+
+@media (min-width: 901px) {
+  .app.rail-collapsed { --railw: 0px; }
+  .app.rail-collapsed .rail { display: none; }
+}
+
+[hidden] { display: none !important; }
