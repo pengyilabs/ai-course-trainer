@@ -1928,3 +1928,34 @@ body.locked { overflow: hidden; }
 
 [data-theme="dark"] .video-card { background: #252526; border-color: #3c3c3c; }
 [data-theme="dark"] .video-card:hover { border-color: #4d6bfe; background: #2d3140; }
+
+/* ---------- prototype panel in the code column ---------- */
+
+.codepanel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 10px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.codepanel-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.badge.proto {
+  background: #efe9ff;
+  color: #5b3fd6;
+  border-color: #ded2ff;
+}
+[data-theme="dark"] .badge.proto {
+  background: #2b2440;
+  color: #b9a6ff;
+  border-color: #3b3157;
+}
+.codepanel.proto { margin-bottom: 4px; }
