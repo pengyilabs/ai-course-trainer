@@ -36,6 +36,7 @@
     answers: {},
     examStart: {},
     examIdx: {},
+    done: {},
     codeOff: false,
     codeW: 500,
     codeSize: 13,
@@ -120,6 +121,7 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       state.answers = raw.answers || {};
+      state.done = raw.done || {};
       state.examStart =
         raw.examStart && typeof raw.examStart === "object"
           ? raw.examStart
@@ -145,7 +147,11 @@
     try {
       localStorage.setItem(
         STORE_KEY,
-        JSON.stringify({ answers: state.answers, examStart: state.examStart })
+        JSON.stringify({
+          answers: state.answers,
+          examStart: state.examStart,
+          done: state.done,
+        })
       );
     } catch (err) {
       /* private mode: keep working in memory */
@@ -677,9 +683,24 @@
     return sec.questions || [];
   }
 
-  function stepDone(sec) {
+  function stepDone(sec, page) {
+    const pg = page || state.page;
+    if (state.done[pg + "." + sec.id]) return true;
     const qs = stepQuestions(sec);
     return qs.length > 0 && qs.every(isAnswered);
+  }
+
+  /* Pressing Next step is the student saying "I am done with this one", so the
+     tick is written down instead of waiting for the checks to be answered. */
+  function markStepDone(page, stepIdx) {
+    const data = weekData(page);
+    const sec = data && data.sections[stepIdx];
+    if (!sec) return;
+    const key = page + "." + sec.id;
+    if (state.done[key]) return;
+    state.done[key] = true;
+    save();
+    buildRail();
   }
 
   function weekStepCount(data) {
@@ -1399,7 +1420,7 @@
       .map(
         (sec, i) => `
         <li>
-          <button class="rail-step ${i === state.step ? "current" : ""} ${stepDone(sec) ? "done" : ""}"
+          <button class="rail-step ${i === state.step ? "current" : ""} ${stepDone(sec, data.id) ? "done" : ""}"
             data-step="${i}" title="${sec.title}"
             ${i === state.step ? 'aria-current="step"' : ""}>
             <span class="rt">${shortTitle(data.id, sec)}</span>
@@ -1415,7 +1436,10 @@
     const nav = $("#railNav");
     const items = WEEKS.map((w) => {
       const qs = allQuestions(w.id);
-      const done = qs.length > 0 && qs.every(isAnswered);
+      const data = weekData(w.id);
+      const done = data
+        ? data.sections.every((sec) => stepDone(sec, w.id))
+        : qs.length > 0 && qs.every(isAnswered);
       return {
         id: w.id,
         title: w.title,
@@ -1837,6 +1861,7 @@
       const data = weekData(state.page);
       const week = WEEKS.find((w) => w.id === state.page);
       if (!data || !week) return;
+      if (Number(move.dataset.move) > 0) markStepDone(state.page, state.step);
       const target = state.step + Number(move.dataset.move);
       if (target < 0) return;
       if (target >= data.sections.length) {
