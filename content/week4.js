@@ -285,7 +285,7 @@ window.WEEK4 = {
               why: `Still semantics — a statement about models, i.e. ⊨.`,
             },
           ],
-          explain: `Entailment KB ⊨ α asks whether α must be true (meaning); inference KB ⊢ α asks whether an algorithm can derive α (procedure). Only the first option names an algorithm doing the deriving.`,
+          explain: `Entailment KB ⊨ α asks whether α must be true (meaning); inference KB ⊢ α asks whether an algorithm can derive α (procedure). Only one of the options names an algorithm doing the deriving.`,
         },
         {
           id: "w4.q5",

@@ -453,6 +453,41 @@
       </div>`;
   }
 
+  /* The content files list the right answer first, every time, which makes the
+     options guessable. Shuffle the display order per question, deterministically
+     (same order on every visit), while data-i keeps the original index so saved
+     answers and grading are untouched. */
+  const OPT_ORDER = {};
+
+  function orderOptions(q) {
+    const key = q.id || "";
+    if (OPT_ORDER[key]) return OPT_ORDER[key];
+    const idx = q.options.map((_, i) => i);
+    let seed = 2166136261;
+    for (let i = 0; i < key.length; i++) {
+      seed ^= key.charCodeAt(i);
+      seed = Math.imul(seed, 16777619);
+    }
+    seed >>>= 0;
+    seed = (seed ^ (seed >>> 16)) >>> 0;
+    seed = Math.imul(seed, 2246822507) >>> 0;
+    seed = (seed ^ (seed >>> 13)) >>> 0;
+    seed = Math.imul(seed, 3266489909) >>> 0;
+    seed = (seed ^ (seed >>> 16)) >>> 0;
+    const rand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const t = idx[i];
+      idx[i] = idx[j];
+      idx[j] = t;
+    }
+    OPT_ORDER[key] = idx;
+    return idx;
+  }
+
   function questionHTML(q, opts) {
     const ans = getAnswer(q);
     const tag = q.tag || "Check";
@@ -475,12 +510,13 @@
         </div>`;
     } else {
       const letters = ["A", "B", "C", "D", "E"];
-      body += `<div class="options">${q.options
-        .map((o, i) => {
+      body += `<div class="options">${orderOptions(q)
+        .map((i, pos) => {
+          const o = q.options[i];
           const cls = optionClass(q, i, ans);
           return `
             <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}">
-              <span class="letter">${letters[i]}</span>
+              <span class="letter">${letters[pos]}</span>
               <span class="txt">${o.text}</span>
             </button>`;
         })
