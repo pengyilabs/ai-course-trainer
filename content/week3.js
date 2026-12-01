@@ -10,7 +10,7 @@ window.WEEK3 = {
   date: "",
   tagline:
     "Week 2 found a route on a map that stayed still. This week the map answers back — a patrol cart can block the path — and the delivery is no longer one step but four.",
-  chips: ["36 professor slides", "7 steps", "14 checks", "1 Python project"],
+  chips: ["36 professor slides", "8 steps", "22 checks", "1 Python project"],
   objectives: [
     "Understand adversarial decision making in multi-agent environments: explain why a moving opponent makes route search insufficient, and name the state, actions, MAX and MIN, termination and utility of a game problem.",
     "Master the basic process of Minimax: evaluate the leaves, back the values up the tree, and choose at the root the action that survives the opponent's best reply.",
@@ -137,6 +137,12 @@ class GameState:
         `<b>+inf and −inf are sentinels</b>, not real scores. They only guarantee that the first child always wins the comparison.`,
         `<b>Strict inequality decides ties.</b> Two moves with the same value produce the same answer only if you know the iteration order — here the key order of <code>ACTIONS</code>: UP, DOWN, LEFT, RIGHT, STAY.`,
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Sheet 1 starts here: change the board, not the code",
+        text: "Move the guard, add an obstacle and change the depth — the sheet asks whether the printed action moves with them.",
+      },
       code: {
         file: "ai_week3_game_planning_project.py",
         lines: "lines 68–84",
@@ -388,6 +394,12 @@ class GameState:
         `<b>Depth changes the value, not necessarily the move.</b> On this file: −27, −29, −26, −26 at depths 1 to 4, always UP.`,
         `<b>Printed result vs the code:</b> the printed game result (−6 RIGHT) is stale; the real run says −26 UP. The planning output printed alongside it is correct.`,
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Sheet 1, bullet 3: change the search depth",
+        text: "Depths 1 to 6 give −27, −29, −26, −26, −21, −23 — all with the same action on the unchanged board.",
+      },
       code: {
         file: "ai_week3_game_planning_project.py",
         lines: "lines 44–56",
@@ -737,6 +749,12 @@ def apply(action: Action, state: Set[str]):
         `<b>Predicates vs fact strings:</b> predicates with arguments versus flat fact strings; same four-step plan.`,
         `<b>Exercise 2 is the real test:</b> add <code>charge_battery</code> with precondition <code>battery_ok</code> and predict the new sequence before you run it.`,
       ],
+      pointer: {
+        step: 7,
+        tag: "Homework",
+        title: "Sheet 2 lives here: extend the action list",
+        text: "Add charge_battery, make battery_ok matter, and predict which position the plan puts the charge in.",
+      },
       code: {
         file: "ai_week3_game_planning_project.py",
         lines: "lines 159–171",
@@ -786,6 +804,263 @@ def apply(action: Action, state: Set[str]):
             },
           ],
           explain: `The precondition chain is the plan. If you can answer “which action produces the fact this action needs?”, you can write the plan by hand and use the program only to check it.`,
+        },
+      ],
+    },
+
+    {
+      id: "s8",
+      num: "08",
+      title: "Chapter 3 homework — modify the game, extend the plan",
+      goal:
+        "Do the Chapter 3 homework the way the sheets ask: change the game environment one knob at a time and see whether the printed action moves with it, then extend the planning task and predict where the new action lands.",
+      exam: "Lab report · the two sheets are the same questions Paper C asks about depth and preconditions",
+      slides: [],
+      flow: [
+        { p: `Chapter 3 comes as two sheets again, one per half of the week. <b>Sheet 1, Modify the Game Environment</b>, asks for four edits: move the guard's starting cell, add an obstacle, change the search depth, and observe whether the optimal action changes. <b>Sheet 2, Extend the Planning Task</b>, asks for four more: add a <code>charge_battery</code> action, add a <code>battery_ok</code> precondition, make the robot charge before it delivers, and observe how the plan sequence changes.` },
+        { p: `The baseline is the run from step 07: both searches print <b>−26 UP</b>, and the planner prints four actions. The sheets are asking a single question in eight forms — <i>which input actually decides the output?</i> — so change one thing, run, and write down both the value and the action, because they move independently.` },
+        { p: `Sheet 1, measured on this file at depth 4. Moving the guard does not always matter, and when it does it matters a lot: guard at (3, 0) gives <b>−28 RIGHT</b>, at (0, 0) <b>−22 RIGHT</b>, at (0, 1) <b>−24 RIGHT</b>, while (1, 2), (1, 4), (2, 3), (2, 4), (3, 3), (3, 4) and (4, 3) all stay <b>−26 UP</b>.` },
+        { p: `An obstacle behaves the same way: it only changes the answer when it removes the move the robot wanted. Put one at (3, 0), the cell directly above the robot, and the legal moves from (4, 0) become RIGHT and STAY — the run prints <b>−26 RIGHT</b>. Put it at (4, 1) instead and the legal moves are UP and STAY, so the answer stays <b>−26 UP</b>. Adding an obstacle somewhere harmless, such as (3, 3) or (4, 2), changes nothing at all.` },
+        { p: `Depth is the interesting one, because it moves the number and not the action. On the unchanged board Minimax returns <b>−27, −29, −26, −26, −21, −23</b> at depths 1 to 6, and the action is UP every time. So “does the optimal action change with depth?” honestly answers <i>not on this board</i> — but the question is not idle: with the guard moved to (1, 2), depth 4 says UP and depth 5 says <b>−21 RIGHT</b>. A shallow search has not looked far enough to see the move that a deeper one prefers, which is exactly why the depth limit is called a budget.` },
+        { p: `Sheet 2 is about the interaction between an action and a precondition, and the first surprise is that adding the action alone changes nothing. Append <code>charge_battery</code> — precondition <code>at_home</code>, effect <code>battery_ok</code> — and the plan is still the same four actions, because no action and no goal requires <code>battery_ok</code>. An effect nobody asks for is dead weight; the shortest plan ignores it.` },
+        { p: `Now give <code>deliver_package</code> the extra precondition <code>battery_ok</code> and the plan grows to five: <b>1 charge_battery, 2 move_home_to_lab, 3 pick_package, 4 move_lab_to_library, 5 deliver_package</b>. The charge sits first because its own precondition is <code>at_home</code>. Change that precondition to <code>at_lab</code> and the charge moves to position 2. Drop the precondition entirely (<code>frozenset()</code>) and put the action last in the list, and the planner still charges — but at position 4, immediately before the delivery it is needed for.` },
+        { p: `The last observation is the diagnostic one. If you require <code>battery_ok</code> but give <code>charge_battery</code> a precondition no state ever satisfies — <code>battery_low</code>, say — then <code>forward_plan</code> returns <code>None</code>, and <code>demo_planning</code> raises <code>TypeError: 'NoneType' object is not iterable</code> at <code>enumerate(plan, 1)</code>. Read that traceback as information, not as a bug in the file: the planner found no plan, and the demo assumed one existed.` },
+      ],
+      keypoints: [
+        `<b>Baseline:</b> −26 UP from both searches, four planning actions.`,
+        `<b>The action changes when a move disappears or the guard's position makes another move better</b> — guard at (3, 0) → RIGHT, obstacle at (3, 0) → RIGHT.`,
+        `<b>Depth moves the value, not the action, on the unchanged board:</b> −27, −29, −26, −26, −21, −23 at depths 1 to 6, always UP.`,
+        `<b>An action is only as useful as its effect is required.</b> <code>charge_battery</code> alone changes nothing until <code>battery_ok</code> becomes a precondition.`,
+        `<b>Where the charge lands is decided by its own precondition</b>: at_home → first, at_lab → second, empty and listed last → just before delivery.`,
+        `<b><code>plan is None</code> means no plan exists</b>; the demo's <code>enumerate(plan, 1)</code> is what turns that into a TypeError.`,
+      ],
+      questions: [
+        {
+          id: "w3.h1",
+          tag: "Sheet 1 · guard",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 1, bullet 1: move the guard's starting cell. On the unchanged board, depth 4 gives −26 UP. Which new guard cell makes the robot open with RIGHT?`,
+          options: [
+            {
+              text: `Guard at (3, 0): the run prints −28 RIGHT.`,
+              correct: true,
+              why: `Correct. With the guard starting in the robot's own column, the backed-up value drops to −28 and the chosen move flips to RIGHT. (0, 0) and (0, 1) flip it too, with −22 and −24.`,
+            },
+            {
+              text: `Guard at (1, 2): the run prints −26 RIGHT.`,
+              correct: false,
+              why: `(1, 2) still prints −26 UP at depth 4. It does flip at depth 5 — but that is bullet 3, not bullet 1.`,
+            },
+            {
+              text: `Guard at (2, 4): the run prints −24 RIGHT.`,
+              correct: false,
+              why: `(2, 4) gives −26 UP. Several guard cells change the <i>value</i> without changing the action, which is exactly what the sheet wants you to notice.`,
+            },
+            {
+              text: `None: the robot always opens with UP whatever the guard does.`,
+              correct: false,
+              why: `Guard at (3, 0) is a counter-example from a real run: −28 RIGHT.`,
+            },
+          ],
+          explain: `Write both columns in the report — value and action — because they disagree often. On this board, moving the guard changes the action in 3 of the 12 cells tested and changes the value in several more.`,
+        },
+        {
+          id: "w3.h2",
+          tag: "Sheet 1 · obstacle",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 2: add an obstacle. You add (3, 0), the cell directly above the robot at (4, 0). What changes?`,
+          options: [
+            {
+              text: `UP stops being a legal move: only RIGHT and STAY remain, and the run prints −26 RIGHT.`,
+              correct: true,
+              why: `Correct. <code>legal_moves</code> filters by <code>q not in obstacles</code> (line 39), so the move is never generated; nothing about utility changed, the option simply disappeared.`,
+            },
+            {
+              text: `The value drops to −28 and the action stays UP.`,
+              correct: false,
+              why: `−28 is the guard-at-(3, 0) result. An obstacle does not rescale the utility; it removes moves.`,
+            },
+            {
+              text: `The search returns None, because the robot is trapped.`,
+              correct: false,
+              why: `RIGHT is still free, so the robot has two legal moves. Trapping it would need obstacles at both (3, 0) and (4, 1).`,
+            },
+            {
+              text: `Nothing: obstacles only affect the guard's legal moves.`,
+              correct: false,
+              why: `<code>state.obstacles</code> is shared by both sides; the robot's <code>legal_moves</code> call uses the same set.`,
+            },
+          ],
+          explain: `Compare with the same obstacle at (4, 1): legal moves become UP and STAY, and the answer stays −26 UP. An obstacle changes the decision only when it removes the move the decision needed.`,
+        },
+        {
+          id: "w3.h3",
+          tag: "Sheet 1 · depth",
+          type: "numeric",
+          marks: 2,
+          prompt: `Bullet 3: change the search depth. On the unchanged board, what value does <code>minimax</code> return at <b>depth 2</b>?`,
+          answer: -29,
+          tol: 0.5,
+          unit: "U",
+          steps: [
+            "Run minimax(state, depth=2) on robot (4, 0), guard (2, 3), goal (0, 4).",
+            "Depths 1 to 6 give −27, −29, −26, −26, −21, −23.",
+            "At depth 2 the value is −29, and the action is still UP.",
+          ],
+          explain: `The sequence is not monotone in depth, which is the point of a cut-off being an estimate: depth 2 scores worse than depth 1, because a two-ply look-ahead sees the guard's reply but not the robot's escape. The value settles at −26 for depths 3 and 4 — the depth the file actually uses.`,
+        },
+        {
+          id: "w3.h4",
+          tag: "Sheet 1 · observe",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 4, the observation: does changing the search depth change the optimal action?`,
+          options: [
+            {
+              text: `Not on the unchanged board — depths 1 to 6 all return UP and only the value moves. It can change, though: with the guard at (1, 2), depth 4 gives −26 UP and depth 5 gives −21 RIGHT.`,
+              correct: true,
+              why: `Correct, and it is the honest version of the answer: the depth limit is a budget, so a deeper search can see a move that a shallow one cannot afford to find.`,
+            },
+            {
+              text: `Yes, every depth returns a different action.`,
+              correct: false,
+              why: `All six depths print UP on the unchanged board. Only the values differ.`,
+            },
+            {
+              text: `Yes: at depth 2 the robot picks RIGHT.`,
+              correct: false,
+              why: `Depth 2 returns −29 <b>UP</b>. The action never changes on the default board.`,
+            },
+            {
+              text: `No: the depth limit has no effect on the output at all.`,
+              correct: false,
+              why: `The value changes at every depth: −27, −29, −26, −26, −21, −23. Only the action is stable.`,
+            },
+          ],
+          explain: `This is the sentence to write in the report: “depth changes the score, and changes the move only when a deeper look reveals a better option” — verified here by the (1, 2) / depth-5 case.`,
+        },
+        {
+          id: "w3.h5",
+          tag: "Sheet 2 · new action",
+          type: "mcq",
+          marks: 2,
+          prompt: `Sheet 2, bullet 1: add an action <code>charge_battery</code> with precondition <code>at_home</code> and effect <code>battery_ok</code>. Nothing else is changed. What does the plan become?`,
+          code: `Action("charge_battery", frozenset({"at_home"}), frozenset({"battery_ok"}), frozenset()),`,
+          options: [
+            {
+              text: `Unchanged — the same four actions, with no charge in it, because nothing in the goal or in another action's preconditions asks for <code>battery_ok</code>.`,
+              correct: true,
+              why: `Correct. The planner searches for the shortest plan that satisfies <code>{delivered}</code>; an effect nobody requires is simply not worth an action.`,
+            },
+            {
+              text: `Five actions, with <code>charge_battery</code> first.`,
+              correct: false,
+              why: `That is what happens after bullet 2, when <code>battery_ok</code> becomes a precondition of the delivery. On its own, the new action changes nothing.`,
+            },
+            {
+              text: `Five actions, with <code>charge_battery</code> last.`,
+              correct: false,
+              why: `Same mistake: an unused action never enters the plan. Position depends on preconditions, and here there is no reason to include it at all.`,
+            },
+            {
+              text: `The planner fails, because the action list no longer matches the goal.`,
+              correct: false,
+              why: `Extra actions are always allowed; <code>forward_plan</code> just ignores the ones it does not need.`,
+            },
+          ],
+          explain: `The first observation of sheet 2 is a negative one, and it is worth writing down: adding an action does not add a step. Only a requirement does.`,
+        },
+        {
+          id: "w3.h6",
+          tag: "Sheet 2 · precondition",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 2: add the precondition <code>battery_ok</code>. Which action should carry it, and what does the plan look like afterwards?`,
+          options: [
+            {
+              text: `<code>deliver_package</code> gains <code>battery_ok</code>; the plan becomes five actions, starting with <code>charge_battery</code> and ending with the delivery.`,
+              correct: true,
+              why: `Correct. The requirement forces the charge into the plan, and the charge's own precondition (<code>at_home</code>) is true only at the start, so it lands in position 1.`,
+            },
+            {
+              text: `<code>pick_package</code> gains <code>battery_ok</code>; the plan stays four actions.`,
+              correct: false,
+              why: `Any action that needs <code>battery_ok</code> forces the charge in, so the plan cannot stay at four. The precondition also has to be attached somewhere it makes sense: the battery matters for the delivery.`,
+            },
+            {
+              text: `No action can carry it, because <code>battery_ok</code> is not in the initial state.`,
+              correct: false,
+              why: `That is precisely why <code>charge_battery</code> exists: it adds the fact. A precondition is allowed to be false initially — it must be made true by an effect.`,
+            },
+            {
+              text: `<code>deliver_package</code> gains <code>battery_ok</code>, and the plan becomes four actions with the charge replacing the delivery.`,
+              correct: false,
+              why: `The delivery is what produces <code>delivered</code>, so it cannot be replaced. The plan grows by one action, it does not swap one for another.`,
+            },
+          ],
+          explain: `This is the pair the sheet is built around: an effect with no requirement does nothing, a requirement with no effect makes the task impossible, and a requirement with a matching effect inserts exactly the action that supplies it.`,
+        },
+        {
+          id: "w3.h7",
+          tag: "Sheet 2 · charge first",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 3: make the robot charge before delivery. Predict where <code>charge_battery</code> lands in each of these three designs.`,
+          options: [
+            {
+              text: `Precondition <code>at_home</code> → position 1; precondition <code>at_lab</code> → position 2; empty precondition with the action listed last → position 4, just before the delivery.`,
+              correct: true,
+              why: `Correct, all three verified by running. The charge can only happen where its own precondition is true, and with no precondition the breadth-first planner simply takes the shortest plan, which puts it directly before the step that needs it.`,
+            },
+            {
+              text: `Position 1 in all three cases, because charging is always the first thing a robot should do.`,
+              correct: false,
+              why: `With <code>at_lab</code> the first move is <code>move_home_to_lab</code>, and the charge comes second. The planner has no opinion about what a robot “should” do.`,
+            },
+            {
+              text: `Position 5 in all three cases, because <code>deliver_package</code> requires it and the requirement comes last.`,
+              correct: false,
+              why: `The requirement only says the fact must hold when the delivery runs; the action that produces it can appear anywhere before that, as far as its own precondition allows.`,
+            },
+            {
+              text: `It never appears: preconditions only apply to the move actions.`,
+              correct: false,
+              why: `Any action can carry any precondition. <code>deliver_package</code> already carries two.`,
+            },
+          ],
+          explain: `Report the sequence, not just the length: 5 actions is the same count in all three designs, and the designs are distinguished only by <i>where</i> the charge sits. That is what “observe how the plan sequence changes” asks for.`,
+        },
+        {
+          id: "w3.h8",
+          tag: "Sheet 2 · observe",
+          type: "mcq",
+          marks: 2,
+          prompt: `Bullet 4, the observation. You require <code>battery_ok</code> for the delivery but give <code>charge_battery</code> the precondition <code>battery_low</code>, which no action ever produces. What does the run do?`,
+          options: [
+            {
+              text: `<code>forward_plan</code> returns <code>None</code>, and <code>demo_planning</code> then raises <code>TypeError: 'NoneType' object is not iterable</code> at <code>enumerate(plan, 1)</code>.`,
+              correct: true,
+              why: `Correct. The charge is never applicable, so <code>battery_ok</code> is never true, so no state satisfies the goal; the demo's loop then tries to iterate over <code>None</code>.`,
+            },
+            {
+              text: `The planner skips the missing precondition and prints the four-step plan.`,
+              correct: false,
+              why: `Nothing skips a precondition — that guarantee is what makes the plan meaningful. The goal simply stays unreachable.`,
+            },
+            {
+              text: `The planner prints an empty plan: <code>Plan:</code> with no numbered lines.`,
+              correct: false,
+              why: `An empty list would print <code>Plan:</code> and stop; the failure is <code>None</code>, not <code>[]</code>, which is why the traceback appears.`,
+            },
+            {
+              text: `It prints the five-step plan anyway, because charging happened at home earlier.`,
+              correct: false,
+              why: `Both designs have a charge at home, but here the charge itself needs <code>battery_low</code>, which is false in every reachable state — so it never runs.`,
+            },
+          ],
+          explain: `Two habits come out of this. First, <code>None</code> from a planner means “no plan exists”, and a caller that prints a plan must handle it. Second, when you add a precondition, always name the action that adds the fact — the pair travels together, which is exactly what bullet 1 and bullet 2 were teaching.`,
         },
       ],
     },
