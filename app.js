@@ -302,18 +302,20 @@
       : "";
 
     return `
-      <div class="codetools">
-        <button class="ct-btn" data-code-size="-1" title="Smaller code" aria-label="Smaller code">A−</button>
-        <button class="ct-btn" data-code-size="1" title="Larger code" aria-label="Larger code">A+</button>
-        <button class="ct-btn ct-wrap" data-code-wrap title="Wrap long lines"
-          aria-label="Wrap long lines" aria-pressed="${state.wrap ? "true" : "false"}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 6h16"/><path d="M4 12h12a3 3 0 0 1 0 6h-4"/><path d="M9 15l-3 3 3 3"/>
-          </svg>
-        </button>
+      <div class="codebar">
+        ${tabBar}
+        <div class="codetools">
+          <button class="ct-btn" data-code-size="-1" title="Smaller code" aria-label="Smaller code">A−</button>
+          <button class="ct-btn" data-code-size="1" title="Larger code" aria-label="Larger code">A+</button>
+          <button class="ct-btn ct-wrap" data-code-wrap title="Wrap long lines"
+            aria-label="Wrap long lines" aria-pressed="${state.wrap ? "true" : "false"}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16"/><path d="M4 12h12a3 3 0 0 1 0 6h-4"/><path d="M9 15l-3 3 3 3"/>
+            </svg>
+          </button>
+        </div>
       </div>
-      ${tabBar}
       ${panel("excerpt", mainHTML)}
       ${panel("file", fileHTML)}
       ${panel("v6", protoHTML)}
