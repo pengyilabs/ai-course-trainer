@@ -35,6 +35,7 @@
     step: 0,
     answers: {},
     examStart: {},
+    examIdx: {},
     codeOff: false,
     codeW: 500,
     codeSize: 13,
@@ -546,6 +547,27 @@
     return idx;
   }
 
+  /* In the papers an answered question says right or wrong in words: the colour
+     alone is too quiet when the whole screen is one question. */
+  function verdictHTML(q, ans, opts) {
+    if (!ans) return "";
+    const marks = q.marks ? ` · ${q.marks} ${q.marks === 1 ? "mark" : "marks"}` : "";
+    if (ans.ok) return `<div class="q-verdict right"><b>Correct</b>${marks}</div>`;
+    const list = choicesFor(q);
+    let right = "";
+    if (list) {
+      const order = orderOptions({ id: q.id, options: list }, opts && opts.fixed);
+      const pos = order.indexOf(list.findIndex((o) => o.correct));
+      if (pos > -1) {
+        const letter = ["A", "B", "C", "D", "E"][pos];
+        right = `<span class="qv-answer">the answer is <b>${letter}</b> — ${list[order[pos]].text}</span>`;
+      }
+    } else if (q.answer != null) {
+      right = `<span class="qv-answer">the answer is <b>${q.answer}${q.unit ? " " + esc(q.unit) : ""}</b></span>`;
+    }
+    return `<div class="q-verdict wrong"><b>Not quite</b>${marks}${right}</div>`;
+  }
+
   function questionHTML(q, opts) {
     const ans = getAnswer(q);
     const tag = q.tag || "Check";
@@ -590,6 +612,7 @@
         ${q.num ? `<div class="part-label">Question ${q.num}</div>` : ""}
         <p class="q-prompt">${q.prompt}</p>
         ${body}
+        ${opts && opts.verdict ? verdictHTML(q, ans, opts) : ""}
         ${reasonHTML(q, ans)}
       </article>`;
   }
@@ -983,60 +1006,134 @@
 
   /* ---------------- papers ---------------- */
 
-  function examHeaderHTML() {
+  /* The paper is shown one question at a time: a card, and a bar that never
+     moves. state.examIdx may equal the question count, which is the summary. */
+  function examIndex(page) {
+    const qs = allQuestions(page);
+    if (state.examIdx[page] == null) {
+      const first = qs.findIndex((q) => !isAnswered(q));
+      state.examIdx[page] = first < 0 ? 0 : first;
+    }
+    return Math.max(0, Math.min(state.examIdx[page], qs.length));
+  }
+
+  function sectionOf(page, q) {
+    return (
+      PAPERS[page].sections.find((s) => s.questions.indexOf(q) > -1) || { roman: "", title: "" }
+    );
+  }
+
+  function examSummaryHTML(page) {
+    const ex = PAPERS[page];
+    const qs = allQuestions(page);
+    const rows = ex.sections.map((sec) => {
+      const total = sec.questions.length;
+      const right = sec.questions.filter((q) => isAnswered(q) && getAnswer(q).ok).length;
+      return { roman: sec.roman, title: sec.title, right, total };
+    });
+    const right = rows.reduce((a, r) => a + r.right, 0);
+    const total = rows.reduce((a, r) => a + r.total, 0);
+    const answered = qs.filter(isAnswered).length;
+    const pct = total ? Math.round((right / total) * 100) : 0;
+    const missed = qs
+      .map((q, i) => ({ q, i }))
+      .filter((x) => !isAnswered(x.q) || !getAnswer(x.q).ok)
+      .slice(0, 12);
+
     return `
-      <div class="exam-bar">
-        <span class="timer" id="examTimer">120:00</span>
-        <span class="score" id="examScore">0 questions answered</span>
-        <span style="flex:1"></span>
-        <button class="btn" id="gradeBtn">Grade my paper</button>
-        <button class="btn ghost" id="resetExam">Reset</button>
+      <div class="exam-summary">
+        <p class="exam-crumb">${page === "paperc" ? "Real paper" : "Practice paper"} · summary</p>
+        <h1 class="exam-big">${right} <span>of ${total} correct</span></h1>
+        <p class="exam-sub">${pct}% · ${answered} of ${total} answered</p>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <table class="exam-rows">
+          <tbody>
+            ${rows
+              .map(
+                (r) => `<tr>
+                  <td>Section ${r.roman} · ${r.title}</td>
+                  <td class="num">${r.right} / ${r.total}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+        ${
+          missed.length
+            ? `<div class="exam-missed">
+                 <h4>Still to fix</h4>
+                 <ul>
+                   ${missed
+                     .map(
+                       (x) => `<li>
+                         <button data-exam-goto="${x.i}">
+                           <span class="em-num">${x.i + 1}</span>
+                           <span class="em-prompt">${esc(
+                             String(x.q.prompt || "").replace(/<[^>]+>/g, "").slice(0, 120)
+                           )}</span>
+                           <span class="em-state">${isAnswered(x.q) ? "wrong" : "blank"}</span>
+                         </button>
+                       </li>`
+                     )
+                     .join("")}
+                 </ul>
+               </div>`
+            : `<p class="exam-clean">Every check is answered and correct.</p>`
+        }
+        <div class="exam-actions">
+          <button class="btn" data-exam-restart>Start again</button>
+          <button class="btn ghost" data-exam-goto="${Math.max(0, qs.length - 1)}">Last question</button>
+        </div>
+        <p class="exam-note">${
+          page === "paperc"
+            ? "Quoted from the professor's Paper C; every answer comes from the official key."
+            : "This practice paper was written for this trainer. It follows Paper C's blueprint, but it is not a paper the professor issued."
+        }</p>
+      </div>`;
+  }
+
+  /* Options for a paper question: no shuffling on Paper C, and a plain
+     right/wrong line once it has been answered. */
+  function answerOpts(page) {
+    const pg = page || state.page;
+    if (!PAPERS[pg]) return undefined;
+    const opts = { verdict: true };
+    if (pg === "paperc") opts.fixed = true;
+    return opts;
+  }
+
+  function examQuestionHTML(page) {
+    const qs = allQuestions(page);
+    const idx = examIndex(page);
+    if (idx >= qs.length) return examSummaryHTML(page);
+    const q = qs[idx];
+    const sec = sectionOf(page, q);
+    return `
+      <div class="exam-crumb">Section ${sec.roman} · ${esc(sec.title)}</div>
+      ${questionHTML(q, answerOpts(page))}`;
+  }
+
+  function examNavHTML(page) {
+    return `
+      <div class="exam-nav" id="examNav">
+        <button class="en-btn" data-exam-move="-1" aria-label="Previous question">‹ Prev</button>
+        <span class="en-mid">
+          <span class="en-count" id="examCount">1 / ${allQuestions(page).length}</span>
+          <span class="en-timer" id="examTimer">--:--</span>
+        </span>
+        <span class="en-right">
+          <button class="en-btn en-ghost" id="examFinish">Finish</button>
+          <button class="en-btn en-primary" data-exam-move="1">Next ›</button>
+        </span>
       </div>`;
   }
 
   function examPageHTML(page) {
-    const ex = PAPERS[page];
-    /* Paper C is quoted from the professor's paper, so its option order is the
-       paper's own order and is never shuffled. The trainer's sample paper is. */
-    const qopts = page === "paperc" ? { fixed: true } : undefined;
-    const sections = ex.sections
-      .map((sec) => {
-        const n = sec.questions.length;
-        return `
-          <section class="exam-section">
-            <div class="exam-section-head">
-              <h2>Section ${sec.roman} — ${sec.title}</h2>
-              <span>${n} ${n === 1 ? "check" : "checks"}</span>
-            </div>
-            <p>${sec.blurb || ""}</p>
-            <div class="parts">
-              ${sec.questions.map((q) => questionHTML(q, qopts)).join("")}
-            </div>
-          </section>`;
-      })
-      .join("");
-
-    const chips = (ex.chips || [
-      `${allQuestions(page).length} checks`,
-      `${ex.durationMin} minutes`,
-      `${ex.sections.length} sections`,
-    ])
-      .map((c) => `<span class="chip">${c}</span>`)
-      .join("");
-
     return `
-      <div class="view-inner">
-        <div id="examTop"></div>
-        <div class="paper-head">
-          <p class="eyebrow">${page === "paperc" ? "Real paper · closed book" : "Practice paper · closed book"}</p>
-          <h1>${ex.title}</h1>
-          <p class="lede">${ex.subtitle}</p>
-          <div class="chips">${chips}</div>
-          <p>${ex.intro}</p>
-        </div>
-        <div id="gradeOut"></div>
-        ${sections}
-      </div>`;
+      <div class="view-inner exam-view">
+        <div id="examCard">${examQuestionHTML(page)}</div>
+      </div>
+      ${examNavHTML(page)}`;
   }
 
   function startTimer(page) {
@@ -1068,54 +1165,32 @@
   }
 
   function updateExamHud(page) {
-    const el = $("#examScore");
-    if (!el) return;
-    const { answered, qs } = examStats(page);
-    el.textContent = `${answered.length} of ${qs.length} answered`;
+    const nav = $("#examNav");
+    if (!nav) return;
+    const qs = allQuestions(page);
+    const idx = examIndex(page);
+    const count = $("#examCount");
+    if (count) count.textContent = idx >= qs.length ? "Summary" : `${idx + 1} / ${qs.length}`;
+    const prev = nav.querySelector('[data-exam-move="-1"]');
+    if (prev) prev.disabled = idx <= 0;
+    const next = nav.querySelector('[data-exam-move="1"]');
+    if (next) next.disabled = idx >= qs.length;
+    const fin = $("#examFinish");
+    if (fin) fin.hidden = idx >= qs.length;
   }
 
-  function gradeExam(page) {
-    const paper = PAPERS[page];
-    const rows = paper.sections.map((sec) => {
-      const total = sec.questions.length;
-      const right = sec.questions.filter((q) => isAnswered(q) && getAnswer(q).ok).length;
-      return { roman: sec.roman, title: sec.title, right, total };
-    });
-    const right = rows.reduce((s, r) => s + r.right, 0);
-    const total = rows.reduce((s, r) => s + r.total, 0);
-    const { answered } = examStats(page);
-    const pct = total ? Math.round((right / total) * 100) : 0;
-    const out = $("#gradeOut");
-    if (!out) return;
-    out.innerHTML = `
-      <div class="objectives" style="margin:26px 0 34px">
-        <h2>Your score</h2>
-        <p style="font-family:var(--serif);font-size:38px;margin:0 0 4px">${right} <span style="font-size:18px;color:var(--ink-faint)">of ${total} correct</span></p>
-        <p style="margin:0 0 14px;color:var(--ink-soft)">${pct}% · ${answered.length} of ${total} answered</p>
-        <div class="bar" style="height:7px"><i style="width:${pct}%"></i></div>
-        <table style="width:100%;margin-top:16px;border-collapse:collapse;font-size:14px">
-          <tbody>
-            ${rows
-              .map(
-                (r) => `<tr>
-                  <td style="padding:6px 0;border-bottom:1px solid var(--line-soft)">Section ${r.roman} · ${r.title}</td>
-                  <td style="padding:6px 0;border-bottom:1px solid var(--line-soft);text-align:right;font-family:var(--mono)">${r.right} / ${r.total} correct</td>
-                </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-        <p style="margin:14px 0 0;font-size:13.5px;color:var(--ink-soft)">
-          Unanswered checks count as wrong. Your most recent choice for each check is the one scored — click any option
-          to read its reasoning before deciding again.
-        </p>
-      </div>`;
-    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  function paintExam(page) {
+    const card = $("#examCard");
+    if (!card) return;
+    card.innerHTML = examQuestionHTML(page);
+    updateExamHud(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetExam(page) {
     allQuestions(page).forEach((q) => delete state.answers[q.id]);
     state.examStart[page] = null;
+    state.examIdx[page] = 0;
     save();
     render(page);
   }
@@ -1340,7 +1415,7 @@
     state.step = stepIdx;
 
     if (PAPERS[page]) {
-      view.innerHTML = examHeaderHTML() + examPageHTML(page);
+      view.innerHTML = examPageHTML(page);
       startTimer(page);
       updateExamHud(page);
     } else if (week && data) {
@@ -1710,6 +1785,35 @@
       return;
     }
 
+    const examMove = e.target.closest("[data-exam-move]");
+    if (examMove && PAPERS[state.page] && !examMove.disabled) {
+      const qs = allQuestions(state.page);
+      const next = examIndex(state.page) + Number(examMove.dataset.examMove);
+      if (next >= 0 && next <= qs.length) {
+        state.examIdx[state.page] = next;
+        paintExam(state.page);
+      }
+      return;
+    }
+
+    if (e.target.closest("#examFinish") && PAPERS[state.page]) {
+      state.examIdx[state.page] = allQuestions(state.page).length;
+      paintExam(state.page);
+      return;
+    }
+
+    if (e.target.closest("[data-exam-restart]") && PAPERS[state.page]) {
+      resetExam(state.page);
+      return;
+    }
+
+    const examGoto = e.target.closest("[data-exam-goto]");
+    if (examGoto && PAPERS[state.page]) {
+      state.examIdx[state.page] = Number(examGoto.dataset.examGoto);
+      paintExam(state.page);
+      return;
+    }
+
     const opt = e.target.closest(".opt");
     if (opt && !opt.disabled) {
       const qid = opt.dataset.qid;
@@ -1719,10 +1823,7 @@
       const ok = !!choicesFor(q)[i].correct;
       record(q, i, ok);
       const card = opt.closest(".q");
-      card.outerHTML = questionHTML(
-        q,
-        PAPERS[state.page] && state.page === "paperc" ? { fixed: true } : undefined
-      );
+      card.outerHTML = questionHTML(q, answerOpts());
       if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
@@ -1742,10 +1843,7 @@
       const ok = Math.abs(val - q.answer) <= (q.tol != null ? q.tol : 0.01);
       record(q, val, ok);
       const card = input.closest(".q");
-      card.outerHTML = questionHTML(
-        q,
-        PAPERS[state.page] && state.page === "paperc" ? { fixed: true } : undefined
-      );
+      card.outerHTML = questionHTML(q, answerOpts());
       if (PAPERS[state.page]) updateExamHud(state.page);
       refreshStepHud();
       return;
@@ -1773,8 +1871,6 @@
     if (e.target.id === "lbNext") lb.step(1);
     if (e.target.classList.contains("lightbox")) lb.close();
 
-    if (e.target.id === "gradeBtn") gradeExam(state.page);
-    if (e.target.id === "resetExam") resetExam(state.page);
     if (e.target.id === "railToggle") $("#rail").classList.toggle("open");
   });
 
