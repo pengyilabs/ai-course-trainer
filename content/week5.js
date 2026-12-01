@@ -190,6 +190,12 @@ window.WEEK5 = {
       title: "Bayes' rule: turning evidence into belief",
       goal: "Apply Bayes' rule to turn an observed alarm into a posterior belief about a blocked road, and say which input keeps it below 1.",
       exam: "Paper C III.4(a) — P(rain | wet road) from 0.40, 0.75, 0.25",
+      videos: [
+        {
+          url: "https://www.youtube.com/shorts/r-sGQzCnGes",
+          label: "Video explainer · Bayesian inference",
+        },
+      ],
       slides: [
         { n: 8, cap: "Bayes' rule: reason backward to a cause" },
         { n: 9, cap: "Bayes example: can we trust the alarm?" },
