@@ -188,27 +188,56 @@
     if (!data) return "";
     const sec = data.sections[state.step];
     const entry = CODEVIEW[page + "." + sec.id];
-    if (!entry) {
+    const proto = (window.PROTO || {})[page + "." + sec.id];
+    if (!entry && !proto) {
       return `<div class="codepanel empty"><p>No code is attached to this step.</p></div>`;
     }
     const label =
-      entry.kind === "professor"
+      entry && entry.kind === "professor"
         ? "Professor's script"
-        : entry.kind === "output"
+        : entry && entry.kind === "output"
         ? "Program output"
         : "Illustrative example";
     const title =
-      entry.kind === "illustrative" ? entry.title : entry.file || "terminal";
+      entry && entry.kind === "illustrative" ? entry.title : (entry && entry.file) || "terminal";
     const meta =
-      entry.kind === "professor"
+      entry && entry.kind === "professor"
         ? `lines ${entry.from}–${entry.to}`
-        : entry.kind === "output"
+        : entry && entry.kind === "output"
         ? "run output"
         : "written for this trainer";
-    const body =
-      entry.kind === "output"
-        ? `<pre class="term">${esc(entry.src)}</pre>`
-        : editorHTML(entry.src, entry.from || 1, "python");
+    const body = !entry
+      ? ""
+      : entry.kind === "output"
+      ? `<pre class="term">${esc(entry.src)}</pre>`
+      : editorHTML(entry.src, entry.from || 1, "python");
+
+    const protoHTML = proto
+      ? `
+      <div class="codepanel-heading">The same idea in the CampusAI V6 prototype</div>
+      <div class="codepanel proto">
+        <div class="codepanel-head">
+          <span class="tab">${esc(proto.file)}</span>
+          <span class="badge proto">CampusAI V6</span>
+        </div>
+        <div class="codepanel-meta">lines ${proto.from}–${proto.to}</div>
+        ${editorHTML(proto.src, proto.from, "python")}
+        <p class="codepanel-note">${proto.note}</p>
+      </div>`
+      : "";
+
+    const mainHTML = entry
+      ? `
+      <div class="codepanel ${entry.kind}">
+        <div class="codepanel-head">
+          <span class="tab">${esc(title)}</span>
+          <span class="badge ${entry.kind}">${label}</span>
+        </div>
+        <div class="codepanel-meta">${esc(meta)}</div>
+        ${body}
+        <p class="codepanel-note">${entry.note || ""}</p>
+      </div>`
+      : "";
 
     return `
       <div class="codetools">
@@ -222,15 +251,8 @@
           </svg>
         </button>
       </div>
-      <div class="codepanel ${entry.kind}">
-        <div class="codepanel-head">
-          <span class="tab">${esc(title)}</span>
-          <span class="badge ${entry.kind}">${label}</span>
-        </div>
-        <div class="codepanel-meta">${esc(meta)}</div>
-        ${body}
-        <p class="codepanel-note">${entry.note || ""}</p>
-      </div>`;
+      ${mainHTML}
+      ${protoHTML}`;
   }
 
   /* ---------------- question engine ---------------- */
