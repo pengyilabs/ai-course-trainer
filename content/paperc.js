@@ -518,10 +518,10 @@ window.PAPERC = {
           marks: 8,
           tag: "3.4 · Bayes' rule and expected utility",
           prompt: `Given <b>P(rain) = 0.40</b>, <b>P(wet road | rain) = 0.75</b>, and <b>P(wet road | no rain) = 0.25</b>, the robot observes a wet road.`,
-          context: EU_TABLE,
           parts: [
             {
-              group: "(a) Find P(rain | wet road).",
+              group: "(a)",
+              groupText: "Find P(rain | wet road).",
               groupMarks: 4,
               label: "P(wet road)",
               type: "numeric",
@@ -542,8 +542,10 @@ window.PAPERC = {
               why: "Bayes' rule: the numerator is the rainy-and-wet branch only — 0.75 × 0.40 = 0.30.",
             },
             {
-              group: "(b) Both expected utilities and the better route.",
+              group: "(b)",
+              groupText: "The outdoor route has utilities 3 (rain) and 9 (no rain); the covered corridor has utilities 7 (rain) and 6 (no rain). Use your posterior probability from (a) to calculate both expected utilities and select the better route.",
               groupMarks: 4,
+              groupHTML: EU_TABLE,
               label: "EU(outdoor)",
               type: "numeric",
               marks: 1.5,
@@ -580,7 +582,8 @@ window.PAPERC = {
         },
         {
           id: "pc20",
-          title: "Logistic Classification: Parameter Update",
+          title: "Logistic Regression: Parameter Update",
+          note: "The paper heads this question “Logistic Classification: Parameter Update”. It is the same method: logistic regression, z = wx + b with p = sigmoid(z), exactly as the body and the answer key use it.",
           marks: 8,
           tag: "3.5 · Logistic parameter update",
           prompt: `For ONE training example, logistic regression uses z = wx + b, p = sigmoid(z), and binary cross-entropy loss, where p denotes the probability of class 1. Initially <b>w = 0.3</b>, <b>b = 0</b>, <b>η = 0.1</b>; the example is <b>x = 2</b>, <b>y = 1</b>. Use <b>p = sigmoid(0.6) ≈ 0.646</b>. For one gradient-descent step, compute dz = p − y, dw = dz × x, db = dz, w_new = w − ηdw, and b_new = b − ηdb. Does p for the same input x = 2 increase or decrease?`,
@@ -857,7 +860,8 @@ window.PAPERC = {
           prompt: `Historical records include route distance, weather, congestion level, actual delivery time, and whether a route was safe.`,
           points: [
             {
-              group: "(a) Predicting “safe or unsafe” and screening routes",
+              group: "(a)",
+              groupText: "What type of learning task is predicting “safe or unsafe”? How can its output screen candidate routes?",
               groupMarks: 4,
               label: "Task type",
               marks: 1,
@@ -877,7 +881,8 @@ window.PAPERC = {
               key: "Use a threshold or safety score to screen candidate routes (2).",
             },
             {
-              group: "(b) Predicting delivery time",
+              group: "(b)",
+              groupText: "What type of task is predicting delivery time? Assuming both candidate routes meet the same safety requirements, how can predicted times be compared?",
               groupMarks: 3,
               label: "Task type",
               marks: 1,
@@ -897,7 +902,8 @@ window.PAPERC = {
               key: "Favor the smaller predicted time among candidates that satisfy safety constraints (1).",
             },
             {
-              group: "(c) The training pipeline and its limit",
+              group: "(c)",
+              groupText: "Outline “model prediction → loss calculation → gradient calculation → parameter update,” and explain why the shortest predicted time does not necessarily mean a route can be executed.",
               groupMarks: 3,
               label: "The loop",
               marks: 1.5,
