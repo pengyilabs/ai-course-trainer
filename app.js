@@ -466,8 +466,54 @@
     updateRailProgress();
   }
 
+  /* A paper question worth several marks is one card with one box per item the
+     marking scheme awards. Each box keeps its own answer and verdict; the card
+     is answered only when every box is filled, and it is correct only when
+     every box is right. */
+  function partState(q, i) {
+    const a = state.answers[q.id];
+    return a && Array.isArray(a.v) ? a.v[i] || null : null;
+  }
+
+  function totalMarks(q) {
+    const list = q.parts || q.points || [];
+    return list.reduce((sum, item) => sum + (item.marks || 0), 0);
+  }
+
+  function recordPart(q, i, value, ok) {
+    const prev = state.answers[q.id];
+    const v = prev && Array.isArray(prev.v) ? prev.v.slice() : q.parts.map(() => null);
+    v[i] = { v: value, ok: ok };
+    const done = q.parts.every((_, j) => v[j]);
+    const earned = q.parts.reduce((sum, p, j) => sum + (v[j] && v[j].ok ? p.marks : 0), 0);
+    state.answers[q.id] = { v: v, ok: done && earned === totalMarks(q), marks: earned };
+    save();
+    updateRailProgress();
+  }
+
+  function checklistTicked(q) {
+    const a = state.answers[q.id];
+    return a && Array.isArray(a.v) ? a.v : [];
+  }
+
+  function recordChecklist(q, ticked, revealed) {
+    const earned = q.points.reduce((sum, p, i) => sum + (ticked.indexOf(i) > -1 ? p.marks : 0), 0);
+    state.answers[q.id] = {
+      v: ticked,
+      ok: revealed && earned === totalMarks(q),
+      marks: earned,
+      revealed: revealed,
+    };
+    save();
+    updateRailProgress();
+  }
+
   function isAnswered(q) {
-    return !!state.answers[q.id];
+    const ans = state.answers[q.id];
+    if (!ans) return false;
+    if (q.parts) return q.parts.every((_, i) => ans.v && ans.v[i]);
+    if (q.points) return !!ans.revealed;
+    return true;
   }
 
   /* Numeric questions are answered by picking, not typing: the exact value plus
@@ -524,6 +570,10 @@
      no marks, no "correct answer" line — the colours do that job. */
   function reasonHTML(q, ans) {
     if (!ans) return "";
+    /* Multi-part cards explain themselves box by box; a checklist compares
+       itself with the key. Neither needs the single-answer panel. */
+    if (q.parts) return sourceHTML(q);
+    if (q.points) return sourceHTML(q);
     const opt = q.options ? q.options[ans.v] : null;
     const why = opt && opt.why ? opt.why : q.explain || "";
     const model = q.reason ? q.explain : "";
@@ -609,10 +659,30 @@
     return idx;
   }
 
+  function markText(n) {
+    return String(Math.round(n * 100) / 100);
+  }
+
   /* In the papers an answered question says right or wrong in words: the colour
      alone is too quiet when the whole screen is one question. */
   function verdictHTML(q, ans, opts) {
     if (!ans) return "";
+    if (q.parts) {
+      if (!isAnswered(q)) return "";
+      const full = totalMarks(q);
+      const earned = ans.marks || 0;
+      const line = `${markText(earned)} of ${markText(full)} marks`;
+      return earned === full
+        ? `<div class="q-verdict right"><b>Correct</b> · ${line}</div>`
+        : `<div class="q-verdict wrong"><b>${line}</b><span class="qv-answer">the key for each box is under it</span></div>`;
+    }
+    if (q.points) {
+      if (!ans.revealed) return "";
+      const full = totalMarks(q);
+      const earned = ans.marks || 0;
+      const cls = earned === full ? "right" : "";
+      return `<div class="q-verdict ${cls}"><b>You ticked ${markText(earned)} of ${markText(full)} marks</b><span class="qv-answer">compare each row with the key line</span></div>`;
+    }
     const marks = q.marks ? ` · ${q.marks} ${q.marks === 1 ? "mark" : "marks"}` : "";
     if (ans.ok) return `<div class="q-verdict right"><b>Correct</b>${marks}</div>`;
     const list = choicesFor(q);
@@ -630,6 +700,96 @@
     return `<div class="q-verdict wrong"><b>Not quite</b>${marks}${right}</div>`;
   }
 
+  /* One box per item the marking scheme awards. Each box shows its own mark
+     value, and its working appears as soon as that box is checked. */
+  function partsHTML(q, opts) {
+    let group = null;
+    const rows = q.parts
+      .map((p, i) => {
+        const head =
+          p.group && p.group !== group ? `<div class="qp-group">${p.group}</div>` : "";
+        group = p.group || group;
+        const st = partState(q, i);
+        const letters = ["A", "B", "C", "D", "E"];
+        let body;
+        if (p.type === "mcq") {
+          const order = orderOptions({ id: q.id + ":p" + i, options: p.options }, opts && opts.fixed);
+          body = `<div class="options qp-options">${order
+            .map((j, pos) => {
+              const o = p.options[j];
+              const cls = st && st.v === j ? (o.correct ? "right" : "picked-wrong") : "";
+              return `
+                <button class="opt ${cls}" data-partqid="${q.id}" data-parti="${i}" data-partopt="${j}">
+                  <span class="letter">${letters[pos]}</span>
+                  <span class="txt">${o.text}</span>
+                </button>`;
+            })
+            .join("")}</div>`;
+        } else {
+          body = `
+            <div class="numeric-row ${st ? (st.ok ? "ok" : "no") : ""}">
+              <input type="text" inputmode="decimal" data-partnum="${q.id}" data-parti="${i}"
+                placeholder="your answer" ${st ? `value="${st.v}"` : ""}
+                aria-label="${esc(String(p.label || "Answer").replace(/<[^>]+>/g, ""))}" />
+              ${p.unit ? `<span class="unit">${esc(p.unit)}</span>` : ""}
+              <button class="btn" data-partcheck="${q.id}" data-parti="${i}">${st ? "Check again" : "Check"}</button>
+            </div>`;
+        }
+        const reason = st
+          ? `<div class="qp-why">
+               ${p.steps ? `<span class="qp-calc">${p.steps.join(" ")}</span>` : ""}
+               ${p.why ? `<span class="qp-say">${p.why}</span>` : ""}
+               ${p.working ? `<div class="qp-fig">${p.working}</div>` : ""}
+             </div>`
+          : "";
+        return `${head}
+          <div class="q-part ${st ? (st.ok ? "ok" : "no") : ""}">
+            <div class="qp-head">
+              <span class="qp-label">${p.label || "Answer"}</span>
+              <span class="qp-marks">${markText(p.marks || 0)} ${p.marks === 1 ? "mark" : "marks"}</span>
+            </div>
+            ${p.prompt ? `<p class="qp-prompt">${p.prompt}</p>` : ""}
+            ${body}
+            ${reason}
+          </div>`;
+      })
+      .join("");
+    return `<div class="q-parts">${rows}</div>`;
+  }
+
+  /* Section V is prose on the real paper: write the answer, tick the points you
+     made, then read the key line under each row. */
+  function checklistHTML(q) {
+    const ticked = checklistTicked(q);
+    const a = state.answers[q.id];
+    const revealed = !!(a && a.revealed);
+    let group = null;
+    const rows = q.points
+      .map((p, i) => {
+        const head =
+          p.group && p.group !== group ? `<div class="qp-group">${p.group}</div>` : "";
+        group = p.group || group;
+        const on = ticked.indexOf(i) > -1;
+        return `${head}
+          <label class="qc-row ${on ? "on" : ""}">
+            <input type="checkbox" data-checkpoint="${i}" ${on ? "checked" : ""} />
+            <span class="qc-body">
+              ${p.label ? `<span class="qc-label">${p.label}</span>` : ""}
+              <span class="qc-text">${p.text}</span>
+            </span>
+            <span class="qc-marks">${markText(p.marks)}</span>
+          </label>
+          ${revealed ? `<p class="qc-key"><b>Key:</b> ${p.key || p.text}</p>` : ""}`;
+      })
+      .join("");
+    return `
+      <div class="q-check">
+        <p class="qc-hint">Write your answer first, then tick every point you made. ${revealed ? "Each row now shows the key." : "The key appears when you compare."}</p>
+        ${rows}
+        ${revealed ? "" : `<button class="btn" data-checkreveal="${q.id}">Compare with the key</button>`}
+      </div>`;
+  }
+
   function questionHTML(q, opts) {
     const ans = getAnswer(q);
     const tag = q.tag || "Check";
@@ -640,34 +800,40 @@
       body += `<div class="q-code"><pre><code>${highlight(snippet, "python")}</code></pre></div>`;
     }
 
-    const list = choicesFor(q);
-    if (!list) {
-      body += `
-        <div class="numeric-row ${ans ? (ans.ok ? "ok" : "no") : ""}">
-          <input type="text" inputmode="decimal" data-num="${q.id}"
-            placeholder="your answer"
-            ${ans ? `value="${ans.v}"` : ""}
-            aria-label="Your numeric answer" />
-          ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ""}
-          <button class="btn" data-check="${q.id}">${ans ? "Check again" : "Check"}</button>
-        </div>`;
+    if (q.parts) {
+      body += partsHTML(q, opts);
+    } else if (q.points) {
+      body += checklistHTML(q);
     } else {
-      const letters = ["A", "B", "C", "D", "E"];
-      body += `<div class="options">${orderOptions({ id: q.id, options: list }, opts && opts.fixed)
-        .map((i, pos) => {
-          const o = list[i];
-          const cls = optionClass(q, i, ans);
-          return `
-            <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}">
-              <span class="letter">${letters[pos]}</span>
-              <span class="txt">${o.text}${q.unit ? ` <span class="unit">${esc(q.unit)}</span>` : ""}</span>
-            </button>`;
-        })
-        .join("")}</div>`;
+      const list = choicesFor(q);
+      if (!list) {
+        body += `
+          <div class="numeric-row ${ans ? (ans.ok ? "ok" : "no") : ""}">
+            <input type="text" inputmode="decimal" data-num="${q.id}"
+              placeholder="your answer"
+              ${ans ? `value="${ans.v}"` : ""}
+              aria-label="Your numeric answer" />
+            ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ""}
+            <button class="btn" data-check="${q.id}">${ans ? "Check again" : "Check"}</button>
+          </div>`;
+      } else {
+        const letters = ["A", "B", "C", "D", "E"];
+        body += `<div class="options">${orderOptions({ id: q.id, options: list }, opts && opts.fixed)
+          .map((i, pos) => {
+            const o = list[i];
+            const cls = optionClass(q, i, ans);
+            return `
+              <button class="opt ${cls}" data-qid="${q.id}" data-i="${i}">
+                <span class="letter">${letters[pos]}</span>
+                <span class="txt">${o.text}${q.unit ? ` <span class="unit">${esc(q.unit)}</span>` : ""}</span>
+              </button>`;
+          })
+          .join("")}</div>`;
+      }
     }
 
     return `
-      <article class="q ${ans ? "answered" : ""}" data-qid="${q.id}">
+      <article class="q ${isAnswered(q) ? "answered" : ""}" data-qid="${q.id}">
         <div class="q-head">
           <span class="q-tag">${opts && opts.label ? opts.label + " · " : ""}${tag}</span>
         </div>
@@ -678,6 +844,15 @@
         ${opts && opts.verdict ? verdictHTML(q, ans, opts) : ""}
         ${reasonHTML(q, ans)}
       </article>`;
+  }
+
+  /* Re-render one card in place after a box or a checklist row changed. */
+  function repaintCard(node, q) {
+    const card = node.closest(".q");
+    if (!card) return;
+    card.outerHTML = questionHTML(q, answerOpts());
+    if (PAPERS[state.page]) updateExamHud(state.page);
+    refreshStepHud();
   }
 
   /* ---------------- page rendering ---------------- */
@@ -1989,6 +2164,67 @@
       return;
     }
 
+    /* A multi-part card: the option belongs to one box, not to the card. */
+    const partOpt = e.target.closest("[data-partopt]");
+    if (partOpt && !partOpt.disabled) {
+      const q = findQuestion(partOpt.dataset.partqid);
+      const i = Number(partOpt.dataset.parti);
+      const j = Number(partOpt.dataset.partopt);
+      if (!q || !q.parts || !q.parts[i]) return;
+      recordPart(q, i, j, !!q.parts[i].options[j].correct);
+      repaintCard(partOpt, q);
+      return;
+    }
+
+    const partCheck = e.target.closest("[data-partcheck]");
+    if (partCheck) {
+      const qid = partCheck.dataset.partcheck;
+      const q = findQuestion(qid);
+      const i = Number(partCheck.dataset.parti);
+      if (!q || !q.parts || !q.parts[i]) return;
+      const input = document.querySelector(`[data-partnum="${qid}"][data-parti="${i}"]`);
+      if (!input) return;
+      const val = parseFloat(String(input.value).replace(",", ".").replace("−", "-"));
+      if (Number.isNaN(val)) {
+        input.focus();
+        return;
+      }
+      const p = q.parts[i];
+      const ok = Math.abs(val - p.answer) <= (p.tol != null ? p.tol : 0.01);
+      recordPart(q, i, val, ok);
+      repaintCard(partCheck, q);
+      return;
+    }
+
+    const point = e.target.closest("[data-checkpoint], .qc-row");
+    if (point) {
+      e.preventDefault();
+      const card = point.closest(".q");
+      const q = card && findQuestion(card.dataset.qid);
+      if (!q || !q.points) return;
+      const box = point.matches("[data-checkpoint]")
+        ? point
+        : point.querySelector("[data-checkpoint]");
+      const i = Number(box.dataset.checkpoint);
+      const ticked = checklistTicked(q).slice();
+      const pos = ticked.indexOf(i);
+      if (pos > -1) ticked.splice(pos, 1);
+      else ticked.push(i);
+      const prev = state.answers[q.id];
+      recordChecklist(q, ticked, !!(prev && prev.revealed));
+      repaintCard(point, q);
+      return;
+    }
+
+    const reveal = e.target.closest("[data-checkreveal]");
+    if (reveal) {
+      const q = findQuestion(reveal.dataset.checkreveal);
+      if (!q || !q.points) return;
+      recordChecklist(q, checklistTicked(q), true);
+      repaintCard(reveal, q);
+      return;
+    }
+
     const opt = e.target.closest(".opt");
     if (opt && !opt.disabled) {
       const qid = opt.dataset.qid;
@@ -2058,6 +2294,12 @@
     }
     if (e.key === "Enter" && e.target.matches("[data-num]")) {
       const btn = document.querySelector(`[data-check="${e.target.dataset.num}"]`);
+      if (btn) btn.click();
+    }
+    if (e.key === "Enter" && e.target.matches("[data-partnum]")) {
+      const btn = document.querySelector(
+        `[data-partcheck="${e.target.dataset.partnum}"][data-parti="${e.target.dataset.parti}"]`
+      );
       if (btn) btn.click();
     }
   });
