@@ -60,6 +60,47 @@ const EU_STEM = BAYES_STEM + `
     <li><b>Corridor</b> utility 7 in rain · 6 in no rain</li>
   </ul>`;
 
+/* III.5 gives its constants once too. The six cards walk one chain, so each
+   card repeats the setup and names the quantity it carries in from the one
+   before. */
+const LOGISTIC_STEM = `
+  <p>The example is <b>x = 2</b>, <b>y = 1</b>, with <b>w = 0.3</b>, <b>b = 0</b> and <b>η = 0.1</b>. Use <b>p = sigmoid(0.6) ≈ 0.646</b>. Each step uses the result of the previous one.</p>`;
+
+/* V.2 names its five historical fields once, in the stem. */
+const HIST_STEM = `
+  <p>The historical records hold route distance, weather, congestion level, actual delivery time, and whether a route was safe.</p>`;
+
+/* Section IV is code reading: the listing is printed on every card that asks
+   about it, not only on the first. */
+const CODE_41 = `state = {"battery_low": 1, "person_ahead": 1}
+
+def choose(s):
+    if s["person_ahead"] == 1:
+        return "stop"
+    if s["battery_low"] == 1:
+        return "charge"
+    return "move"
+
+print(choose(state))
+state["person_ahead"] = 0
+print(choose(state))`;
+
+const CODE_42 = `nodes = {"A": (2, 5), "B": (4, 2), "C": (3, 4)}
+scores = {name: g + h for name, (g, h) in nodes.items()}
+best = min(scores, key=scores.get)
+print(scores)
+print(best)`;
+
+const CODE_43 = `Q = 3.0
+r = 0.0
+gamma = 0.8
+next_best = 5.0
+alpha = 0.5
+
+target = r + gamma * next_best
+Q = Q + alpha * (target - Q)
+print(target, Q)`;
+
 window.PAPERC = {
   id: "paperc",
   title: "Paper C — the real final exam",
@@ -607,7 +648,8 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.5 logistic · dz",
-          prompt: `<b>Question 3.5 (a).</b> With p = sigmoid(0.6) ≈ 0.646 and y = 1, compute dz = p − y. Give 3 decimals.`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (a).</b> Compute dz = p − y. Give 3 decimals.`,
           answer: -0.354,
           tol: 0.002,
           unit: "",
@@ -619,7 +661,8 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.5 logistic · dw",
-          prompt: `<b>Question 3.5 (b).</b> With x = 2, compute dw = dz × x. Give 3 decimals.`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (b).</b> Using dz from (a), compute dw = dz × x. Give 3 decimals.`,
           answer: -0.708,
           tol: 0.002,
           unit: "",
@@ -631,7 +674,8 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.5 logistic · db",
-          prompt: `<b>Question 3.5 (c).</b> Compute db = dz. Give 3 decimals.`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (c).</b> Using dz from (a), compute db = dz. Give 3 decimals.`,
           answer: -0.354,
           tol: 0.002,
           unit: "",
@@ -643,7 +687,8 @@ window.PAPERC = {
           marks: 2,
           type: "numeric",
           tag: "3.5 logistic · w_new",
-          prompt: `<b>Question 3.5 (d).</b> With w = 0.3 and η = 0.1, compute w_new = w − η·dw. Give 4 decimals.`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (d).</b> Using dw from (b), compute w_new = w − η·dw. Give 4 decimals.`,
           answer: 0.3708,
           tol: 0.001,
           unit: "",
@@ -655,7 +700,8 @@ window.PAPERC = {
           marks: 2,
           type: "numeric",
           tag: "3.5 logistic · b_new",
-          prompt: `<b>Question 3.5 (e).</b> With b = 0 and η = 0.1, compute b_new = b − η·db. Give 4 decimals.`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (e).</b> Using db from (c), compute b_new = b − η·db. Give 4 decimals.`,
           answer: 0.0354,
           tol: 0.001,
           unit: "",
@@ -667,7 +713,8 @@ window.PAPERC = {
           marks: 1,
           type: "mcq",
           tag: "3.5 logistic · effect",
-          prompt: `<b>Question 3.5 (f).</b> For the same input x = 2, does p increase or decrease after this update?`,
+          context: LOGISTIC_STEM,
+          prompt: `<b>Question 3.5 (f).</b> For x = 2 again, does p increase or decrease after this update?`,
           options: [
             { text: "Increase", correct: true, why: "Correct. With y = 1 and a negative gradient, w and b both grow, so z = wx + b grows and p rises." },
             { text: "Decrease", correct: false, why: "The update moves in the direction that reduces the loss for y = 1, which pushes p up." },
@@ -690,18 +737,7 @@ window.PAPERC = {
           type: "mcq",
           tag: "4.1 · first print",
           prompt: `<b>Question 4.1 (a).</b> What does the first <code>print(choose(state))</code> output?`,
-          code: `state = {"battery_low": 1, "person_ahead": 1}
-
-def choose(s):
-    if s["person_ahead"] == 1:
-        return "stop"
-    if s["battery_low"] == 1:
-        return "charge"
-    return "move"
-
-print(choose(state))
-state["person_ahead"] = 0
-print(choose(state))`,
+          code: CODE_41,
           options: [
             { text: "stop", correct: true, why: "Correct. person_ahead is 1, and that test comes first, so it returns immediately." },
             { text: "charge", correct: false, why: "charge is only reached when person_ahead is not 1." },
@@ -715,6 +751,7 @@ print(choose(state))`,
           marks: 2,
           type: "mcq",
           tag: "4.1 · second print",
+          code: CODE_41,
           prompt: `<b>Question 4.1 (b).</b> After <code>state["person_ahead"] = 0</code>, what does the second print output?`,
           options: [
             { text: "stop", correct: false, why: "person_ahead is now 0, so the first condition is false." },
@@ -729,6 +766,7 @@ print(choose(state))`,
           marks: 1,
           type: "mcq",
           tag: "4.1 · why",
+          code: CODE_41,
           prompt: `<b>Question 4.1 (c).</b> Why do the two outputs differ?`,
           options: [
             { text: "Because the if tests are checked in order and the first true one returns", correct: true, why: "Correct. Priority is decided by code order, not by importance." },
@@ -743,6 +781,7 @@ print(choose(state))`,
           marks: 1,
           type: "numeric",
           tag: "4.2 · score A",
+          code: CODE_42,
           prompt: `<b>Question 4.2 (a).</b> For <code>nodes = {"A": (2, 5), "B": (4, 2), "C": (3, 4)}</code>, compute the score stored for A (g + h).`,
           answer: 7,
           tol: 0.01,
@@ -755,6 +794,7 @@ print(choose(state))`,
           marks: 1,
           type: "numeric",
           tag: "4.2 · score B",
+          code: CODE_42,
           prompt: `<b>Question 4.2 (b).</b> Compute the score stored for B.`,
           answer: 6,
           tol: 0.01,
@@ -767,6 +807,7 @@ print(choose(state))`,
           marks: 1,
           type: "numeric",
           tag: "4.2 · score C",
+          code: CODE_42,
           prompt: `<b>Question 4.2 (c).</b> Compute the score stored for C.`,
           answer: 7,
           tol: 0.01,
@@ -779,6 +820,7 @@ print(choose(state))`,
           marks: 1,
           type: "mcq",
           tag: "4.2 · best",
+          code: CODE_42,
           prompt: `<b>Question 4.2 (d).</b> What does <code>best = min(scores, key=scores.get)</code> print?`,
           options: [
             { text: "A", correct: false, why: "A has score 7, which ties with C but is not the minimum." },
@@ -793,6 +835,7 @@ print(choose(state))`,
           marks: 1,
           type: "mcq",
           tag: "4.2 · why",
+          code: CODE_42,
           prompt: `<b>Question 4.2 (e).</b> Why is that node the highest priority?`,
           options: [
             { text: "Because it has the smallest g + h, which A* expands first", correct: true, why: "Correct. Lowest f = highest priority." },
@@ -807,6 +850,7 @@ print(choose(state))`,
           marks: 2,
           type: "numeric",
           tag: "4.3 Q-learning · target",
+          code: CODE_43,
           prompt: `<b>Question 4.3 (a).</b> With r = 0.0, γ = 0.8 and next_best = 5.0, compute target = r + γ·next_best.`,
           answer: 4,
           tol: 0.01,
@@ -819,6 +863,7 @@ print(choose(state))`,
           marks: 3,
           type: "numeric",
           tag: "4.3 Q-learning · update",
+          code: CODE_43,
           prompt: `<b>Question 4.3 (b).</b> With Q = 3.0 and α = 0.5, compute the updated Q = Q + α(target − Q).`,
           answer: 3.5,
           tol: 0.01,
@@ -938,6 +983,7 @@ print(choose(state))`,
           marks: 1,
           type: "mcq",
           tag: "5.2 (a) task type",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (a), first point.</b> Predicting “safe or unsafe” is which type of learning task?`,
           options: [
             { text: "Binary classification", correct: true, why: "Correct. Two labels: safe, unsafe." },
@@ -952,6 +998,7 @@ print(choose(state))`,
           marks: 3,
           type: "mcq",
           tag: "5.2 (a) screening",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (a), second point.</b> How can that output screen candidate routes?`,
           options: [
             { text: "Accept routes whose predicted safety probability clears a threshold, and drop the rest", correct: true, why: "Correct. The probability becomes a filter before any time comparison." },
@@ -966,6 +1013,7 @@ print(choose(state))`,
           marks: 1,
           type: "mcq",
           tag: "5.2 (b) task type",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (b), first point.</b> Predicting delivery time in minutes is which task?`,
           options: [
             { text: "Regression", correct: true, why: "Correct. Minutes are continuous." },
@@ -980,6 +1028,7 @@ print(choose(state))`,
           marks: 2,
           type: "mcq",
           tag: "5.2 (b) comparison",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (b), second point.</b> Assuming both routes meet the same safety requirement, how are predicted times compared?`,
           options: [
             { text: "Favour the smaller predicted time among the routes that passed the safety check", correct: true, why: "Correct. Safety is a constraint; time is the objective." },
@@ -994,6 +1043,7 @@ print(choose(state))`,
           marks: 1.5,
           type: "mcq",
           tag: "5.2 (c) pipeline",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (c), first point.</b> Which sequence describes training?`,
           options: [
             { text: "Model prediction → loss calculation → gradient calculation → parameter update", correct: true, why: "Correct. This is the forward pass, error, gradient, step loop." },
@@ -1008,6 +1058,7 @@ print(choose(state))`,
           marks: 1.5,
           type: "mcq",
           tag: "5.2 (c) limit",
+          context: HIST_STEM,
           prompt: `<b>Question 5.2 (c), second point.</b> Why does the shortest predicted time not prove a route can be executed?`,
           options: [
             { text: "A time prediction says nothing about reachability, obstacle clearance or robot collisions", correct: true, why: "Correct. Those need planning and safety checks." },
