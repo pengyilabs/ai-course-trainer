@@ -671,6 +671,7 @@
           <span class="q-tag">${opts && opts.label ? opts.label + " · " : ""}${tag}</span>
         </div>
         ${q.num ? `<div class="part-label">Question ${q.num}</div>` : ""}
+        ${q.context ? `<div class="q-context">${q.context}</div>` : ""}
         <p class="q-prompt">${q.prompt}</p>
         ${body}
         ${opts && opts.verdict ? verdictHTML(q, ans, opts) : ""}
@@ -938,7 +939,7 @@
             const who = r.paper === "paperc" ? "Paper C" : "Sample paper";
             const copy = Object.assign({}, r.q, {
               id: r.q.id + ".step",
-              tag: `${who} · Q${r.n}`,
+              tag: `${who} · Q${r.n}${r.q.tag ? " · " + r.q.tag : ""}`,
             });
             STEP_COPIES[copy.id] = copy;
             return questionHTML(copy);
