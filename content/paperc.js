@@ -474,15 +474,34 @@ window.PAPERC = {
             { text: "Root = 7, choose around the teaching building", correct: false, why: "7 is also a raw leaf, not the MIN value of that branch." },
           ],
           explain: `MAX(3, 6) = 6. The route with MIN value 6 is the building detour — state both the value and the route.`,
-          working: `<p><b>1. Left MIN — the opponent's turn:</b> MIN(9, 3) = <b>3</b>. The opponent will not hand you the bigger number, so the square branch is worth 3 and the 9 is gone.</p>
-<p><b>2. Right MIN — the opponent's turn:</b> MIN(7, 6) = <b>6</b>. Same rule, so the building branch is worth 6 and the 7 is gone.</p>
-<p><b>3. Root MAX — your turn:</b> MAX(3, 6) = <b>6</b>. You compare the two branch values, not the four leaves, and take the larger.</p>
-<pre class="q-tree">          MAX = 6
-        /         \\
-   MIN = 3        MIN = 6
-   /     \\        /     \\
-   9     3       7     6
-square         building</pre>
+          working: `<p>Score the leaves first, then climb: each MIN node keeps the smaller number, because the opponent moves there; the MAX root then keeps the larger of the two results.</p>
+<svg class="q-backup" viewBox="0 0 360 160" role="img" aria-label="The tree with its values filled in: MAX root 6, left MIN 3, right MIN 6, over leaves 9 and 3 and leaves 7 and 6">
+  <path class="edge" d="M180 36 L90 64"/>
+  <path class="edge on" d="M180 36 L270 64"/>
+  <path class="edge" d="M90 94 L48 126"/>
+  <path class="edge" d="M90 94 L132 126"/>
+  <path class="edge on" d="M270 94 L228 126"/>
+  <path class="edge" d="M270 94 L312 126"/>
+  <rect class="nb on" x="126" y="6" width="108" height="30" rx="7"/>
+  <text class="nt on" x="180" y="26" text-anchor="middle">MAX = 6</text>
+  <rect class="nb" x="36" y="64" width="108" height="30" rx="7"/>
+  <text class="nt" x="90" y="84" text-anchor="middle">MIN = 3</text>
+  <rect class="nb on" x="216" y="64" width="108" height="30" rx="7"/>
+  <text class="nt on" x="270" y="84" text-anchor="middle">MIN = 6</text>
+  <rect class="nb" x="26" y="126" width="44" height="26" rx="6"/>
+  <text class="lf off" x="48" y="144" text-anchor="middle">9</text>
+  <rect class="nb" x="110" y="126" width="44" height="26" rx="6"/>
+  <text class="lf" x="132" y="144" text-anchor="middle">3</text>
+  <rect class="nb" x="206" y="126" width="44" height="26" rx="6"/>
+  <text class="lf off" x="228" y="144" text-anchor="middle">7</text>
+  <rect class="nb on" x="290" y="126" width="44" height="26" rx="6"/>
+  <text class="lf on" x="312" y="144" text-anchor="middle">6</text>
+</svg>
+<ol class="q-steps">
+  <li><span class="n">1</span><span class="c">MIN(9, 3) = 3</span><span class="w">opponent takes the smaller</span></li>
+  <li><span class="n">2</span><span class="c">MIN(7, 6) = 6</span><span class="w">opponent takes the smaller</span></li>
+  <li class="on"><span class="n">3</span><span class="c">MAX(3, 6) = 6</span><span class="w">you take the larger</span></li>
+</ol>
 <p class="q-note">Answer: root = 6, route = around the teaching building.</p>`,
         },
         {
