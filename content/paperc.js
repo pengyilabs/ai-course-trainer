@@ -474,18 +474,16 @@ window.PAPERC = {
             { text: "Root = 7, choose around the teaching building", correct: false, why: "7 is also a raw leaf, not the MIN value of that branch." },
           ],
           explain: `MAX(3, 6) = 6. The route with MIN value 6 is the building detour — state both the value and the route.`,
-          working: `<p><b>1. Left branch:</b> MIN(9, 3) = <b>3</b> — the square route is capped by the opponent at 3.</p>
-<p><b>2. Right branch:</b> MIN(7, 6) = <b>6</b> — the building route is capped at 6.</p>
-<p><b>3. Root:</b> MAX(3, 6) = <b>6</b> — take the larger of the two branch values.</p>
+          working: `<p><b>1. Left MIN — the opponent's turn:</b> MIN(9, 3) = <b>3</b>. The opponent will not hand you the bigger number, so the square branch is worth 3 and the 9 is gone.</p>
+<p><b>2. Right MIN — the opponent's turn:</b> MIN(7, 6) = <b>6</b>. Same rule, so the building branch is worth 6 and the 7 is gone.</p>
+<p><b>3. Root MAX — your turn:</b> MAX(3, 6) = <b>6</b>. You compare the two branch values, not the four leaves, and take the larger.</p>
 <pre class="q-tree">          MAX = 6
         /         \\
    MIN = 3        MIN = 6
    /     \\        /     \\
    9     3       7     6
 square         building</pre>
-<p><b>Path taken:</b> root → around the teaching building → leaf 6. The square branch ends at 3, so it is refused.</p>
-<p><b>Why not 7 or 9:</b> those are raw leaves. At each MIN node the opponent moves away from them, so they never reach the root.</p>
-<p class="q-note">Answer: root value 6, route = around the teaching building.</p>`,
+<p class="q-note">Answer: root = 6, route = around the teaching building.</p>`,
         },
         {
           id: "pc29",
