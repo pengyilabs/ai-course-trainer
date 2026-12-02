@@ -307,44 +307,54 @@ window.SOURCES = {
     "refs": [
       {
         "m": 2,
-        "s": 3,
-        "code": "ucs"
+        "s": 4,
+        "code": "astar"
       }
     ]
   },
   "pc18": {
     "refs": [
       {
-        "m": 2,
-        "s": 3,
-        "code": "ucs"
+        "m": 3,
+        "s": 1,
+        "code": "minimax"
       }
     ]
   },
   "pc19": {
     "refs": [
       {
-        "m": 2,
-        "s": 3,
-        "code": "ucs"
+        "m": 5,
+        "s": 2,
+        "code": "bayes"
+      },
+      {
+        "m": 6,
+        "s": 1,
+        "code": "eu"
       }
     ]
   },
   "pc20": {
     "refs": [
       {
-        "m": 2,
+        "m": 7,
         "s": 3,
-        "code": "ucs"
+        "code": "logistic"
+      },
+      {
+        "m": 7,
+        "s": 2,
+        "code": "grad"
       }
     ]
   },
   "pc21": {
     "refs": [
       {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
+        "m": 1,
+        "s": 6,
+        "code": "greedy"
       }
     ]
   },
@@ -360,313 +370,38 @@ window.SOURCES = {
   "pc23": {
     "refs": [
       {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
+        "m": 6,
+        "s": 6,
+        "code": "qlearn"
       }
     ]
   },
   "pc24": {
     "refs": [
       {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc25": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc26": {
-    "refs": [
-      {
-        "m": 3,
-        "s": 1,
-        "code": "minimax"
-      }
-    ]
-  },
-  "pc27": {
-    "refs": [
-      {
-        "m": 3,
-        "s": 1,
-        "code": "minimax"
-      }
-    ]
-  },
-  "pc28": {
-    "refs": [
-      {
-        "m": 3,
-        "s": 1,
-        "code": "minimax"
-      }
-    ]
-  },
-  "pc29": {
-    "refs": [
-      {
-        "m": 5,
-        "s": 2,
-        "code": "bayes"
-      }
-    ]
-  },
-  "pc30": {
-    "refs": [
-      {
-        "m": 5,
-        "s": 2,
-        "code": "bayes"
-      }
-    ]
-  },
-  "pc31": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 1,
-        "code": "eu"
-      },
-      {
-        "m": 5,
-        "s": 2
-      }
-    ]
-  },
-  "pc32": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 1,
-        "code": "eu"
-      },
-      {
-        "m": 5,
-        "s": 2
-      }
-    ]
-  },
-  "pc33": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 1,
-        "code": "eu"
-      }
-    ]
-  },
-  "pc34": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 3,
-        "code": "logistic"
-      }
-    ]
-  },
-  "pc35": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 3,
-        "code": "logistic"
-      }
-    ]
-  },
-  "pc36": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 3,
-        "code": "logistic"
-      }
-    ]
-  },
-  "pc37": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 2,
-        "code": "grad"
-      }
-    ]
-  },
-  "pc38": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 2,
-        "code": "grad"
-      }
-    ]
-  },
-  "pc39": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 3,
-        "code": "logistic"
-      }
-    ]
-  },
-  "pc40": {
-    "refs": [
-      {
-        "m": 1,
-        "s": 6,
-        "code": "greedy"
-      }
-    ]
-  },
-  "pc41": {
-    "refs": [
-      {
-        "m": 1,
-        "s": 6,
-        "code": "greedy"
-      }
-    ]
-  },
-  "pc42": {
-    "refs": [
-      {
-        "m": 1,
-        "s": 6,
-        "code": "greedy"
-      }
-    ]
-  },
-  "pc43": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc44": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc45": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc46": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc47": {
-    "refs": [
-      {
-        "m": 2,
-        "s": 4,
-        "code": "astar"
-      }
-    ]
-  },
-  "pc48": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 6,
-        "code": "qlearn"
-      }
-    ]
-  },
-  "pc49": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 6,
-        "code": "qlearn"
-      }
-    ]
-  },
-  "pc50": {
-    "refs": [
-      {
         "m": 4,
         "s": 4,
         "code": "forward"
-      }
-    ]
-  },
-  "pc51": {
-    "refs": [
+      },
       {
         "m": 2,
         "s": 3,
         "code": "ucs"
       },
       {
-        "m": 2,
-        "s": 4
-      }
-    ]
-  },
-  "pc52": {
-    "refs": [
-      {
         "m": 3,
         "s": 1,
         "code": "minimax"
-      }
-    ]
-  },
-  "pc53": {
-    "refs": [
+      },
       {
         "m": 6,
         "s": 1,
         "code": "eu"
       },
       {
-        "m": 5,
-        "s": 2,
-        "code": "bayes"
-      }
-    ]
-  },
-  "pc54": {
-    "refs": [
-      {
         "m": 7,
         "s": 1
       },
-      {
-        "m": 7,
-        "s": 3
-      }
-    ]
-  },
-  "pc55": {
-    "refs": [
       {
         "m": 6,
         "s": 6,
@@ -674,90 +409,16 @@ window.SOURCES = {
       }
     ]
   },
-  "pc56": {
+  "pc25": {
     "refs": [
       {
-        "m": 5,
-        "s": 2
+        "m": 7,
+        "s": 1
       },
-      {
-        "m": 3,
-        "s": 4,
-        "code": "planning"
-      },
-      {
-        "m": 9,
-        "s": 3,
-        "code": "v6bayes"
-      }
-    ]
-  },
-  "pc57": {
-    "refs": [
       {
         "m": 7,
         "s": 3,
         "code": "logistic"
-      }
-    ]
-  },
-  "pc58": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 3
-      },
-      {
-        "m": 6,
-        "s": 1
-      }
-    ]
-  },
-  "pc59": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 1
-      }
-    ]
-  },
-  "pc60": {
-    "refs": [
-      {
-        "m": 6,
-        "s": 1,
-        "code": "eu"
-      }
-    ]
-  },
-  "pc61": {
-    "refs": [
-      {
-        "m": 7,
-        "s": 0,
-        "code": "loop"
-      },
-      {
-        "m": 7,
-        "s": 2,
-        "code": "grad"
-      }
-    ]
-  },
-  "pc62": {
-    "refs": [
-      {
-        "m": 3,
-        "s": 4,
-        "code": "planning"
-      },
-      {
-        "m": 8,
-        "s": 2
-      },
-      {
-        "m": 9,
-        "s": 0
       }
     ]
   }
