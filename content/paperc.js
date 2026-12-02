@@ -55,10 +55,13 @@ const BAYES_STEM = `
   <p>Given <b>P(rain) = 0.40</b>, <b>P(wet road | rain) = 0.75</b> and <b>P(wet road | no rain) = 0.25</b>. The robot observes a wet road.</p>`;
 
 const EU_STEM = BAYES_STEM + `
-  <ul class="q-routes">
-    <li><b>Outdoor</b> utility 3 in rain · 9 in no rain</li>
-    <li><b>Corridor</b> utility 7 in rain · 6 in no rain</li>
-  </ul>`;
+  <p>Each route has <b>two outcomes</b>, rain and no rain. The table gives the utility of a route <i>in that outcome</i> — two numbers per route, not one total:</p>
+  <table class="q-util">
+    <tr><th>Route</th><th>rain</th><th>no rain</th></tr>
+    <tr><td>Outdoor</td><td>3</td><td>9</td></tr>
+    <tr><td>Corridor</td><td>7</td><td>6</td></tr>
+  </table>
+  <p>Expected utility weighs each outcome by its probability: <b>EU(route) = Σ P(outcome | wet road) × U(route, outcome)</b>.</p>`;
 
 /* III.5 gives its constants once too. The six cards walk one chain, so each
    card repeats the setup and names the quantity it carries in from the one
@@ -597,11 +600,11 @@ window.PAPERC = {
           type: "numeric",
           tag: "3.4 EU · outdoor",
           context: EU_STEM,
-          prompt: `<b>Question 3.4 (b), step 1.</b> Using your posterior from (a), compute EU(outdoor). Give 3 decimals.`,
+          prompt: `<b>Question 3.4 (b), step 1.</b> Using your posterior from (a) and the <b>outdoor row</b> of the table, compute EU(outdoor). Give 3 decimals.`,
           answer: 5,
           tol: 0.01,
           unit: "EU",
-          explain: `2/3 and 1/3 are not new data in 3.4(b): they are the posterior from 3.4(a), carried over as the weights.`,
+          explain: `EU(outdoor) = P(rain | wet) × 3 + P(no rain | wet) × 9. The two probabilities are the posterior from 3.4(a): 0.30 / 0.45 and the remainder.`,
           working: `<ol class="q-steps">
   <li><span class="n">1</span><span class="c">P(wet) = 0.30 + 0.15 = 0.45</span><span class="w">0.75 × 0.40 and 0.25 × 0.60</span></li>
   <li><span class="n">2</span><span class="c">P(rain | wet) = 0.30 / 0.45 = 2/3</span><span class="w">rain weight</span></li>
@@ -617,16 +620,18 @@ window.PAPERC = {
           type: "numeric",
           tag: "3.4 EU · corridor",
           context: EU_STEM,
-          prompt: `<b>Question 3.4 (b), step 2.</b> Using the same posterior, compute EU(corridor). Give 3 decimals.`,
+          prompt: `<b>Question 3.4 (b), step 2.</b> Using the same posterior and the <b>corridor row</b> of the table, compute EU(corridor). Give 3 decimals.`,
           answer: 6.667,
           tol: 0.01,
           unit: "EU",
-          steps: [
-            "EU(corridor) = (2/3) × 7 + (1/3) × 6",
-            "= 14/3 + 2",
-            "= 20/3 ≈ 6.667",
-          ],
-          explain: `20/3 ≈ 6.667.`,
+          explain: `EU(corridor) = P(rain | wet) × 7 + P(no rain | wet) × 6, with the same 2/3 and 1/3.`,
+          working: `<ol class="q-steps">
+  <li><span class="n">1</span><span class="c">P(rain | wet) = 2/3</span><span class="w">from 3.4(a)</span></li>
+  <li><span class="n">2</span><span class="c">P(no rain | wet) = 1/3</span><span class="w">the remainder</span></li>
+  <li><span class="n">3</span><span class="c">2/3 × 7 = 14/3</span><span class="w">rain outcome, utility 7</span></li>
+  <li><span class="n">4</span><span class="c">1/3 × 6 = 2</span><span class="w">no-rain outcome, utility 6</span></li>
+  <li class="on"><span class="n">5</span><span class="c">EU = 20/3 ≈ 6.667</span><span class="w">the two outcomes added</span></li>
+</ol>`,
         },
         {
           id: "pc33",
