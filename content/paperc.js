@@ -439,7 +439,10 @@ window.PAPERC = {
           tol: 0.01,
           unit: "utility",
           steps: ["MIN(9, 3) = 3"],
-          explain: `MIN picks the smallest leaf: min(9, 3) = 3.`,
+          explain: `<p><b>1.</b> This branch ends in a MIN node — the opponent moves next and decides which leaf you end up with.</p>
+<p><b>2.</b> MIN always takes the smaller value, so between 9 and 3 it takes <b>3</b>.</p>
+<p><b>3.</b> The 9 is never reachable: the opponent would not hand it to you.</p>
+<p class="q-note">Left branch value: MIN(9, 3) = <b>3</b>.</p>`,
         },
         {
           id: "pc27",
@@ -452,7 +455,10 @@ window.PAPERC = {
           tol: 0.01,
           unit: "utility",
           steps: ["MIN(7, 6) = 6"],
-          explain: `min(7, 6) = 6.`,
+          explain: `<p><b>1.</b> This branch also ends in a MIN node, so the opponent chooses between 7 and 6.</p>
+<p><b>2.</b> MIN takes the smaller value: <b>6</b>.</p>
+<p><b>3.</b> The 7 is discarded for the same reason as the 9 above.</p>
+<p class="q-note">Right branch value: MIN(7, 6) = <b>6</b>.</p>`,
         },
         {
           id: "pc28",
@@ -468,6 +474,18 @@ window.PAPERC = {
             { text: "Root = 7, choose around the teaching building", correct: false, why: "7 is also a raw leaf, not the MIN value of that branch." },
           ],
           explain: `MAX(3, 6) = 6. The route with MIN value 6 is the building detour — state both the value and the route.`,
+          working: `<p><b>1. Left branch:</b> MIN(9, 3) = <b>3</b> — the square route is capped by the opponent at 3.</p>
+<p><b>2. Right branch:</b> MIN(7, 6) = <b>6</b> — the building route is capped at 6.</p>
+<p><b>3. Root:</b> MAX(3, 6) = <b>6</b> — take the larger of the two branch values.</p>
+<pre class="q-tree">          MAX = 6
+        /         \\
+   MIN = 3        MIN = 6
+   /     \\        /     \\
+   9     3       7     6
+square         building</pre>
+<p><b>Path taken:</b> root → around the teaching building → leaf 6. The square branch ends at 3, so it is refused.</p>
+<p><b>Why not 7 or 9:</b> those are raw leaves. At each MIN node the opponent moves away from them, so they never reach the root.</p>
+<p class="q-note">Answer: root value 6, route = around the teaching building.</p>`,
         },
         {
           id: "pc29",
