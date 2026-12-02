@@ -545,12 +545,15 @@ window.PAPERC = {
           answer: 5,
           tol: 0.01,
           unit: "EU",
-          steps: [
-            "EU(outdoor) = (2/3) × 3 + (1/3) × 9",
-            "= 2 + 3",
-            "= 5",
-          ],
-          explain: `Use the posterior 2/3 for rain and 1/3 for no rain. EU = 5.`,
+          explain: `2/3 and 1/3 are not new data in 3.4(b): they are the posterior from 3.4(a), carried over as the weights.`,
+          working: `<ol class="q-steps">
+  <li><span class="n">1</span><span class="c">P(wet) = 0.30 + 0.15 = 0.45</span><span class="w">0.75 × 0.40 and 0.25 × 0.60</span></li>
+  <li><span class="n">2</span><span class="c">P(rain | wet) = 0.30 / 0.45 = 2/3</span><span class="w">rain weight</span></li>
+  <li><span class="n">3</span><span class="c">P(no rain | wet) = 1 − 2/3 = 1/3</span><span class="w">no-rain weight</span></li>
+  <li><span class="n">4</span><span class="c">2/3 × 3 = 2</span><span class="w">rain outcome, utility 3</span></li>
+  <li><span class="n">5</span><span class="c">1/3 × 9 = 3</span><span class="w">no-rain outcome, utility 9</span></li>
+  <li class="on"><span class="n">6</span><span class="c">EU = 2 + 3 = 5</span><span class="w">the two outcomes added</span></li>
+</ol>`,
         },
         {
           id: "pc32",
