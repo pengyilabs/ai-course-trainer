@@ -5,6 +5,31 @@
    Section V is free text in the real paper; here each required point is
    turned into one choice so the paper can be marked automatically. */
 
+/* Paper C asks III.3 once, with the tree given in the stem, then splits it into
+   (a) the left MIN, (b) the right MIN and (c) the MAX root. Each part repeats
+   the stem here, otherwise a card looks like it is missing its figure. */
+const MINIMAX_TREE = `
+  <p>At the root MAX node the robot chooses <b>through the square</b> or <b>around the teaching building</b>. At each following MIN node the environment picks the unfavourable outcome. The leaf numbers are utilities for the robot; larger is better.</p>
+  <svg class="q-tree" viewBox="0 0 360 152" role="img" aria-label="Game tree: a MAX root over two MIN nodes, leaves 9 and 3 on the left and 7 and 6 on the right">
+    <line class="edge" x1="180" y1="36" x2="90" y2="74"/>
+    <line class="edge" x1="180" y1="36" x2="270" y2="74"/>
+    <line class="edge" x1="90" y1="92" x2="48" y2="126"/>
+    <line class="edge" x1="90" y1="92" x2="132" y2="126"/>
+    <line class="edge" x1="270" y1="92" x2="228" y2="126"/>
+    <line class="edge" x1="270" y1="92" x2="312" y2="126"/>
+    <circle class="node" cx="180" cy="20" r="17"/>
+    <circle class="node" cx="90" cy="74" r="17"/>
+    <circle class="node" cx="270" cy="74" r="17"/>
+    <text class="lbl" x="180" y="24" text-anchor="middle">MAX</text>
+    <text class="lbl" x="90" y="78" text-anchor="middle">MIN</text>
+    <text class="lbl" x="270" y="78" text-anchor="middle">MIN</text>
+    <text class="leaf" x="48" y="144" text-anchor="middle">9</text>
+    <text class="leaf" x="132" y="144" text-anchor="middle">3</text>
+    <text class="leaf" x="228" y="144" text-anchor="middle">7</text>
+    <text class="leaf" x="312" y="144" text-anchor="middle">6</text>
+  </svg>
+  <p class="q-tree-cap">Left MIN: through the square (leaves 9, 3) · right MIN: around the teaching building (leaves 7, 6)</p>`;
+
 window.PAPERC = {
   id: "paperc",
   title: "Paper C — the real final exam",
@@ -379,7 +404,8 @@ window.PAPERC = {
           id: "pc26",
           marks: 2,
           type: "numeric",
-          tag: "3.3 Minimax · MIN left",
+          tag: "3.3(a) · left MIN",
+          context: MINIMAX_TREE,
           prompt: `<b>Question 3.3 (a).</b> The “through the square” branch ends in a MIN node with leaves 9 and 3. Compute that MIN value.`,
           answer: 3,
           tol: 0.01,
@@ -391,7 +417,8 @@ window.PAPERC = {
           id: "pc27",
           marks: 2,
           type: "numeric",
-          tag: "3.3 Minimax · MIN right",
+          tag: "3.3(b) · right MIN",
+          context: MINIMAX_TREE,
           prompt: `<b>Question 3.3 (b).</b> The “around the teaching building” branch has MIN leaves 7 and 6. Compute that MIN value.`,
           answer: 6,
           tol: 0.01,
@@ -403,8 +430,9 @@ window.PAPERC = {
           id: "pc28",
           marks: 2,
           type: "mcq",
-          tag: "3.3 Minimax · root",
-          prompt: `<b>Question 3.3 (c).</b> Compute the MAX root value and choose the route.`,
+          tag: "3.3(c) · MAX root",
+          context: MINIMAX_TREE,
+          prompt: `<b>Question 3.3 (c).</b> Using the two MIN values from (a) and (b), compute the MAX root value and choose the route.`,
           options: [
             { text: "Root = 6, choose around the teaching building", correct: true, why: "Correct. MAX(3, 6) = 6, so the building detour is selected." },
             { text: "Root = 3, choose through the square", correct: false, why: "3 is the smaller child; MAX would not pick it while 6 is available." },
