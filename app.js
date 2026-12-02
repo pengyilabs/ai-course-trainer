@@ -725,19 +725,26 @@
     return p.display != null ? p.display : String(p.answer);
   }
 
+  /* The heading of a lettered part, exactly as the paper words it, with the
+     marks that part carries. */
+  function groupHeadHTML(p) {
+    return `<div class="qp-group">
+        <div class="qg-main">
+          <span class="qg-label">${p.group}</span>
+          ${p.groupText ? `<span class="qg-text">${p.groupText}</span>` : ""}
+        </div>
+        ${p.groupMarks ? `<span class="qg-marks">${markText(p.groupMarks)} marks</span>` : ""}
+      </div>
+      ${p.groupHTML ? `<div class="q-context">${p.groupHTML}</div>` : ""}`;
+  }
+
   /* One box per item the marking scheme awards. After a box is checked it says
      what the key expects, then the working, then why. */
   function partsHTML(q, opts) {
     let group = null;
     const rows = q.parts
       .map((p, i) => {
-        const head =
-          p.group && p.group !== group
-            ? `<div class="qp-group">
-                 <span class="qg-label">${p.group}</span>
-                 ${p.groupMarks ? `<span class="qg-marks">${markText(p.groupMarks)} marks</span>` : ""}
-               </div>`
-            : "";
+        const head = p.group && p.group !== group ? groupHeadHTML(p) : "";
         group = p.group || group;
         const st = partState(q, i);
         const letters = ["A", "B", "C", "D", "E"];
@@ -800,8 +807,7 @@
     let group = null;
     const rows = q.points
       .map((p, i) => {
-        const head =
-          p.group && p.group !== group ? `<div class="qp-group">${p.group}</div>` : "";
+        const head = p.group && p.group !== group ? groupHeadHTML(p) : "";
         group = p.group || group;
         const on = ticked.indexOf(i) > -1;
         return `${head}
@@ -876,6 +882,7 @@
           ${q.marks ? `<span class="q-marks">${markText(q.marks)} ${q.marks === 1 ? "mark" : "marks"}</span>` : ""}
         </div>
         ${q.title ? `<h3 class="q-title">${q.title}</h3>` : ""}
+        ${q.note ? `<p class="q-paper-note">${q.note}</p>` : ""}
         <p class="q-prompt">${q.prompt}</p>
         ${q.context ? `<div class="q-context">${q.context}</div>` : ""}
         ${body}
