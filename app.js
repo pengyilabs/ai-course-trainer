@@ -90,11 +90,14 @@
         const ref = src.refs[0];
         const sec = paper.sections.find((s) => s.questions.indexOf(q) > -1);
         const stepKey = "week" + ref.m + "." + ref.s;
+        const n = sec ? sec.questions.indexOf(q) + 1 : 0;
+        const sn = sec ? paper.sections.indexOf(sec) + 1 : 0;
         (STEP_PAPER[stepKey] = STEP_PAPER[stepKey] || []).push({
           paper: key,
           q,
-          n: flat.indexOf(q) + 1,
-          roman: sec ? sec.roman : "",
+          n: n,
+          sn: sn,
+          count: sec ? sec.questions.length : 0,
         });
       });
     });
@@ -700,14 +703,41 @@
     return `<div class="q-verdict wrong"><b>Not quite</b>${marks}${right}</div>`;
   }
 
-  /* One box per item the marking scheme awards. Each box shows its own mark
-     value, and its working appears as soon as that box is checked. */
+  /* Where a card sits in the paper, in the paper's own terms: Section 3,
+     Question 4 of 5. */
+  function paperPlace(page, q) {
+    const paper = PAPERS[page || state.page];
+    if (!paper) return null;
+    for (let i = 0; i < paper.sections.length; i++) {
+      const sec = paper.sections[i];
+      const at = sec.questions.indexOf(q);
+      if (at > -1) return { sec: sec, sn: i + 1, n: at + 1, count: sec.questions.length };
+    }
+    return null;
+  }
+
+  /* The value the key awards for one box, written the way the key writes it. */
+  function partExpected(p) {
+    if (p.type === "mcq") {
+      const right = (p.options || []).find((o) => o.correct);
+      return right ? right.text : "";
+    }
+    return p.display != null ? p.display : String(p.answer);
+  }
+
+  /* One box per item the marking scheme awards. After a box is checked it says
+     what the key expects, then the working, then why. */
   function partsHTML(q, opts) {
     let group = null;
     const rows = q.parts
       .map((p, i) => {
         const head =
-          p.group && p.group !== group ? `<div class="qp-group">${p.group}</div>` : "";
+          p.group && p.group !== group
+            ? `<div class="qp-group">
+                 <span class="qg-label">${p.group}</span>
+                 ${p.groupMarks ? `<span class="qg-marks">${markText(p.groupMarks)} marks</span>` : ""}
+               </div>`
+            : "";
         group = p.group || group;
         const st = partState(q, i);
         const letters = ["A", "B", "C", "D", "E"];
@@ -735,10 +765,14 @@
               <button class="btn" data-partcheck="${q.id}" data-parti="${i}">${st ? "Check again" : "Check"}</button>
             </div>`;
         }
-        const reason = st
-          ? `<div class="qp-why">
-               ${p.steps ? `<span class="qp-calc">${p.steps.join(" ")}</span>` : ""}
-               ${p.why ? `<span class="qp-say">${p.why}</span>` : ""}
+        const answer = st
+          ? `<div class="qp-answer">
+               <div class="qa-row">
+                 <span class="qa-k">Expected answer</span>
+                 <span class="qa-v">${partExpected(p)}</span>
+               </div>
+               ${p.steps ? `<div class="qa-row"><span class="qa-k">Working</span><span class="qp-calc">${p.steps.join(" ")}</span></div>` : ""}
+               ${p.why ? `<div class="qa-row"><span class="qa-k">Why</span><span class="qp-say">${p.why}</span></div>` : ""}
                ${p.working ? `<div class="qp-fig">${p.working}</div>` : ""}
              </div>`
           : "";
@@ -750,7 +784,7 @@
             </div>
             ${p.prompt ? `<p class="qp-prompt">${p.prompt}</p>` : ""}
             ${body}
-            ${reason}
+            ${answer}
           </div>`;
       })
       .join("");
@@ -832,14 +866,18 @@
       }
     }
 
+    const place = q.place || paperPlace(state.page, q);
+    const head = q.head || (place ? `Question ${place.n} of ${place.count}` : tag);
+
     return `
       <article class="q ${isAnswered(q) ? "answered" : ""}" data-qid="${q.id}">
         <div class="q-head">
-          <span class="q-tag">${opts && opts.label ? opts.label + " · " : ""}${tag}</span>
+          <span class="q-tag">${opts && opts.label ? opts.label + " · " : ""}${head}</span>
+          ${q.marks ? `<span class="q-marks">${markText(q.marks)} ${q.marks === 1 ? "mark" : "marks"}</span>` : ""}
         </div>
-        ${q.num ? `<div class="part-label">Question ${q.num}</div>` : ""}
-        ${q.context ? `<div class="q-context">${q.context}</div>` : ""}
+        ${q.title ? `<h3 class="q-title">${q.title}</h3>` : ""}
         <p class="q-prompt">${q.prompt}</p>
+        ${q.context ? `<div class="q-context">${q.context}</div>` : ""}
         ${body}
         ${opts && opts.verdict ? verdictHTML(q, ans, opts) : ""}
         ${reasonHTML(q, ans)}
@@ -1108,7 +1146,7 @@
     const who = r.paper === "paperc" ? "Paper C" : "Sample paper";
     const copy = Object.assign({}, r.q, {
       id: r.q.id + ".step",
-      tag: `${who} · Q${r.n}${r.q.tag ? " · " + r.q.tag : ""}`,
+      head: `${who} · Section ${r.sn} · Question ${r.n}`,
     });
     STEP_COPIES[copy.id] = copy;
     return questionHTML(copy);
@@ -1310,26 +1348,20 @@
     return Math.max(0, Math.min(state.examIdx[page], qs.length));
   }
 
-  function sectionOf(page, q) {
-    return (
-      PAPERS[page].sections.find((s) => s.questions.indexOf(q) > -1) || { roman: "", title: "" }
-    );
-  }
-
   function examSummaryHTML(page) {
     const ex = PAPERS[page];
     const qs = allQuestions(page);
-    const rows = ex.sections.map((sec) => {
+    const rows = ex.sections.map((sec, si) => {
       const total = sec.questions.length;
       const right = sec.questions.filter((q) => isAnswered(q) && getAnswer(q).ok).length;
-      return { roman: sec.roman, title: sec.title, right, total };
+      return { sn: si + 1, title: sec.title, right, total };
     });
     const right = rows.reduce((a, r) => a + r.right, 0);
     const total = rows.reduce((a, r) => a + r.total, 0);
     const answered = qs.filter(isAnswered).length;
     const pct = total ? Math.round((right / total) * 100) : 0;
     const missed = qs
-      .map((q, i) => ({ q, i }))
+      .map((q, i) => ({ q, i, place: paperPlace(page, q) }))
       .filter((x) => !isAnswered(x.q) || !getAnswer(x.q).ok)
       .slice(0, 12);
 
@@ -1344,7 +1376,7 @@
             ${rows
               .map(
                 (r) => `<tr>
-                  <td>Section ${r.roman} · ${r.title}</td>
+                  <td>Section ${r.sn} · ${r.title}</td>
                   <td class="num">${r.right} / ${r.total}</td>
                 </tr>`
               )
@@ -1360,9 +1392,11 @@
                      .map(
                        (x) => `<li>
                          <button data-exam-goto="${x.i}">
-                           <span class="em-num">${x.i + 1}</span>
-                           <span class="em-prompt">${esc(
-                             String(x.q.prompt || "").replace(/<[^>]+>/g, "").slice(0, 120)
+                           <span class="em-num">${x.place ? x.place.n : x.i + 1}</span>
+                           <span class="em-prompt">${
+                             x.place ? `<b>Section ${x.place.sn}</b> · ` : ""
+                           }${esc(
+                             String(x.q.title || x.q.prompt || "").replace(/<[^>]+>/g, "").slice(0, 110)
                            )}</span>
                            <span class="em-state">${isAnswered(x.q) ? "wrong" : "blank"}</span>
                          </button>
@@ -1400,13 +1434,14 @@
     const idx = examIndex(page);
     if (idx >= qs.length) return examSummaryHTML(page);
     const q = qs[idx];
-    const sec = sectionOf(page, q);
+    const place = paperPlace(page, q);
     return `
-      <div class="exam-crumb">Section ${sec.roman} · ${esc(sec.title)}</div>
+      <div class="exam-crumb">Section ${place.sn} · ${esc(place.sec.title)}</div>
       ${questionHTML(q, answerOpts(page))}`;
   }
 
   function examNavHTML(page) {
+    const place = paperPlace(page, allQuestions(page)[examIndex(page)]);
     return `
       <div class="exam-nav" id="examNav">
         <span class="en-left">
@@ -1414,7 +1449,9 @@
           <button class="en-btn" data-exam-move="-1" aria-label="Previous question">‹ Prev</button>
         </span>
         <span class="en-mid">
-          <span class="en-count" id="examCount">1 / ${allQuestions(page).length}</span>
+          <span class="en-count" id="examCount">${
+            place ? `Section ${place.sn} · Question ${place.n} of ${place.count}` : "Summary"
+          }</span>
           <span class="en-timer" id="examTimer">--:--</span>
         </span>
         <span class="en-right">
@@ -1423,24 +1460,24 @@
       </div>`;
   }
 
-  /* The whole paper as a grid: one cell per question, grouped by section, with
-     the answered ones filled and the current one outlined. */
+  /* The whole paper as a grid: one cell per question, numbered inside its own
+     section the way the paper numbers it, grouped by section. */
   function examMapHTML(page) {
     const paper = PAPERS[page];
     const flat = allQuestions(page);
     const here = examIndex(page);
     const secs = paper.sections
-      .map((sec) => {
+      .map((sec, si) => {
         const cells = sec.questions
-          .map((q) => {
+          .map((q, qi) => {
             const i = flat.indexOf(q);
             const cls = [isAnswered(q) ? "answered" : "", i === here ? "current" : ""].join(" ").trim();
-            return `<button class="em-cell ${cls}" data-exam-goto="${i}" title="Question ${i + 1}">${i + 1}</button>`;
+            return `<button class="em-cell ${cls}" data-exam-goto="${i}" title="Section ${si + 1} · Question ${qi + 1}">${qi + 1}</button>`;
           })
           .join("");
         return `
           <div class="em-section">
-            <div class="em-sec-label">Section ${sec.roman} · ${esc(sec.title)}</div>
+            <div class="em-sec-label">Section ${si + 1} · ${esc(sec.title)}</div>
             <div class="em-grid">${cells}</div>
           </div>`;
       })
@@ -1448,7 +1485,7 @@
     return `
       <div class="exam-map" id="examMap" hidden>
         <div class="em-head">
-          <span><b>${flat.length}</b> questions · question ${here + 1}</span>
+          <span><b>${flat.length}</b> questions · 5 sections</span>
           <span class="em-legend"><i class="em-dot done"></i>answered<i class="em-dot"></i>open</span>
           <button class="em-close" data-exam-map aria-label="Close the map">✕</button>
         </div>
@@ -1499,7 +1536,12 @@
     const qs = allQuestions(page);
     const idx = examIndex(page);
     const count = $("#examCount");
-    if (count) count.textContent = idx >= qs.length ? "Summary" : `${idx + 1} / ${qs.length}`;
+    if (count) {
+      const place = idx < qs.length ? paperPlace(page, qs[idx]) : null;
+      count.textContent = place
+        ? `Section ${place.sn} · Question ${place.n} of ${place.count}`
+        : "Summary";
+    }
     const prev = nav.querySelector('[data-exam-move="-1"]');
     if (prev) prev.disabled = idx <= 0;
     const next = nav.querySelector('[data-exam-move="1"]');

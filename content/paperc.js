@@ -108,17 +108,16 @@ window.PAPERC = {
   durationMin: 120,
   total: 100,
   intro:
-    "This is the actual Paper C you will sit. There is one card per question — 25 in all, in the paper's order and with the paper's marks. A question worth several marks is still one card: each item the marking scheme awards gets its own box, and the boxes add up to the marks printed on the paper. Section V is written prose in the real exam, so there each marking point is a row you tick after you have written your answer.",
+    "The paper has five sections and 25 questions. Section 1 is multiple choice (10 × 2), Section 2 true or false (5 × 2), Section 3 calculations (5 questions, 35 marks), Section 4 Python code reading (3 × 5) and Section 5 integrated understanding (2 × 10). Each card is one question from the paper, numbered inside its own section — for example Section 3, Question 4 is Bayes' Rule and Expected Utility, with parts (a) and (b). Inside a card, every part has its own box: check a box and it shows the expected answer, the working and why.",
   chips: ["120 minutes", "5 sections", "25 questions", "100 marks"],
   sections: [
     {
       roman: "I",
-      title: "Multiple choice",
+      title: "Multiple-Choice Questions",
       blurb: "Ten questions, 2 marks each. Select ONE best answer, exactly as on the paper.",
       questions: [
         {
           id: "pc1",
-          num: "I.1",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -133,7 +132,6 @@ window.PAPERC = {
         },
         {
           id: "pc2",
-          num: "I.2",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -148,7 +146,6 @@ window.PAPERC = {
         },
         {
           id: "pc3",
-          num: "I.3",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -163,7 +160,6 @@ window.PAPERC = {
         },
         {
           id: "pc4",
-          num: "I.4",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -178,7 +174,6 @@ window.PAPERC = {
         },
         {
           id: "pc5",
-          num: "I.5",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -193,7 +188,6 @@ window.PAPERC = {
         },
         {
           id: "pc6",
-          num: "I.6",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -208,7 +202,6 @@ window.PAPERC = {
         },
         {
           id: "pc7",
-          num: "I.7",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -223,7 +216,6 @@ window.PAPERC = {
         },
         {
           id: "pc8",
-          num: "I.8",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -238,7 +230,6 @@ window.PAPERC = {
         },
         {
           id: "pc9",
-          num: "I.9",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -253,7 +244,6 @@ window.PAPERC = {
         },
         {
           id: "pc10",
-          num: "I.10",
           marks: 2,
           type: "mcq",
           tag: "Section I · MCQ",
@@ -271,12 +261,11 @@ window.PAPERC = {
 
     {
       roman: "II",
-      title: "True or false",
+      title: "True or False",
       blurb: "Five statements, 2 marks each, exactly as on the paper. Decide, then read why.",
       questions: [
         {
           id: "pc11",
-          num: "II.1",
           marks: 2,
           type: "tf",
           reason: true,
@@ -291,7 +280,6 @@ window.PAPERC = {
         },
         {
           id: "pc12",
-          num: "II.2",
           marks: 2,
           type: "tf",
           reason: true,
@@ -306,7 +294,6 @@ window.PAPERC = {
         },
         {
           id: "pc13",
-          num: "II.3",
           marks: 2,
           type: "tf",
           reason: true,
@@ -321,7 +308,6 @@ window.PAPERC = {
         },
         {
           id: "pc14",
-          num: "II.4",
           marks: 2,
           type: "tf",
           reason: true,
@@ -336,7 +322,6 @@ window.PAPERC = {
         },
         {
           id: "pc15",
-          num: "II.5",
           marks: 2,
           type: "tf",
           reason: true,
@@ -354,13 +339,13 @@ window.PAPERC = {
 
     {
       roman: "III",
-      title: "Calculations and algorithmic procedures",
+      title: "Calculations and Algorithmic Procedures",
       blurb:
         "Five questions, 35 marks. Each card is one paper question; one box per item the answer key awards, and the boxes add up to the question's marks.",
       questions: [
         {
           id: "pc16",
-          num: "3.1",
+          title: "UCS Route Evaluation",
           marks: 7,
           tag: "3.1 · UCS route evaluation",
           prompt: `Assume these are the only feasible complete candidate routes from S to G and all edge costs are nonnegative: <b>P1</b>: S–A–D–G with consecutive edge costs 4, 1, 3; <b>P2</b>: S–B–E–G with costs 2, 5, 2; <b>P3</b>: S–C–F–G with costs 3, 2, 2. Calculate each total cost and select the route with the lowest cost, as sought by UCS. Explain.`,
@@ -423,7 +408,7 @@ window.PAPERC = {
         },
         {
           id: "pc17",
-          num: "3.2",
+          title: "A* Node Evaluation",
           marks: 6,
           tag: "3.2 · A* node evaluation",
           prompt: `The A* frontier contains exactly these nodes: A (g = 2, h = 7), B (g = 5, h = 2), and C (g = 4, h = 4). Assume g is the accumulated path cost, h is the estimated cost to the goal, and A* prioritizes the smallest f = g + h. Compute each f, identify the first node to expand, and explain what g and h mean.`,
@@ -486,7 +471,7 @@ window.PAPERC = {
         },
         {
           id: "pc18",
-          num: "3.3",
+          title: "Minimax Decision",
           marks: 6,
           tag: "3.3 · Minimax decision",
           prompt: `At the root MAX node, the robot chooses “through the square” or “around the teaching building.” At each following MIN node, an unfavorable environment outcome is selected. The leaf numbers are utilities for the robot (larger is better). Square leaves: 9 and 3; building-detour leaves: 7 and 6. Compute the two MIN values and the MAX root value; identify the chosen route.`,
@@ -529,14 +514,15 @@ window.PAPERC = {
         },
         {
           id: "pc19",
-          num: "3.4",
+          title: "Bayes' Rule and Expected Utility",
           marks: 8,
           tag: "3.4 · Bayes' rule and expected utility",
           prompt: `Given <b>P(rain) = 0.40</b>, <b>P(wet road | rain) = 0.75</b>, and <b>P(wet road | no rain) = 0.25</b>, the robot observes a wet road.`,
           context: EU_TABLE,
           parts: [
             {
-              group: "(a) Find P(rain | wet road). · 4 marks",
+              group: "(a) Find P(rain | wet road).",
+              groupMarks: 4,
               label: "P(wet road)",
               type: "numeric",
               marks: 2,
@@ -550,12 +536,14 @@ window.PAPERC = {
               type: "numeric",
               marks: 2,
               answer: 0.667,
+              display: "2/3 ≈ 0.667",
               tol: 0.005,
               steps: ["P(rain | wet) = 0.30 / 0.45", "= 2/3 ≈ 0.667"],
               why: "Bayes' rule: the numerator is the rainy-and-wet branch only — 0.75 × 0.40 = 0.30.",
             },
             {
-              group: "(b) Both expected utilities and the better route. · 4 marks",
+              group: "(b) Both expected utilities and the better route.",
+              groupMarks: 4,
               label: "EU(outdoor)",
               type: "numeric",
               marks: 1.5,
@@ -570,6 +558,7 @@ window.PAPERC = {
               type: "numeric",
               marks: 1.5,
               answer: 6.667,
+              display: "20/3 ≈ 6.667",
               tol: 0.01,
               unit: "EU",
               steps: ["EU = (2/3) × 7 + (1/3) × 6", "= 14/3 + 2 = 20/3 ≈ 6.667"],
@@ -591,7 +580,7 @@ window.PAPERC = {
         },
         {
           id: "pc20",
-          num: "3.5",
+          title: "Logistic Classification: Parameter Update",
           marks: 8,
           tag: "3.5 · Logistic parameter update",
           prompt: `For ONE training example, logistic regression uses z = wx + b, p = sigmoid(z), and binary cross-entropy loss, where p denotes the probability of class 1. Initially <b>w = 0.3</b>, <b>b = 0</b>, <b>η = 0.1</b>; the example is <b>x = 2</b>, <b>y = 1</b>. Use <b>p = sigmoid(0.6) ≈ 0.646</b>. For one gradient-descent step, compute dz = p − y, dw = dz × x, db = dz, w_new = w − ηdw, and b_new = b − ηdb. Does p for the same input x = 2 increase or decrease?`,
@@ -660,12 +649,12 @@ window.PAPERC = {
 
     {
       roman: "IV",
-      title: "Python code reading",
+      title: "Python Code Reading",
       blurb: "Three questions, 5 marks each. Work out the output first, then check.",
       questions: [
         {
           id: "pc21",
-          num: "4.1",
+          title: "Rule Priority",
           marks: 5,
           tag: "4.1 · Rule priority",
           prompt: `Read the code, provide both print outputs, and explain why the second output differs.`,
@@ -711,7 +700,7 @@ window.PAPERC = {
         },
         {
           id: "pc22",
-          num: "4.2",
+          title: "A* Candidate Ranking",
           marks: 5,
           tag: "4.2 · A* candidate ranking",
           prompt: `Compute the dictionary printed as <code>scores</code>, then the string printed as <code>best</code>. Explain why the chosen node has the highest priority.`,
@@ -772,7 +761,7 @@ window.PAPERC = {
         },
         {
           id: "pc23",
-          num: "4.3",
+          title: "One Q-Learning Update",
           marks: 5,
           tag: "4.3 · One Q-learning update",
           prompt: `Give <code>target</code> and the updated <code>Q</code> value.`,
@@ -803,13 +792,13 @@ window.PAPERC = {
 
     {
       roman: "V",
-      title: "Integrated understanding",
+      title: "Integrated Understanding",
       blurb:
         "Two written questions, 10 marks each. Write your answer first, then tick each point the marking scheme looks for and compare with the key.",
       questions: [
         {
           id: "pc24",
-          num: "5.1",
+          title: "Different Methods in the Same Delivery Problem",
           marks: 10,
           type: "checklist",
           tag: "5.1 · Different methods, one problem",
@@ -861,14 +850,15 @@ window.PAPERC = {
         },
         {
           id: "pc25",
-          num: "5.2",
+          title: "How Machine Learning Supports Route Decisions",
           marks: 10,
           type: "checklist",
           tag: "5.2 · Machine learning for route decisions",
           prompt: `Historical records include route distance, weather, congestion level, actual delivery time, and whether a route was safe.`,
           points: [
             {
-              group: "(a) Predicting “safe or unsafe” and screening routes · 4 marks",
+              group: "(a) Predicting “safe or unsafe” and screening routes",
+              groupMarks: 4,
               label: "Task type",
               marks: 1,
               text: "Binary classification — two labels, safe or unsafe.",
@@ -887,7 +877,8 @@ window.PAPERC = {
               key: "Use a threshold or safety score to screen candidate routes (2).",
             },
             {
-              group: "(b) Predicting delivery time · 3 marks",
+              group: "(b) Predicting delivery time",
+              groupMarks: 3,
               label: "Task type",
               marks: 1,
               text: "Regression — the target is a continuous number of minutes.",
@@ -906,7 +897,8 @@ window.PAPERC = {
               key: "Favor the smaller predicted time among candidates that satisfy safety constraints (1).",
             },
             {
-              group: "(c) The training pipeline and its limit · 3 marks",
+              group: "(c) The training pipeline and its limit",
+              groupMarks: 3,
               label: "The loop",
               marks: 1.5,
               text: "Forward prediction → loss calculation → gradient calculation → parameter update.",
