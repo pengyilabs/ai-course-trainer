@@ -78,6 +78,7 @@
      with its paper badge. The copy gets its own id: answering it in the lesson
      does not fill in the paper. */
   const STEP_PAPER = {};
+  const STEP_COPIES = {};
   (function buildStepPaper() {
     ["paperc", "exam"].forEach((key) => {
       const paper = PAPERS[key];
@@ -939,10 +940,18 @@
               id: r.q.id + ".step",
               tag: `${who} · Q${r.n}`,
             });
+            STEP_COPIES[copy.id] = copy;
             return questionHTML(copy);
           })
           .join("")}
       </div>`;
+  }
+
+  /* A card in a lesson can be the step's own check or a copy of a paper
+     question, so look in the copies first, then the current page's questions. */
+  function findQuestion(id) {
+    if (STEP_COPIES[id]) return STEP_COPIES[id];
+    return allQuestions(state.page).find((x) => x.id === id);
   }
 
   function sectionHTML(sec, deckIdx, page) {
@@ -1910,7 +1919,7 @@
     const opt = e.target.closest(".opt");
     if (opt && !opt.disabled) {
       const qid = opt.dataset.qid;
-      const q = allQuestions(state.page).find((x) => x.id === qid);
+      const q = findQuestion(qid);
       const i = Number(opt.dataset.i);
       if (!q) return;
       const ok = !!choicesFor(q)[i].correct;
@@ -1925,7 +1934,7 @@
     const check = e.target.closest("[data-check]");
     if (check) {
       const qid = check.dataset.check;
-      const q = allQuestions(state.page).find((x) => x.id === qid);
+      const q = findQuestion(qid);
       const input = document.querySelector(`[data-num="${qid}"]`);
       if (!q || !input) return;
       const val = parseFloat(String(input.value).replace(",", ".").replace("−", "-"));
