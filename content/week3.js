@@ -243,6 +243,12 @@ class GameState:
         "Apply alpha–beta pruning by tracking α and β, cutting a branch when α ≥ β, and showing that the answer matches full Minimax.",
       exam:
         "Paper C II.3 — true or false: alpha–beta skips branches that cannot affect the Minimax decision",
+      videos: [
+        {
+          url: "https://youtu.be/zp3VMe0Jpf8",
+          label: "Video explainer · Minimax with alpha–beta pruning (John Levine)",
+        },
+      ],
       slides: [
         { n: 13, cap: "Why do we need alpha-beta pruning?" },
         { n: 14, cap: "What do α and β mean?" },
