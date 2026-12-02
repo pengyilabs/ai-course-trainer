@@ -646,6 +646,12 @@ def route_decision_demo():
       title: "Q-learning: one update at a time",
       goal: "Learn Q(s,a) from interaction with the target-minus-estimate update when the model is unknown.",
       exam: "Paper C · IV.3 — one Q update (5 marks) · II.5 — a Q-value is long-term",
+      videos: [
+        {
+          url: "https://www.youtube.com/watch?v=Mgsgj-Wcmvo",
+          label: "Video explainer · Q-learning",
+        },
+      ],
       slides: [
         { n: 20, cap: "Stochastic transitions" },
         { n: 21, cap: "Model unknown → RL" },
