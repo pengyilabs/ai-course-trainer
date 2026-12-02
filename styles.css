@@ -2497,6 +2497,13 @@ html[data-prose="off"] .prose { display: none; }
 .q-routes li { margin: 2px 0; }
 .q-routes b { color: var(--ink); font-family: var(--mono); font-size: 12.5px; }
 
+/* route utilities in a paper stem: one row per route, one column per outcome */
+.q-util { width: 100%; max-width: 340px; margin: 6px 0 10px; border-collapse: collapse; }
+.q-util th, .q-util td { padding: 5px 8px; border: 1px solid var(--line-soft); text-align: center; }
+.q-util th { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.q-util th:first-child, .q-util td:first-child { text-align: left; }
+.q-util td { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+
 /* worked steps inside an answer explanation */
 .q-tree {
   margin: 10px 0 12px;
