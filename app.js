@@ -1233,7 +1233,10 @@
   function examNavHTML(page) {
     return `
       <div class="exam-nav" id="examNav">
-        <button class="en-btn" data-exam-move="-1" aria-label="Previous question">‹ Prev</button>
+        <span class="en-left">
+          <button class="en-btn en-map" data-exam-map aria-expanded="false">Map</button>
+          <button class="en-btn" data-exam-move="-1" aria-label="Previous question">‹ Prev</button>
+        </span>
         <span class="en-mid">
           <span class="en-count" id="examCount">1 / ${allQuestions(page).length}</span>
           <span class="en-timer" id="examTimer">--:--</span>
@@ -1244,11 +1247,45 @@
       </div>`;
   }
 
+  /* The whole paper as a grid: one cell per question, grouped by section, with
+     the answered ones filled and the current one outlined. */
+  function examMapHTML(page) {
+    const paper = PAPERS[page];
+    const flat = allQuestions(page);
+    const here = examIndex(page);
+    const secs = paper.sections
+      .map((sec) => {
+        const cells = sec.questions
+          .map((q) => {
+            const i = flat.indexOf(q);
+            const cls = [isAnswered(q) ? "answered" : "", i === here ? "current" : ""].join(" ").trim();
+            return `<button class="em-cell ${cls}" data-exam-goto="${i}" title="Question ${i + 1}">${i + 1}</button>`;
+          })
+          .join("");
+        return `
+          <div class="em-section">
+            <div class="em-sec-label">Section ${sec.roman} · ${esc(sec.title)}</div>
+            <div class="em-grid">${cells}</div>
+          </div>`;
+      })
+      .join("");
+    return `
+      <div class="exam-map" id="examMap" hidden>
+        <div class="em-head">
+          <span><b>${flat.length}</b> questions · question ${here + 1}</span>
+          <span class="em-legend"><i class="em-dot done"></i>answered<i class="em-dot"></i>open</span>
+          <button class="em-close" data-exam-map aria-label="Close the map">✕</button>
+        </div>
+        <div class="em-body">${secs}</div>
+      </div>`;
+  }
+
   function examPageHTML(page) {
     return `
       <div class="view-inner exam-view">
         <div id="examCard">${examQuestionHTML(page)}</div>
       </div>
+      ${examMapHTML(page)}
       ${examNavHTML(page)}`;
   }
 
@@ -1922,10 +1959,32 @@
       return;
     }
 
+    const mapBtn = e.target.closest("[data-exam-map]");
+    if (mapBtn && PAPERS[state.page]) {
+      const old = $("#examMap");
+      if (!old) return;
+      const wasOpen = !old.hidden;
+      old.outerHTML = examMapHTML(state.page);
+      const fresh = $("#examMap");
+      fresh.hidden = wasOpen;
+      document
+        .querySelectorAll("[data-exam-map][aria-expanded]")
+        .forEach((b) => b.setAttribute("aria-expanded", String(!wasOpen)));
+      if (!wasOpen) fresh.querySelector(".em-body").scrollTop = 0;
+      return;
+    }
+
     const examGoto = e.target.closest("[data-exam-goto]");
     if (examGoto && PAPERS[state.page]) {
       state.examIdx[state.page] = Number(examGoto.dataset.examGoto);
       paintExam(state.page);
+      const map = $("#examMap");
+      if (map) {
+        map.hidden = true;
+        document
+          .querySelectorAll("[data-exam-map][aria-expanded]")
+          .forEach((b) => b.setAttribute("aria-expanded", "false"));
+      }
       return;
     }
 
