@@ -532,6 +532,7 @@
       <div class="q-reason">
         <div class="reason-label">${label}</div>
         <p>${why}</p>
+        ${q.working ? `<div class="q-working">${q.working}</div>` : ""}
         ${model ? `<p class="model"><b>Model reason:</b> ${model}</p>` : ""}
         ${workingHTML(q)}
         ${sourceHTML(q)}

@@ -2496,3 +2496,20 @@ html[data-prose="off"] .prose { display: none; }
 .q-routes { margin: 4px 0 8px; padding-left: 18px; font-size: 13.5px; color: var(--ink-soft); }
 .q-routes li { margin: 2px 0; }
 .q-routes b { color: var(--ink); font-family: var(--mono); font-size: 12.5px; }
+
+/* worked steps inside an answer explanation */
+.q-tree {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.q-note { font-weight: 600; color: var(--ink); }
+.q-working { margin: 4px 0 10px; }
+.q-working p { margin: 0 0 6px; }
