@@ -583,7 +583,6 @@ window.PAPERC = {
         {
           id: "pc20",
           title: "Logistic Regression: Parameter Update",
-          note: "The paper heads this question “Logistic Classification: Parameter Update”. It is the same method: logistic regression, z = wx + b with p = sigmoid(z), exactly as the body and the answer key use it.",
           marks: 8,
           tag: "3.5 · Logistic parameter update",
           prompt: `For ONE training example, logistic regression uses z = wx + b, p = sigmoid(z), and binary cross-entropy loss, where p denotes the probability of class 1. Initially <b>w = 0.3</b>, <b>b = 0</b>, <b>η = 0.1</b>; the example is <b>x = 2</b>, <b>y = 1</b>. Use <b>p = sigmoid(0.6) ≈ 0.646</b>. For one gradient-descent step, compute dz = p − y, dw = dz × x, db = dz, w_new = w − ηdw, and b_new = b − ηdb. Does p for the same input x = 2 increase or decrease?`,
