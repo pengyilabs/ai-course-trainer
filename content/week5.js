@@ -358,6 +358,12 @@ def simple_bayes_demo():
       num: "04",
       title: "Bayesian networks: a graph plus local tables",
       goal: "Read a Bayesian network — nodes, arrows, CPT rows — and replace the joint table with a product of local factors.",
+      videos: [
+        {
+          url: "https://www.youtube.com/watch?v=97KBdmSQEJ0",
+          label: "Video explainer · Bayesian networks",
+        },
+      ],
       slides: [
         { n: 13, cap: "Bayesian networks: organize probability with a graph" },
         { n: 14, cap: "How to read a CPT" },
