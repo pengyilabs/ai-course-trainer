@@ -30,6 +30,24 @@ const MINIMAX_TREE = `
   </svg>
   <p class="q-tree-cap">Left MIN: through the square (leaves 9, 3) · right MIN: around the teaching building (leaves 7, 6)</p>`;
 
+/* III.1 and III.2 also give their data once, in the stem, then ask for the
+   totals, the winner and the reason. Each part repeats the data it needs. */
+const UCS_STEM = `
+  <p>These are the only feasible complete candidate routes from S to G, and all edge costs are non-negative:</p>
+  <ul class="q-routes">
+    <li><b>P1</b> S–A–D–G · edge costs 4, 1, 3</li>
+    <li><b>P2</b> S–B–E–G · edge costs 2, 5, 2</li>
+    <li><b>P3</b> S–C–F–G · edge costs 3, 2, 2</li>
+  </ul>`;
+
+const ASTAR_STEM = `
+  <p>The A* frontier contains exactly these three nodes, where g is the accumulated path cost and h the estimated cost to the goal:</p>
+  <ul class="q-routes">
+    <li><b>A</b> g = 2, h = 7</li>
+    <li><b>B</b> g = 5, h = 2</li>
+    <li><b>C</b> g = 4, h = 4</li>
+  </ul>`;
+
 window.PAPERC = {
   id: "paperc",
   title: "Paper C — the real final exam",
@@ -277,6 +295,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.1 UCS · P1",
+          context: UCS_STEM,
           prompt: `<b>Question 3.1 (a).</b> Candidate route P1 is S–A–D–G with consecutive edge costs 4, 1, 3. Calculate its total cost.`,
           answer: 8,
           tol: 0.01,
@@ -289,6 +308,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.1 UCS · P2",
+          context: UCS_STEM,
           prompt: `<b>Question 3.1 (b).</b> Candidate route P2 is S–B–E–G with costs 2, 5, 2. Calculate its total cost.`,
           answer: 9,
           tol: 0.01,
@@ -301,6 +321,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.1 UCS · P3",
+          context: UCS_STEM,
           prompt: `<b>Question 3.1 (c).</b> Candidate route P3 is S–C–F–G with costs 3, 2, 2. Calculate its total cost.`,
           answer: 7,
           tol: 0.01,
@@ -313,6 +334,7 @@ window.PAPERC = {
           marks: 2,
           type: "mcq",
           tag: "3.1 UCS · choice",
+          context: UCS_STEM,
           prompt: `<b>Question 3.1 (d).</b> Select the route with the lowest cost, as UCS would.`,
           options: [
             { text: "P1, cost 8", correct: false, why: "P1 costs 8, which is not the smallest of 8, 9 and 7." },
@@ -327,6 +349,7 @@ window.PAPERC = {
           marks: 2,
           type: "mcq",
           tag: "3.1 UCS · justification",
+          context: UCS_STEM,
           prompt: `<b>Question 3.1 (e).</b> Why does UCS choose that route?`,
           options: [
             { text: "Because it has the fewest edges", correct: false, why: "All three routes have three edges, so the count cannot decide." },
@@ -341,6 +364,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.2 A* · f(A)",
+          context: ASTAR_STEM,
           prompt: `<b>Question 3.2 (a).</b> A* frontier node A has g = 2, h = 7. Compute f(A).`,
           answer: 9,
           tol: 0.01,
@@ -353,6 +377,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.2 A* · f(B)",
+          context: ASTAR_STEM,
           prompt: `<b>Question 3.2 (b).</b> Node B has g = 5, h = 2. Compute f(B).`,
           answer: 7,
           tol: 0.01,
@@ -365,6 +390,7 @@ window.PAPERC = {
           marks: 1,
           type: "numeric",
           tag: "3.2 A* · f(C)",
+          context: ASTAR_STEM,
           prompt: `<b>Question 3.2 (c).</b> Node C has g = 4, h = 4. Compute f(C).`,
           answer: 8,
           tol: 0.01,
@@ -377,6 +403,7 @@ window.PAPERC = {
           marks: 2,
           type: "mcq",
           tag: "3.2 A* · expand first",
+          context: ASTAR_STEM,
           prompt: `<b>Question 3.2 (d).</b> Which node does A* expand first?`,
           options: [
             { text: "A, f = 9", correct: false, why: "9 is the largest of the three f values, so A waits." },
@@ -391,6 +418,7 @@ window.PAPERC = {
           marks: 1,
           type: "mcq",
           tag: "3.2 A* · meaning",
+          context: ASTAR_STEM,
           prompt: `<b>Question 3.2 (e).</b> What do g and h mean in f = g + h?`,
           options: [
             { text: "g is the estimated remaining cost and h is the cost already paid", correct: false, why: "Reversed. That swaps the two terms." },
