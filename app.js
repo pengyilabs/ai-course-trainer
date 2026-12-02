@@ -928,23 +928,34 @@
     document.body.classList.remove("locked");
   }
 
+  function paperCardHTML(r) {
+    const who = r.paper === "paperc" ? "Paper C" : "Sample paper";
+    const copy = Object.assign({}, r.q, {
+      id: r.q.id + ".step",
+      tag: `${who} · Q${r.n}${r.q.tag ? " · " + r.q.tag : ""}`,
+    });
+    STEP_COPIES[copy.id] = copy;
+    return questionHTML(copy);
+  }
+
+  /* Paper C cards stay open; the practice paper's questions sit behind a
+     toggle, so the step reads as the real exam plus an optional extra. */
   function paperCardsHTML(page, stepIdx) {
     const rows = STEP_PAPER[page + "." + stepIdx];
     if (!rows || !rows.length) return "";
+    const real = rows.filter((r) => r.paper === "paperc");
+    const extra = rows.filter((r) => r.paper !== "paperc");
+    const more = extra.length
+      ? `<details class="paper-more">
+          <summary>${extra.length} question${extra.length > 1 ? "s" : ""} from the sample paper</summary>
+          ${extra.map(paperCardHTML).join("")}
+        </details>`
+      : "";
     return `
       <div class="practice paper-qs">
         <div class="practice-label">Asked in the papers</div>
-        ${rows
-          .map((r) => {
-            const who = r.paper === "paperc" ? "Paper C" : "Sample paper";
-            const copy = Object.assign({}, r.q, {
-              id: r.q.id + ".step",
-              tag: `${who} · Q${r.n}${r.q.tag ? " · " + r.q.tag : ""}`,
-            });
-            STEP_COPIES[copy.id] = copy;
-            return questionHTML(copy);
-          })
-          .join("")}
+        ${real.map(paperCardHTML).join("")}
+        ${more}
       </div>`;
   }
 

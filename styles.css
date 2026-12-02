@@ -2404,3 +2404,20 @@ html[data-prose="off"] .prose { display: none; }
 .q-tree .lbl { fill: var(--ink); font: 600 9.5px var(--mono); letter-spacing: .04em; }
 .q-tree .leaf { fill: var(--ink); font: 600 13px var(--mono); }
 .q-tree-cap { font-size: 11.5px !important; color: var(--ink-faint); margin: 2px 0 0 !important; }
+
+/* sample-paper questions sit behind a toggle; Paper C stays in view */
+.paper-more > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 0 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.paper-more > summary::-webkit-details-marker { display: none; }
+.paper-more > summary::before { content: "▸ "; }
+.paper-more[open] > summary::before { content: "▾ "; }
+.paper-more > summary:hover { color: var(--ink); }
+.paper-more[open] > summary { margin-bottom: 8px; }
