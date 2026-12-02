@@ -48,6 +48,18 @@ const ASTAR_STEM = `
     <li><b>C</b> g = 4, h = 4</li>
   </ul>`;
 
+/* III.4 states the three probabilities once, above part (a), and the four
+   route utilities once, inside part (b). Each card repeats what it uses,
+   otherwise a card looks like it is missing the numbers it asks about. */
+const BAYES_STEM = `
+  <p>Given <b>P(rain) = 0.40</b>, <b>P(wet road | rain) = 0.75</b> and <b>P(wet road | no rain) = 0.25</b>. The robot observes a wet road.</p>`;
+
+const EU_STEM = BAYES_STEM + `
+  <ul class="q-routes">
+    <li><b>Outdoor</b> utility 3 in rain · 9 in no rain</li>
+    <li><b>Corridor</b> utility 7 in rain · 6 in no rain</li>
+  </ul>`;
+
 window.PAPERC = {
   id: "paperc",
   title: "Paper C — the real final exam",
@@ -509,7 +521,8 @@ window.PAPERC = {
           marks: 2,
           type: "numeric",
           tag: "3.4 Bayes · denominator",
-          prompt: `<b>Question 3.4 (a), step 1.</b> With P(rain) = 0.40, P(wet | rain) = 0.75 and P(wet | no rain) = 0.25, compute P(wet road) — the denominator of Bayes' rule.`,
+          context: BAYES_STEM,
+          prompt: `<b>Question 3.4 (a), step 1.</b> Compute P(wet road) — the denominator of Bayes' rule.`,
           answer: 0.45,
           tol: 0.005,
           unit: "",
@@ -525,6 +538,7 @@ window.PAPERC = {
           marks: 2,
           type: "numeric",
           tag: "3.4 Bayes · posterior",
+          context: BAYES_STEM,
           prompt: `<b>Question 3.4 (a), step 2.</b> Now compute P(rain | wet road). Give 3 decimals.`,
           answer: 0.667,
           tol: 0.005,
@@ -541,7 +555,8 @@ window.PAPERC = {
           marks: 1.5,
           type: "numeric",
           tag: "3.4 EU · outdoor",
-          prompt: `<b>Question 3.4 (b), step 1.</b> The outdoor route has utilities 3 in rain and 9 in no rain. Using your posterior, compute EU(outdoor). Give 3 decimals.`,
+          context: EU_STEM,
+          prompt: `<b>Question 3.4 (b), step 1.</b> Using your posterior from (a), compute EU(outdoor). Give 3 decimals.`,
           answer: 5,
           tol: 0.01,
           unit: "EU",
@@ -560,7 +575,8 @@ window.PAPERC = {
           marks: 1.5,
           type: "numeric",
           tag: "3.4 EU · corridor",
-          prompt: `<b>Question 3.4 (b), step 2.</b> The covered corridor has utilities 7 in rain and 6 in no rain. Compute EU(corridor). Give 3 decimals.`,
+          context: EU_STEM,
+          prompt: `<b>Question 3.4 (b), step 2.</b> Using the same posterior, compute EU(corridor). Give 3 decimals.`,
           answer: 6.667,
           tol: 0.01,
           unit: "EU",
@@ -576,6 +592,7 @@ window.PAPERC = {
           marks: 1,
           type: "mcq",
           tag: "3.4 EU · choice",
+          context: EU_STEM,
           prompt: `<b>Question 3.4 (b), step 3.</b> Which route does expected utility prefer?`,
           options: [
             { text: "Outdoor route, EU = 5", correct: false, why: "5 is lower than 6.667, so it loses." },
