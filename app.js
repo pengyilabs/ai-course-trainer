@@ -1000,11 +1000,12 @@
         </a>`
       : "";
 
-    const questions = (sec.questions || []).length
-      ? `<div class="practice">
-           <div class="practice-label">Check yourself</div>
-           ${sec.questions.map((q) => questionHTML(q)).join("")}
-         </div>`
+    const own = sec.questions || [];
+    const questions = own.length
+      ? `<details class="practice practice-more">
+           <summary class="practice-label">Check yourself · ${own.length} question${own.length > 1 ? "s" : ""}</summary>
+           ${own.map((q) => questionHTML(q)).join("")}
+         </details>`
       : "";
 
     return `
@@ -1021,8 +1022,8 @@
         ${slideCode}
         ${keypoints}
         ${pointer}
-        ${questions}
         ${paperCardsHTML(page, state.step)}
+        ${questions}
       </section>`;
   }
 

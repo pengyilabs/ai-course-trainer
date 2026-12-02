@@ -2421,3 +2421,15 @@ html[data-prose="off"] .prose { display: none; }
 .paper-more[open] > summary::before { content: "▾ "; }
 .paper-more > summary:hover { color: var(--ink); }
 .paper-more[open] > summary { margin-bottom: 8px; }
+
+/* the step's own checks are practice, not exam content: folded by default */
+.practice-more > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 0 2px;
+}
+.practice-more > summary::-webkit-details-marker { display: none; }
+.practice-more > summary::after { content: " ▸"; font-size: 10px; }
+.practice-more[open] > summary::after { content: " ▾"; }
+.practice-more[open] > summary { margin-bottom: 10px; }
+.practice-more > summary:hover { color: var(--ink); }
