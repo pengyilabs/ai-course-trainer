@@ -49,6 +49,7 @@
   const PAPERS = {
     exam: window.EXAM,
     paperc: window.PAPERC,
+    revbank: window.REVBANK,
   };
 
   /* Provenance for paper questions: which module/step teaches the point and
@@ -1680,6 +1681,7 @@
     week9: ICON(`<path d="M12 4 4 8l8 4 8-4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>`),
     exam: ICON(`<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 16h6"/>`),
     paperc: ICON(`<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 15l2 2 3-3"/>`),
+    revbank: ICON(`<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h7M8 12h7M8 16h4"/>`),
   };
 
   const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -1743,6 +1745,13 @@
       id: "paperc",
       title: "Paper C · the real exam",
       done: allQuestions("paperc").every(isAnswered),
+      soft: false,
+      group: "Assessment",
+    });
+    items.push({
+      id: "revbank",
+      title: "Revision bank · 227 questions",
+      done: allQuestions("revbank").every(isAnswered),
       soft: false,
       group: "Assessment",
     });
